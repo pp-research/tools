@@ -140,23 +140,32 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
     <p>The clearest example is 2022 and 2023. Unemployment fell from 6.2% in 2021 to 3.6% in 2023, the lowest in these figures, and tax owed to the ATO still grew 16% and then 12%.</p>
     <p>Over the whole period tax owed to the ATO rose from 0.9% of the economy in June 2004 to 2.1% in June 2026. The unemployment rate was lower at the end than at the start, at 4.3% against 5.6%.</p>
     <div class="fig">
-      <div class="controls">
-        <div><span class="ctl-lab" id="lab-st">View</span><span class="seg" role="group" aria-labelledby="lab-st" id="seg-st"><button type="button" data-st="AUS" aria-pressed="true" title="Australia">National</button><button type="button" data-st="NSW" aria-pressed="false" title="New South Wales">NSW</button><button type="button" data-st="VIC" aria-pressed="false" title="Victoria">VIC</button><button type="button" data-st="QLD" aria-pressed="false" title="Queensland">QLD</button><button type="button" data-st="WA" aria-pressed="false" title="Western Australia">WA</button><button type="button" data-st="TAS" aria-pressed="false" title="Tasmania">TAS</button><button type="button" data-st="NT" aria-pressed="false" title="Northern Territory">NT</button></span></div>
-      </div>
       <div class="chart">
-        <div class="chart-title" id="st-title"></div>
-        <div class="chart-sub" id="st-sub"></div>
-        <div class="axes"><span><i class="key" id="st-key"></i><span id="st-left"></span></span><span><span>Unemployment rate (%)</span><i class="key" style="border-color:var(--c-unemp)"></i></span></div>
-        <div class="host" id="st-big"></div>
+        <div class="chart-title">Tax owed to the ATO and the unemployment rate</div>
+        <div class="chart-sub">Australia, years to June</div>
+        <div class="axes"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO (% of the economy)</span></span><span><span>Unemployment rate (%)</span><i class="key" style="border-color:var(--c-unemp)"></i></span></div>
+        <div class="host" id="nat-big"></div>
       </div>
-      <p class="note" id="st-note"></p>
-      <p class="note">Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. South Australia and the ACT publish no figure. The two axes have different scales. Sources: ATO, Inspector-General of Taxation, state revenue offices, ABS.</p>
+      <p class="note" id="nat-note"></p>
     </div>
     <div class="pgno"></div>
   </article>
 
   <article class="sheet">
     <p>Unpaid state tax tells the same story. Across the six states and territories that publish a figure, it does not move with unemployment in any consistent way. In 2022 unemployment fell in every state and territory, by about two percentage points in most. Unpaid state tax more than doubled in Tasmania and barely moved in Victoria, Queensland and Western Australia.</p>
+    <div class="fig">
+      <div class="controls">
+        <div><span class="ctl-lab" id="lab-st">State or territory</span><span class="seg" role="group" aria-labelledby="lab-st" id="seg-st"><button type="button" data-st="NSW" aria-pressed="false" title="New South Wales">NSW</button><button type="button" data-st="VIC" aria-pressed="true" title="Victoria">VIC</button><button type="button" data-st="QLD" aria-pressed="false" title="Queensland">QLD</button><button type="button" data-st="WA" aria-pressed="false" title="Western Australia">WA</button><button type="button" data-st="TAS" aria-pressed="false" title="Tasmania">TAS</button><button type="button" data-st="NT" aria-pressed="false" title="Northern Territory">NT</button></span></div>
+      </div>
+      <div class="chart">
+        <div class="chart-title">Unpaid state tax and the unemployment rate</div>
+        <div class="chart-sub" id="st-sub"></div>
+        <div class="axes"><span><i class="key" style="border-color:var(--c-state)"></i><span>Unpaid state tax (% of state revenue)</span></span><span><span>Unemployment rate (%)</span><i class="key" style="border-color:var(--c-unemp)"></i></span></div>
+        <div class="host" id="st-big"></div>
+      </div>
+      <p class="note" id="st-note"></p>
+      <p class="note">Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. South Australia and the ACT publish no figure. The two axes have different scales. Sources: state revenue offices, ABS.</p>
+    </div>
     <p>Victoria is the only state with a hint of a pattern, and it is too weak to count as a link. Its unpaid state tax moved the same way as unemployment in 11 of the 15 years to 2025, and both rose sharply in 2021. That could still be chance, and in 2022 Victorian unemployment fell by almost two points while unpaid tax stayed at 3.2%.</p>
     <p>Council rates are the one place a real pattern shows, and it is about timing. In NSW, more rates go overdue the year after unemployment falls and the year before it rises. So overdue rates rise before unemployment does, not because of it.</p>
     <div class="pgno"></div>
@@ -273,41 +282,42 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
     });
   }
 
-  /* ---------- unpaid tax against the unemployment rate, national or by state ---------- */
+  /* ---------- unpaid tax against the unemployment rate: one national chart, one chart by state ---------- */
   var by = {}; D.N.forEach(function (d) { by[d.y] = d; });
   var STN = { NSW: 'New South Wales', VIC: 'Victoria', QLD: 'Queensland', WA: 'Western Australia', TAS: 'Tasmania', NT: 'the Northern Territory' };
-  var SEL = 'AUS';
+  var SEL = 'VIC';
+  var AXES = { h: 280, y0: 2004, y1: 2026, dom: { lo: 0, hi: 4, ticks: [0, 1, 2, 3, 4] }, domR: { lo: 0, hi: 8, ticks: [0, 2, 4, 6, 8] },
+    tick: function (t) { return String(t); }, tickR: function (t) { return String(t); } };
+  function pc(v) { return f(v, 1) + '%'; }
+  function pc2(v) { return f(v, 2) + '%'; }
   function setText(id, t) { document.getElementById(id).textContent = t; }
-  /* national view: tax owed to the ATO. State views: that state's own unpaid tax (the ATO figure is not shown by state) */
-  function renderStates() {
-    var k = SEL, nat = k === 'AUS', name = nat ? 'Australia' : STN[k], full = name.replace(/^the /, '');
-    var UR = nat ? null : D.U[k], ST = nat ? {} : D.S[k];
-    var un = nat ? function (yr) { return by[yr] && by[yr].ua != null ? by[yr].ua : null; } : function (yr) { var v = UR[yr]; return v == null ? null : v; };
+  function chart(id, aria, series) { var c = { aria: aria, series: series }; for (var k in AXES) c[k] = AXES[k]; lineChart(document.getElementById(id), c); }
+
+  /* national: tax owed to the ATO */
+  function renderNational() {
+    var un = function (yr) { return by[yr] && by[yr].ua != null ? by[yr].ua : null; };
     var ato = function (yr) { return by[yr] && by[yr].dg != null ? by[yr].dg : null; };
+    chart('nat-big', 'Line chart of tax owed to the ATO and the unemployment rate in Australia, 2004 to 2026', [
+      { name: 'unemployment rate', color: 'var(--c-unemp)', axis: 'r', get: un, fmt: pc },
+      { name: 'tax owed to the ATO, % of the economy', color: 'var(--c-debt)', get: ato, derived: true, fmt: pc2, endFmt: pc }]);
+    setText('nat-note', 'Tax owed to the ATO went from $' + f(by[2004].d, 1) + 'bn in 2004 to $' + f(by[2026].d, 1) + 'bn in 2026. No ATO figure could be sourced for 2007 to 2009, and open circles are worked out from a published % change. The two axes have different scales. Sources: ATO, Inspector-General of Taxation, ABS.');
+  }
+
+  /* by state: that state's own unpaid tax (the ATO figure is not shown by state) */
+  function renderState() {
+    var k = SEL, name = STN[k], full = name.replace(/^the /, ''), UR = D.U[k], ST = D.S[k];
+    var un = function (yr) { var v = UR[yr]; return v == null ? null : v; };
     var sro = function (yr) { var v = ST[yr]; return v == null ? null : v; };
     var y0 = null, y1 = null, yr;
     for (yr = 2004; yr <= 2026; yr++) if (sro(yr) != null) { if (y0 == null) y0 = yr; y1 = yr; }
-    var pc = function (v) { return f(v, 1) + '%'; }, pc2 = function (v) { return f(v, 2) + '%'; };
-    var series = [{ name: 'unemployment rate', color: 'var(--c-unemp)', axis: 'r', get: un, fmt: pc }];
-    if (nat) series.push({ name: 'tax owed to the ATO, % of the economy', color: 'var(--c-debt)', get: ato, derived: true, fmt: pc2, endFmt: pc });
-    else series.push({ name: 'unpaid state tax, % of revenue', color: 'var(--c-state)', get: sro, points: y1 - y0 < 5, fmt: pc2, endFmt: pc });
-    lineChart(document.getElementById('st-big'), { h: 280, y0: 2004, y1: 2026, dom: { lo: 0, hi: 4, ticks: [0, 1, 2, 3, 4] }, domR: { lo: 0, hi: 8, ticks: [0, 2, 4, 6, 8] },
-      tick: function (t) { return String(t); }, tickR: function (t) { return String(t); },
-      aria: 'Line chart of ' + (nat ? 'tax owed to the ATO' : 'unpaid state tax') + ' and the unemployment rate in ' + name + ', 2004 to 2026', series: series });
-    setText('st-title', (nat ? 'Tax owed to the ATO' : 'Unpaid state tax') + ' and the unemployment rate');
+    chart('st-big', 'Line chart of unpaid state tax and the unemployment rate in ' + name + ', 2004 to 2026', [
+      { name: 'unemployment rate', color: 'var(--c-unemp)', axis: 'r', get: un, fmt: pc },
+      { name: 'unpaid state tax, % of revenue', color: 'var(--c-state)', get: sro, points: y1 - y0 < 5, fmt: pc2, endFmt: pc }]);
     setText('st-sub', full + ', years to June');
-    setText('st-left', nat ? 'Tax owed to the ATO (% of the economy)' : 'Unpaid state tax (% of state revenue)');
-    document.getElementById('st-key').style.borderColor = nat ? 'var(--c-debt)' : 'var(--c-state)';
-    var t;
-    if (nat) {
-      t = 'Across Australia, tax owed to the ATO went from $' + f(by[2004].d, 1) + 'bn in 2004 to $' + f(by[2026].d, 1) + 'bn in 2026. No ATO figure could be sourced for 2007 to 2009, and open circles are worked out from a published % change.';
-    } else {
-      var yu = un(y1) != null ? y1 : y1 - 1;   /* state unemployment is a full-year figure, so it can stop a year earlier */
-      t = 'In ' + name + ', unpaid state tax was ' + pc(sro(y0)) + ' of revenue in ' + y0 + ' and ' + pc(sro(y1)) + ' in ' + y1
-        + (k === 'NSW' ? ', the last year NSW reported tax separately from fines.' : k === 'QLD' ? '. Queensland measures it against all the revenue it collects, including mining royalties.' : k === 'NT' ? ', the first and latest years the NT has published.' : '.')
-        + ' Unemployment was ' + pc(un(y0)) + ' in ' + y0 + ' and ' + pc(un(yu)) + ' in ' + yu + '.';
-    }
-    setText('st-note', t);
+    var yu = un(y1) != null ? y1 : y1 - 1;   /* state unemployment is a full-year figure, so it can stop a year earlier */
+    setText('st-note', 'In ' + name + ', unpaid state tax was ' + pc(sro(y0)) + ' of revenue in ' + y0 + ' and ' + pc(sro(y1)) + ' in ' + y1
+      + (k === 'NSW' ? ', the last year NSW reported tax separately from fines.' : k === 'QLD' ? '. Queensland measures it against all the revenue it collects, including mining royalties.' : k === 'NT' ? ', the first and latest years the NT has published.' : '.')
+      + ' Unemployment was ' + pc(un(y0)) + ' in ' + y0 + ' and ' + pc(un(yu)) + ' in ' + yu + '.');
   }
   (function () {
     var seg = document.getElementById('seg-st');
@@ -315,11 +325,11 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
       var b = e.target.closest('button'); if (!b) return;
       SEL = b.getAttribute('data-st');
       Array.prototype.forEach.call(seg.querySelectorAll('button'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      hideTip(); renderStates();
+      hideTip(); renderState();
     });
   })();
 
-  function render() { renderStates(); }
+  function render() { renderNational(); renderState(); }
   render();
   /* a sheet taller than A4 would be cut off in the PDF: mark it so it is caught when the page is built */
   Array.prototype.forEach.call(sheets, function (s) { if (s.offsetWidth >= 790 && s.offsetHeight > 1124) s.setAttribute('data-over', s.offsetHeight - 1123); });
