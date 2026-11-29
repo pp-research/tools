@@ -13,7 +13,7 @@
   --desk: #EDF0F2; --bar: #FFFFFF; --bar-ink: #171B24; --bar-muted: #63666A; --bar-line: #D9D9D6;
   --paper: #FFFFFF; --ink: #171B24; --ink-2: #3C424D; --muted: #63666A; --line: #D9D9D6; --grid: #E8EAEC;
   --teal: #00A0B4; --teal-text: #007C8C; --on-ink: #FFFFFF;
-  --c-debt: #00A0B4; --c-state: #7B4FC9; --c-unemp: #63666A; --tip-shadow: 0 6px 20px rgba(23, 27, 36, .14);
+  --c-debt: #00A0B4; --c-state: #7B4FC9; --c-unemp: #63666A; --eyebrow: #8E9196; --axis: #9CA0A6; --tip-shadow: 0 6px 20px rgba(23, 27, 36, .14);
   --sheet-shadow: 0 1px 3px rgba(23, 27, 36, .22), 0 6px 16px rgba(23, 27, 36, .10);
   --ui: "Montserrat", "Segoe UI", Arial, sans-serif; --doc: Arial, Helvetica, sans-serif;
 }
@@ -46,7 +46,7 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
 .sheet { position: relative; width: min(794px, 100%); min-height: 1123px; padding: 68px 76px 76px; background: var(--paper); color: var(--ink);
   box-shadow: var(--sheet-shadow); font-family: var(--doc); font-size: 14.67px; line-height: 1.4; min-width: 0; }
 .sheet .dlogo { display: block; height: 40px; width: auto; margin: 0 0 20px; }
-.sheet .kick { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); margin: 0 0 4px; }
+.sheet .kick { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--eyebrow); margin: 0 0 4px; }
 .sheet h1 { font-size: 29px; line-height: 1.2; font-weight: 700; margin: 0 0 4px; text-wrap: balance; color: var(--teal); }
 .sheet h2 { font-size: 18.67px; line-height: 1.3; font-weight: 700; margin: 22px 0 8px; }
 .sheet > h2:first-child { margin-top: 0; }
@@ -72,20 +72,21 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--teal-text); color: var(--on-ink); }
 .seg button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
-.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 14px; min-width: 0; }
-.chart-title { font-size: 13px; font-weight: 700; color: var(--ink); }
-.chart-sub { font-size: 12.5px; color: var(--muted); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); align-items: center; margin: 10px 0 12px; }
-.legend > span { display: inline-flex; align-items: center; gap: 7px; }
-.key { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--muted); border-radius: 1px; }
+/* a figure in the report style: a rule above, title and subtitle, the two axis labels with their line keys, then the plot */
+.chart { border-top: 1.5px solid var(--ink); padding-top: 10px; min-width: 0; }
+.chart-title { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.chart-sub { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.axes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; font-size: 12px; color: var(--ink-2); margin: 14px 0 4px; }
+.axes > span { display: inline-flex; align-items: center; gap: 7px; }
+.key { display: inline-block; flex: none; width: 18px; height: 0; border-top: 2.5px solid var(--muted); border-radius: 1px; }
 .host { width: 100%; min-width: 0; }
 .host svg { display: block; outline: none; touch-action: pan-y; }
 .host svg:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
 svg text { font-family: var(--doc); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-svg text.lbl { fill: var(--ink-2); font-size: 11px; font-weight: 700; }
+svg text.lbl { fill: var(--ink); font-size: 11.5px; font-weight: 700; }
 svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 svg .grid { stroke: var(--grid); stroke-width: 1; }
-svg .axis { stroke: var(--muted); stroke-width: 1; opacity: .55; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
 svg .cross { stroke: var(--muted); stroke-width: 1; }
 #tip { position: fixed; z-index: 20; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
   box-shadow: var(--tip-shadow); padding: 9px 11px; font-family: var(--doc); font-size: 12.5px; line-height: 1.45; max-width: 260px; }
@@ -140,16 +141,16 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
     <p>Over the whole period tax owed to the ATO rose from 0.9% of the economy in June 2004 to 2.1% in June 2026. The unemployment rate was lower at the end than at the start, at 4.3% against 5.6%.</p>
     <div class="fig">
       <div class="controls">
-        <div><span class="ctl-lab" id="lab-st">Show</span><span class="seg" role="group" aria-labelledby="lab-st" id="seg-st"><button type="button" data-st="AUS" aria-pressed="true" title="Australia">National</button><button type="button" data-st="NSW" aria-pressed="false" title="New South Wales">NSW</button><button type="button" data-st="VIC" aria-pressed="false" title="Victoria">VIC</button><button type="button" data-st="QLD" aria-pressed="false" title="Queensland">QLD</button><button type="button" data-st="WA" aria-pressed="false" title="Western Australia">WA</button><button type="button" data-st="TAS" aria-pressed="false" title="Tasmania">TAS</button><button type="button" data-st="NT" aria-pressed="false" title="Northern Territory">NT</button></span></div>
+        <div><span class="ctl-lab" id="lab-st">View</span><span class="seg" role="group" aria-labelledby="lab-st" id="seg-st"><button type="button" data-st="AUS" aria-pressed="true" title="Australia">National</button><button type="button" data-st="NSW" aria-pressed="false" title="New South Wales">NSW</button><button type="button" data-st="VIC" aria-pressed="false" title="Victoria">VIC</button><button type="button" data-st="QLD" aria-pressed="false" title="Queensland">QLD</button><button type="button" data-st="WA" aria-pressed="false" title="Western Australia">WA</button><button type="button" data-st="TAS" aria-pressed="false" title="Tasmania">TAS</button><button type="button" data-st="NT" aria-pressed="false" title="Northern Territory">NT</button></span></div>
       </div>
-      <div class="panel">
-        <div class="chart-title" id="st-title">Australia</div>
-        <div class="chart-sub">Unpaid tax on the left axis, unemployment rate on the right axis, years to June</div>
-        <div class="legend"><span id="st-leg-ato"><i class="key" style="border-color:var(--c-debt)"></i>Tax owed to the ATO, % of the economy (left)</span><span id="st-leg-state" hidden><i class="key" style="border-color:var(--c-state)"></i>Unpaid state tax, % of the state's revenue (left)</span><span><i class="key" style="border-color:var(--c-unemp)"></i>Unemployment rate (right)</span></div>
+      <div class="chart">
+        <div class="chart-title" id="st-title"></div>
+        <div class="chart-sub" id="st-sub"></div>
+        <div class="axes"><span><i class="key" id="st-key"></i><span id="st-left"></span></span><span><span>Unemployment rate (%)</span><i class="key" style="border-color:var(--c-unemp)"></i></span></div>
         <div class="host" id="st-big"></div>
       </div>
       <p class="note" id="st-note"></p>
-      <p class="note">Sources: ATO, Inspector-General of Taxation, state revenue offices, ABS. Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. South Australia and the ACT publish no figure. The two axes have different scales.</p>
+      <p class="note">Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. South Australia and the ACT publish no figure. The two axes have different scales. Sources: ATO, Inspector-General of Taxation, state revenue offices, ABS.</p>
     </div>
     <div class="pgno"></div>
   </article>
@@ -201,23 +202,25 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
   }
   function hideTip() { tip.hidden = true; }
 
-  /* two-axis line chart: cfg.series[].axis 'r' reads against the right axis. Hover or arrow keys read a year. */
+  /* two-axis line chart: cfg.series[].axis 'r' reads against the right axis. Hover or arrow keys read a year.
+     The axis names and line keys sit in the HTML row above the plot, so the plot itself carries only numbers. */
   function lineChart(host, cfg) {
     host.textContent = '';
     var Y0 = cfg.y0, Y1 = cfg.y1, W = Math.max(280, host.clientWidth), H = cfg.h, wide = W > 560;
-    var m = { t: 30, r: 44, b: 24, l: 40 };
+    var m = { t: 16, r: 26, b: 26, l: 26 };
     var svg = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: 0, 'aria-label': cfg.aria }, host);
-    var x = scale(Y0, Y1, m.l, W - m.r), yL = scale(cfg.dom.lo, cfg.dom.hi, H - m.b, m.t), yR = scale(cfg.domR.lo, cfg.domR.hi, H - m.b, m.t);
+    var x = scale(Y0, Y1, m.l + 8, W - m.r - 8), yL = scale(cfg.dom.lo, cfg.dom.hi, H - m.b, m.t), yR = scale(cfg.domR.lo, cfg.domR.hi, H - m.b, m.t);
     function ya(s) { return s.axis === 'r' ? yR : yL; }
     cfg.dom.ticks.forEach(function (t) {
       el('line', { x1: m.l, x2: W - m.r, y1: yL(t), y2: yL(t), 'class': t === 0 ? 'axis' : 'grid' }, svg);
-      var tl = el('text', { x: m.l - 8, y: yL(t) + 4, 'text-anchor': 'end' }, svg); tl.textContent = cfg.tick(t); tl.style.fill = cfg.leftColor;
+      el('text', { x: m.l - 8, y: yL(t) + 4, 'text-anchor': 'end' }, svg).textContent = cfg.tick(t);
     });
     cfg.domR.ticks.forEach(function (t) { el('text', { x: W - m.r + 8, y: yR(t) + 4, 'text-anchor': 'start' }, svg).textContent = cfg.tickR(t); });
-    var lt = el('text', { x: 0, y: 12, 'text-anchor': 'start', 'class': 'lbl' }, svg); lt.textContent = cfg.leftTitle; lt.style.fill = cfg.leftColor;
-    el('text', { x: W, y: 12, 'text-anchor': 'end', 'class': 'lbl' }, svg).textContent = cfg.rightTitle;
     var stepYr = wide ? 2 : 4;
-    for (var yr = Math.ceil(Y0 / stepYr) * stepYr; yr <= Y1; yr += stepYr) el('text', { x: x(yr), y: H - 6, 'text-anchor': 'middle' }, svg).textContent = yr;
+    for (var yr = Math.ceil(Y0 / stepYr) * stepYr; yr <= Y1; yr += stepYr) {
+      el('line', { x1: x(yr), x2: x(yr), y1: H - m.b, y2: H - m.b + 4, 'class': 'axis' }, svg);
+      el('text', { x: x(yr), y: H - 7, 'text-anchor': 'middle' }, svg).textContent = yr;
+    }
     var cross = el('line', { y1: m.t, y2: H - m.b, 'class': 'cross', visibility: 'hidden' }, svg), ends = [];
     cfg.series.forEach(function (s) {
       var y = ya(s), d = '', pen = false, last = null;
@@ -231,13 +234,14 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
       if (s.points) for (var py = Y0; py <= Y1; py++) if (s.get(py) != null) el('circle', { cx: x(py), cy: y(s.get(py)), r: 3, style: 'fill:' + s.color }, svg);
       if (s.derived) for (var k in DERIVED) if (s.get(+k) != null) el('circle', { cx: x(+k), cy: y(s.get(+k)), r: 4, 'stroke-width': 2, style: 'fill:var(--paper);stroke:' + s.color }, svg);
       el('circle', { cx: x(last), cy: y(s.get(last)), r: 4.5, 'stroke-width': 2, style: 'fill:' + s.color + ';stroke:var(--paper)' }, svg);
-      var le = el('text', { x: x(last) - 8, y: y(s.get(last)) - 9, 'text-anchor': 'end', 'class': 'lbl halo' }, svg);
-      le.textContent = s.fmt(s.get(last)); ends.push({ e: le, x: x(last), y: y(s.get(last)) });
+      ends.push({ x: x(last), y: y(s.get(last)), text: (s.endFmt || s.fmt)(s.get(last)) });
     });
-    ends.forEach(function (a, i) { ends.forEach(function (b, j) {
-      if (j > i && Math.abs(a.x - b.x) < 50 && Math.abs(a.y - b.y) < 22) { var lo = a.y > b.y ? a : b; lo.e.setAttribute('y', lo.y + 28); }
-    }); });
-    ends.forEach(function (a) { svg.appendChild(a.e); });
+    /* one value at the end of each line: above its point, or below when another line ends just above it */
+    ends.forEach(function (a) {
+      var under = ends.some(function (b) { return b !== a && Math.abs(a.x - b.x) < 60 && b.y <= a.y && a.y - b.y < 30; });
+      var le = el('text', { x: Math.min(a.x + 6, W - 2), y: under ? a.y + 19 : a.y - 10, 'text-anchor': 'end', 'class': 'lbl halo' }, svg);
+      le.textContent = a.text;
+    });
     var dots = cfg.series.map(function (s) { return el('circle', { r: 4.5, 'stroke-width': 2, visibility: 'hidden', style: 'fill:' + s.color + ';stroke:var(--paper)' }, svg); });
     var cur = Y1;
     function mark(yr) {
@@ -257,8 +261,8 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
     function hide() { mark(null); hideTip(); }
     function atFocus() { var r = svg.getBoundingClientRect(); show(cur, r.left + x(cur), r.top + 20); }
     svg.addEventListener('pointermove', function (e) {
-      var r = svg.getBoundingClientRect();
-      show(Math.max(Y0, Math.min(Y1, Math.round(Y0 + (e.clientX - r.left - m.l) / (W - m.r - m.l) * (Y1 - Y0)))), e.clientX, e.clientY);
+      var r = svg.getBoundingClientRect(), x0 = x(Y0), x1 = x(Y1);
+      show(Math.max(Y0, Math.min(Y1, Math.round(Y0 + (e.clientX - r.left - x0) / (x1 - x0) * (Y1 - Y0)))), e.clientX, e.clientY);
     });
     svg.addEventListener('pointerleave', hide);
     svg.addEventListener('blur', hide);
@@ -285,14 +289,15 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
     for (yr = 2004; yr <= 2026; yr++) if (sro(yr) != null) { if (y0 == null) y0 = yr; y1 = yr; }
     var pc = function (v) { return f(v, 1) + '%'; }, pc2 = function (v) { return f(v, 2) + '%'; };
     var series = [{ name: 'unemployment rate', color: 'var(--c-unemp)', axis: 'r', get: un, fmt: pc }];
-    if (nat) series.push({ name: 'tax owed to the ATO, % of the economy', color: 'var(--c-debt)', get: ato, derived: true, fmt: pc2 });
-    else series.push({ name: 'unpaid state tax, % of revenue', color: 'var(--c-state)', get: sro, points: y1 - y0 < 5, fmt: pc2 });
-    lineChart(document.getElementById('st-big'), { h: 270, y0: 2004, y1: 2026, dom: { lo: 0, hi: 4, ticks: [0, 1, 2, 3, 4] }, domR: { lo: 0, hi: 8, ticks: [0, 2, 4, 6, 8] },
-      tick: function (t) { return t + '%'; }, tickR: function (t) { return t + '%'; }, leftTitle: 'Unpaid tax', rightTitle: 'Unemployment', leftColor: 'var(--teal-text)',
+    if (nat) series.push({ name: 'tax owed to the ATO, % of the economy', color: 'var(--c-debt)', get: ato, derived: true, fmt: pc2, endFmt: pc });
+    else series.push({ name: 'unpaid state tax, % of revenue', color: 'var(--c-state)', get: sro, points: y1 - y0 < 5, fmt: pc2, endFmt: pc });
+    lineChart(document.getElementById('st-big'), { h: 280, y0: 2004, y1: 2026, dom: { lo: 0, hi: 4, ticks: [0, 1, 2, 3, 4] }, domR: { lo: 0, hi: 8, ticks: [0, 2, 4, 6, 8] },
+      tick: function (t) { return String(t); }, tickR: function (t) { return String(t); },
       aria: 'Line chart of ' + (nat ? 'tax owed to the ATO' : 'unpaid state tax') + ' and the unemployment rate in ' + name + ', 2004 to 2026', series: series });
-    setText('st-title', full);
-    document.getElementById('st-leg-ato').hidden = !nat;
-    document.getElementById('st-leg-state').hidden = nat;
+    setText('st-title', (nat ? 'Tax owed to the ATO' : 'Unpaid state tax') + ' and the unemployment rate');
+    setText('st-sub', full + ', years to June');
+    setText('st-left', nat ? 'Tax owed to the ATO (% of the economy)' : 'Unpaid state tax (% of state revenue)');
+    document.getElementById('st-key').style.borderColor = nat ? 'var(--c-debt)' : 'var(--c-state)';
     var t;
     if (nat) {
       t = 'Across Australia, tax owed to the ATO went from $' + f(by[2004].d, 1) + 'bn in 2004 to $' + f(by[2026].d, 1) + 'bn in 2026. No ATO figure could be sourced for 2007 to 2009, and open circles are worked out from a published % change.';
