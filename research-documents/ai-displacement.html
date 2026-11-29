@@ -234,7 +234,6 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     </div>
     <p>Canberra and Darwin are high because of government. Office jobs in public administration are 26.0% of all jobs in Canberra and 11.6% in Darwin, against 4.2% across Australia. Without them Canberra falls to 18.9% and Darwin to 15.3%, both below the national 20.9%. Sydney (28.7%) and Melbourne (24.1%) then have the most office jobs.</p>
     <p>Inside a city the share varies more. In Sydney it runs from 22.9% in the Outer South West to 43.5% in North Sydney and Hornsby.</p>
-    <p>Other industries are exposed too, led by finance, but they do not change this ranking. Retail, for example, is between 8.3% and 9.8% of jobs in every market outside the ACT and the Northern Territory.</p>
     <div class="pgno"></div>
   </article>
 
@@ -317,6 +316,39 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     <p>The sign closest to AI is in clerical work. The number of people aged 15 to 24 in clerical and administrative jobs has barely changed since 2022, up 0.4%, while young people's employment overall grew 8.7%. For workers aged 25 and over, clerical jobs grew 3.8%.</p>
     <p>Youth unemployment is 13.0% in Melbourne and 10.2% in Sydney. Young workers are hit first in any slowdown, as in 2020, so this is not yet clear evidence of AI.</p>
     <p class="cap">Unemployment is the average of the year to October 2026. Employment compares the year to November 2022 with the year to February 2026; the figures for young workers come from a smaller sample. Sources: ABS Labour Force, October 2026; ABS Labour Force, Detailed.</p>
+    <div class="pgno"></div>
+  </article>
+
+  <article class="sheet">
+    <h2>Are other sectors affected?</h2>
+    <p>Yes. Finance, professional services, real estate, media, wholesale and retail all score above the 0.37 for all jobs, led by finance at 0.54. They do not change which markets are most exposed.</p>
+    <div class="fig">
+      <div class="chart">
+        <div class="chart-title">How exposed each industry is to generative AI</div>
+        <div class="chart-sub">Automation score from 0 to 1, averaged across the jobs in each industry</div>
+        <div class="axes one"><span><i class="key" style="border-color:var(--c-cap)"></i><span>Office-based industries</span></span><span><i class="key" style="border-color:var(--c-reg)"></i><span>Other industries</span></span></div>
+        <div class="host" id="in-bars"></div>
+      </div>
+      <div class="notes">
+        <p class="note">Office-based industries are the six used in our definition of an office job. The scores cover generative AI only, not robotics or driverless vehicles, which would reach transport, warehousing, mining and farming. Source: Jobs and Skills Australia.</p>
+      </div>
+    </div>
+    <p>Retail and sales are exposed but evenly spread. Retail is between 8.3% and 9.8% of jobs in every market outside the ACT and the Northern Territory.</p>
+    <div class="tw"><table class="dt">
+      <colgroup><col style="width:35%"><col style="width:27%"><col style="width:12%"><col style="width:12%"><col style="width:14%"></colgroup>
+      <thead><tr><th>Most exposed occupations that are not clerical</th><th>Type of job</th><th>Automation score</th><th>People employed</th><th>Change since 2022</th></tr></thead>
+      <tbody>
+        <tr><td>Telemarketers</td><td>Sales</td><td>0.81</td><td>6,000</td><td>+12.3%</td></tr>
+        <tr><td>Tourism and travel advisers</td><td>Community and personal service</td><td>0.73</td><td>19,500</td><td>+23.3%</td></tr>
+        <tr><td>Financial dealers</td><td>Professionals</td><td>0.69</td><td>19,900</td><td>−7.2%</td></tr>
+        <tr><td>Technical sales representatives</td><td>Professionals</td><td>0.64</td><td>26,800</td><td>+1.8%</td></tr>
+        <tr><td>Software and applications programmers</td><td>Professionals</td><td>0.63</td><td>199,100</td><td>+25.6%</td></tr>
+        <tr><td>Sales representatives</td><td>Sales</td><td>0.63</td><td>69,200</td><td>−0.1%</td></tr>
+        <tr><td>Insurance agents</td><td>Sales</td><td>0.62</td><td>17,800</td><td>+26.7%</td></tr>
+        <tr><td>Journalists and other writers</td><td>Professionals</td><td>0.61</td><td>21,000</td><td>−7.1%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Of the 28 most exposed occupations, 20 are clerical. These are the other eight. The smaller ones move a lot from year to year. Sources: ABS Labour Force, Detailed; Jobs and Skills Australia.</p>
     <div class="pgno"></div>
   </article>
 
