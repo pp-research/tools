@@ -13,7 +13,7 @@
   --desk: #EDF0F2; --bar: #FFFFFF; --bar-ink: #171B24; --bar-muted: #63666A; --bar-line: #D9D9D6;
   --paper: #FFFFFF; --ink: #171B24; --ink-2: #3C424D; --muted: #63666A; --line: #D9D9D6; --grid: #E8EAEC;
   --teal: #00A0B4; --teal-text: #007C8C; --on-ink: #FFFFFF;
-  --note-bg: #F2F3F5; --c-debt: #00A0B4; --c-state: #7B4FC9; --c-council: #E08A00; --c-price: #216DAB; --c-fail: #8C2C8C; --c-build: #3E7967; --c-rate: #171B24; --c-unemp: #63666A; --eyebrow: #8E9196; --axis: #9CA0A6; --tip-shadow: 0 6px 20px rgba(23, 27, 36, .14);
+  --note-bg: #F2F3F5; --c-debt: #00A0B4; --c-state: #7B4FC9; --c-council: #E08A00; --c-price: #F59700; --c-fail: #8C2C8C; --c-build: #E72347; --c-rate: #171B24; --c-unemp: #63666A; --eyebrow: #8E9196; --axis: #9CA0A6; --tip-shadow: 0 6px 20px rgba(23, 27, 36, .14);
   --sheet-shadow: 0 1px 3px rgba(23, 27, 36, .22), 0 6px 16px rgba(23, 27, 36, .10);
   --ui: "Montserrat", "Segoe UI", Arial, sans-serif; --doc: Arial, Helvetica, sans-serif;
 }
@@ -99,7 +99,7 @@ body.editing [contenteditable]:empty { min-height: 1.4em; }
 .sheet .fig .view .tw { margin-bottom: 8px; }
 .sheet .fig .view p.cap { margin: 0; }
 .key { display: inline-block; flex: none; width: 18px; height: 0; border-top: 2.5px solid var(--muted); border-radius: 1px; }
-.key.dash { border-top-style: dashed; width: 22px; }
+.key.dash { border-top: 0; width: 26px; height: 2.5px; background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px); }   /* a dashed line key: the colour comes from the element's color */
 .host { width: 100%; min-width: 0; }
 .host svg { display: block; outline: none; touch-action: pan-y; }
 .host svg:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
@@ -247,7 +247,7 @@ svg .band { fill: #EFF1F3; }
       <div class="chart">
         <div class="chart-title">Growth in tax owed to the ATO and in property prices</div>
         <div class="chart-sub">Australia, years to June, % change from the year before</div>
-        <div class="axes one"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO</span></span><span><i class="key" style="border-color:var(--c-price)"></i><span>House prices</span></span><span><i class="key dash" style="border-color:var(--c-price)"></i><span>Unit prices</span></span></div>
+        <div class="axes one"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO</span></span><span><i class="key" style="border-color:var(--c-price)"></i><span>House prices</span></span><span><i class="key dash" style="color:var(--c-price)"></i><span>Unit prices</span></span></div>
         <div class="host" id="pr-nat"></div>
       </div>
       <div class="notes">
@@ -262,7 +262,7 @@ svg .band { fill: #EFF1F3; }
       <div class="chart">
         <div class="chart-title">Unpaid state tax and capital city price growth</div>
         <div class="chart-sub" id="prst-sub"></div>
-        <div class="axes"><span><i class="key" style="border-color:var(--c-state)"></i><span>Unpaid state tax (% of state revenue)</span></span><span><span>Price growth (%):</span><i class="key" style="border-color:var(--c-price)"></i><span>houses</span><i class="key dash" style="border-color:var(--c-price)"></i><span>units</span></span></div>
+        <div class="axes"><span><i class="key" style="border-color:var(--c-state)"></i><span>Unpaid state tax (% of state revenue)</span></span><span><span>Price growth (%):</span><i class="key" style="border-color:var(--c-price)"></i><span>houses</span><i class="key dash" style="color:var(--c-price)"></i><span>units</span></span></div>
         <div class="host" id="prst-big"></div>
       </div>
       <div class="notes">
@@ -321,7 +321,7 @@ svg .band { fill: #EFF1F3; }
       <div class="chart">
         <div class="chart-title">Growth in tax owed to the ATO, construction profits and home building</div>
         <div class="chart-sub">Australia, years to June, % change from the year before</div>
-        <div class="axes one"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO</span></span><span><i class="key" style="border-color:var(--c-build)"></i><span>Construction business profits</span></span><span><i class="key dash" style="border-color:var(--c-build)"></i><span>Home building</span></span></div>
+        <div class="axes one"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO</span></span><span><i class="key" style="border-color:var(--c-build)"></i><span>Construction business profits</span></span><span><i class="key dash" style="color:var(--c-build)"></i><span>Home building</span></span></div>
         <div class="host" id="cn-big"></div>
       </div>
       <div class="notes">
