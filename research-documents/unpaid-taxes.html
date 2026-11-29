@@ -13,7 +13,7 @@
   --desk: #EDF0F2; --bar: #FFFFFF; --bar-ink: #171B24; --bar-muted: #63666A; --bar-line: #D9D9D6;
   --paper: #FFFFFF; --ink: #171B24; --ink-2: #3C424D; --muted: #63666A; --line: #D9D9D6; --grid: #E8EAEC;
   --teal: #00A0B4; --teal-text: #007C8C; --on-ink: #FFFFFF;
-  --c-debt: #00A0B4; --c-state: #7B4FC9; --c-council: #E08A00; --c-price: #216DAB; --c-fail: #8C2C8C; --c-build: #3E7967; --c-rate: #171B24; --c-unemp: #63666A; --eyebrow: #8E9196; --axis: #9CA0A6; --tip-shadow: 0 6px 20px rgba(23, 27, 36, .14);
+  --note-bg: #F2F3F5; --c-debt: #00A0B4; --c-state: #7B4FC9; --c-council: #E08A00; --c-price: #216DAB; --c-fail: #8C2C8C; --c-build: #3E7967; --c-rate: #171B24; --c-unemp: #63666A; --eyebrow: #8E9196; --axis: #9CA0A6; --tip-shadow: 0 6px 20px rgba(23, 27, 36, .14);
   --sheet-shadow: 0 1px 3px rgba(23, 27, 36, .22), 0 6px 16px rgba(23, 27, 36, .10);
   --ui: "Montserrat", "Segoe UI", Arial, sans-serif; --doc: Arial, Helvetica, sans-serif;
 }
@@ -73,6 +73,10 @@ body.editing [contenteditable]:empty { min-height: 1.4em; }
 .sheet table.dt td.b { font-weight: 700; }
 .sheet .fig { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; min-width: 0; }
 .sheet .fig p.note { font-size: 11.5px; color: var(--muted); margin: 0; }
+/* the notes under a chart or table sit in a shaded box */
+.sheet .fig .notes, .sheet p.cap { background: var(--note-bg); border-radius: 4px; padding: 8px 11px; }
+.sheet .fig .notes { display: flex; flex-direction: column; gap: 6px; }
+.sheet .fig .notes p.note:empty { display: none; }
 
 /* charts */
 .controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
@@ -168,7 +172,9 @@ svg .band { fill: #EFF1F3; }
         <div class="axes"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO (% of the economy)</span></span><span><span>Unemployment rate (%)</span><i class="key" style="border-color:var(--c-unemp)"></i></span></div>
         <div class="host" id="nat-big"></div>
       </div>
-      <p class="note" id="nat-note"></p>
+      <div class="notes">
+        <p class="note" id="nat-note"></p>
+      </div>
     </div>
     <div class="pgno"></div>
   </article>
@@ -185,8 +191,10 @@ svg .band { fill: #EFF1F3; }
         <div class="axes"><span><i class="key" style="border-color:var(--c-state)"></i><span>Unpaid state tax (% of state revenue)</span></span><span><span>Unemployment rate (%)</span><i class="key" style="border-color:var(--c-unemp)"></i></span></div>
         <div class="host" id="st-big"></div>
       </div>
-      <p class="note" id="st-note"></p>
-      <p class="note">Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. South Australia and the ACT publish no figure. The two axes have different scales. Sources: state revenue offices, ABS.</p>
+      <div class="notes">
+        <p class="note" id="st-note"></p>
+        <p class="note">Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. South Australia and the ACT publish no figure. The two axes have different scales. Sources: state revenue offices, ABS.</p>
+      </div>
     </div>
     <p>Victoria is the only state with a hint of a pattern, and it is too weak to count as a link. Its unpaid state tax moved the same way as unemployment in 11 of the 15 years to 2025, and both rose sharply in 2021.</p>
     <div class="pgno"></div>
@@ -206,8 +214,10 @@ svg .band { fill: #EFF1F3; }
           <div class="axes one"><span><i class="key" style="border-color:var(--c-council)"></i><span>Overdue council rates, change in the year</span></span><span><i class="key" style="border-color:var(--c-unemp)"></i><span>Unemployment rate, change in the year after</span></span></div>
           <div class="host" id="cr-big"></div>
         </div>
-        <p class="note" id="cr-note"></p>
-        <p class="note">The grey line is moved back one year, so each year shows what unemployment did the year after. Overdue rates are the typical council's own change in the share of the year's rates unpaid at 30 June. Both lines share one axis. Sources: NSW Office of Local Government, Queensland Department of Local Government, Tasmanian Office of Local Government, ABS.</p>
+        <div class="notes">
+          <p class="note" id="cr-note"></p>
+          <p class="note">The grey line is moved back one year, so each year shows what unemployment did the year after. Overdue rates are the typical council's own change in the share of the year's rates unpaid at 30 June. Both lines share one axis. Sources: NSW Office of Local Government, Queensland Department of Local Government, Tasmanian Office of Local Government, ABS.</p>
+        </div>
       </div>
       <div class="view" id="cr-table" hidden>
         <div class="tw"><table class="dt">
@@ -240,7 +250,9 @@ svg .band { fill: #EFF1F3; }
         <div class="axes one"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO</span></span><span><i class="key" style="border-color:var(--c-price)"></i><span>House prices</span></span><span><i class="key dash" style="border-color:var(--c-price)"></i><span>Unit prices</span></span></div>
         <div class="host" id="pr-nat"></div>
       </div>
-      <p class="note">House and unit prices are 12-month medians to June for the eight capital cities, weighted by sales. No ATO figure could be sourced for 2007 to 2009, so its growth is missing for 2007 to 2010. All three lines share one axis. Sources: ATO, Inspector-General of Taxation, Cotality.</p>
+      <div class="notes">
+        <p class="note">House and unit prices are 12-month medians to June for the eight capital cities, weighted by sales. No ATO figure could be sourced for 2007 to 2009, so its growth is missing for 2007 to 2010. All three lines share one axis. Sources: ATO, Inspector-General of Taxation, Cotality.</p>
+      </div>
     </div>
     <p>Unpaid state tax gives the same answer, with one qualification. Across the six states and territories that publish a figure, it rose in 8 of the 14 years the capital city's house prices fell, against 18 of the 50 years they rose. That is a lean, not a link. Fourteen years of falling prices are too few to rely on, and in 2023, when house prices fell about 5% in Melbourne and Hobart, unpaid state tax fell in both states.</p>
     <div class="fig">
@@ -253,8 +265,10 @@ svg .band { fill: #EFF1F3; }
         <div class="axes"><span><i class="key" style="border-color:var(--c-state)"></i><span>Unpaid state tax (% of state revenue)</span></span><span><span>Price growth (%):</span><i class="key" style="border-color:var(--c-price)"></i><span>houses</span><i class="key dash" style="border-color:var(--c-price)"></i><span>units</span></span></div>
         <div class="host" id="prst-big"></div>
       </div>
-      <p class="note" id="prst-note"></p>
-      <p class="note">Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. Prices are 12-month medians to June for the capital city. The two axes have different scales. Sources: state revenue offices, Cotality.</p>
+      <div class="notes">
+        <p class="note" id="prst-note"></p>
+        <p class="note">Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. Prices are 12-month medians to June for the capital city. The two axes have different scales. Sources: state revenue offices, Cotality.</p>
+      </div>
     </div>
     <div class="pgno"></div>
   </article>
@@ -288,7 +302,9 @@ svg .band { fill: #EFF1F3; }
         <div class="axes"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO ($ billion)</span></span><span><span>Company failures (thousands)</span><i class="key" style="border-color:var(--c-fail)"></i></span></div>
         <div class="host" id="co-big"></div>
       </div>
-      <p class="note">The shaded years are 2020 and 2021, when the ATO paused most collection. Company failures are companies entering external administration, and figures for 2017 to 2019 could not be sourced. No ATO figure could be sourced for 2007 to 2009, and open circles are worked out from a published % change. The two axes have different scales. Sources: ATO, Inspector-General of Taxation, ASIC.</p>
+      <div class="notes">
+        <p class="note">The shaded years are 2020 and 2021, when the ATO paused most collection. Company failures are companies entering external administration, and figures for 2017 to 2019 could not be sourced. No ATO figure could be sourced for 2007 to 2009, and open circles are worked out from a published % change. The two axes have different scales. Sources: ATO, Inspector-General of Taxation, ASIC.</p>
+      </div>
     </div>
     <div class="pgno"></div>
   </article>
@@ -308,7 +324,9 @@ svg .band { fill: #EFF1F3; }
         <div class="axes one"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO</span></span><span><i class="key" style="border-color:var(--c-build)"></i><span>Construction business profits</span></span><span><i class="key dash" style="border-color:var(--c-build)"></i><span>Home building</span></span></div>
         <div class="host" id="cn-big"></div>
       </div>
-      <p class="note">Construction business profits are company gross operating profits in construction. Home building is dwelling investment after inflation. No ATO figure could be sourced for 2007 to 2009, so its growth is missing for 2007 to 2010. All three lines share one axis. Sources: ATO, Inspector-General of Taxation, ABS.</p>
+      <div class="notes">
+        <p class="note">Construction business profits are company gross operating profits in construction. Home building is dwelling investment after inflation. No ATO figure could be sourced for 2007 to 2009, so its growth is missing for 2007 to 2010. All three lines share one axis. Sources: ATO, Inspector-General of Taxation, ABS.</p>
+      </div>
     </div>
     <div class="pgno"></div>
   </article>
@@ -328,8 +346,10 @@ svg .band { fill: #EFF1F3; }
         <div class="axes"><span><i class="key" style="border-color:var(--c-council)"></i><span>Overdue council rates, change in the year</span></span><span><span>Mortgage rate, change the year before</span><i class="key" style="border-color:var(--c-rate)"></i></span></div>
         <div class="host" id="mr-big"></div>
       </div>
-      <p class="note" id="mr-note"></p>
-      <p class="note">The dark line is moved forward one year, so each year shows what the mortgage rate did the year before. The mortgage rate is the standard variable rate for owner-occupiers, averaged over the year to June. Overdue rates are the typical council's own change in the share of the year's rates unpaid at 30 June. The two axes have different scales. Sources: NSW Office of Local Government, Queensland Department of Local Government, Tasmanian Office of Local Government, Reserve Bank of Australia.</p>
+      <div class="notes">
+        <p class="note" id="mr-note"></p>
+        <p class="note">The dark line is moved forward one year, so each year shows what the mortgage rate did the year before. The mortgage rate is the standard variable rate for owner-occupiers, averaged over the year to June. Overdue rates are the typical council's own change in the share of the year's rates unpaid at 30 June. The two axes have different scales. Sources: NSW Office of Local Government, Queensland Department of Local Government, Tasmanian Office of Local Government, Reserve Bank of Australia.</p>
+      </div>
     </div>
     <div class="pgno"></div>
   </article>
@@ -542,8 +562,8 @@ svg .band { fill: #EFF1F3; }
   var CAP = { NSW: 'Sydney', VIC: 'Melbourne', QLD: 'Brisbane', WA: 'Perth', TAS: 'Hobart', NT: 'Darwin' }, PSEL = 'VIC';
   function gr(v) { return sg(v, 1) + '%'; }
   function num(t) { return f(t, 0); }
-  var PNAT = { h: 240, y0: 2004, y1: 2026, dom: { lo: -10, hi: 30, ticks: [-10, 0, 10, 20, 30] }, domR: { lo: -10, hi: 30, ticks: [] }, tick: num, tickR: num };
-  var PST = { h: 240, y0: 2004, y1: 2026, dom: { lo: 0, hi: 4, ticks: [0, 1, 2, 3, 4] }, domR: { lo: -15, hi: 45, ticks: [-15, 0, 15, 30, 45] }, tick: num, tickR: num };
+  var PNAT = { h: 225, y0: 2004, y1: 2026, dom: { lo: -10, hi: 30, ticks: [-10, 0, 10, 20, 30] }, domR: { lo: -10, hi: 30, ticks: [] }, tick: num, tickR: num };
+  var PST = { h: 225, y0: 2004, y1: 2026, dom: { lo: 0, hi: 4, ticks: [0, 1, 2, 3, 4] }, domR: { lo: -15, hi: 45, ticks: [-15, 0, 15, 30, 45] }, tick: num, tickR: num };
   function renderPrNational() {
     var val = function (key) { return function (yr) { return by[yr] && by[yr][key] != null ? by[yr][key] : null; }; };
     chart('pr-nat', 'Line chart of yearly growth in tax owed to the ATO and in capital city house and unit prices, 2004 to 2026', [
