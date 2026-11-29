@@ -37,9 +37,19 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
 .dmeta { font-size: 12.5px; color: var(--bar-muted); line-height: 1.4; }
 .dmeta a { color: inherit; }
 .dmeta a:hover { color: var(--teal-text); }
-#pdf-btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--teal-text); background: var(--teal-text); color: var(--on-ink); cursor: pointer; margin-left: auto; }
-#pdf-btn:hover { filter: brightness(1.08); }
-#pdf-btn:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
+.dact { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; margin-left: auto; }
+#doc-msg { font-size: 12.5px; color: var(--bar-muted); max-width: 46ch; text-align: right; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--teal-text); background: var(--teal-text); color: var(--on-ink); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--bar-ink); border-color: var(--bar-line); }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost:hover { border-color: var(--teal-text); filter: none; }
+.btn:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
+
+/* editing the text in place */
+body.editing [contenteditable] { outline: 1px dashed var(--line); outline-offset: 3px; border-radius: 2px; cursor: text; }
+body.editing [contenteditable]:hover { outline-color: var(--teal); }
+body.editing [contenteditable]:focus { outline: 2px solid var(--teal); }
+body.editing [contenteditable]:empty { min-height: 1.4em; }
 
 /* the paper */
 .desk { padding: 24px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
@@ -123,7 +133,11 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
 <div class="docbar"><div class="in">
   <div class="dhead"><span class="dicon" aria-hidden="true"></span><div class="dtxt"><div class="dname">Unpaid taxes</div>
     <div class="dmeta"><a href="./">Research documents</a> · Performance Property</div></div></div>
-  <button type="button" id="pdf-btn" title="Opens the print window. Choose Save as PDF as the printer.">Export PDF</button>
+  <div class="dact"><span id="doc-msg" role="status" aria-live="polite"></span>
+    <button type="button" class="btn ghost" id="edit-btn" title="Change the text on the page">Edit</button>
+    <button type="button" class="btn ghost" id="cancel-btn" hidden>Cancel</button>
+    <button type="button" class="btn" id="save-btn" title="Saves this page, with your changes, as an HTML file" hidden>Save</button>
+    <button type="button" class="btn" id="pdf-btn" title="Opens the print window. Choose Save as PDF as the printer.">Export PDF</button></div>
 </div></div>
 
 <main class="desk" id="desk">
@@ -166,7 +180,7 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
       <p class="note" id="st-note"></p>
       <p class="note">Each state defines unpaid tax its own way, so compare the shape of the line within a state, not the levels between states. South Australia and the ACT publish no figure. The two axes have different scales. Sources: state revenue offices, ABS.</p>
     </div>
-    <p>Victoria is the only state with a hint of a pattern, and it is too weak to count as a link. Its unpaid state tax moved the same way as unemployment in 11 of the 15 years to 2025, and both rose sharply in 2021. That could still be chance, and in 2022 Victorian unemployment fell by almost two points while unpaid tax stayed at 3.2%.</p>
+    <p>Victoria is the only state with a hint of a pattern, and it is too weak to count as a link. Its unpaid state tax moved the same way as unemployment in 11 of the 15 years to 2025, and both rose sharply in 2021.</p>
     <p>Council rates are the one place a real pattern shows, and it is about timing. In NSW, more rates go overdue the year after unemployment falls and the year before it rises. So overdue rates rise before unemployment does, not because of it.</p>
     <div class="pgno"></div>
   </article>
@@ -176,12 +190,18 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
 
 <script>
 (function () {
-  /* page numbers and Export PDF */
-  var sheets = document.querySelectorAll('.sheet');
-  Array.prototype.forEach.call(sheets, function (s, i) {
-    s.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + sheets.length);
-    var n = s.querySelector('.pgno'); if (n) n.textContent = 'Page ' + (i + 1) + ' of ' + sheets.length;
-  });
+  /* a copy of the page as it was written, before anything is drawn into it. Save rebuilds the file from this copy */
+  var PRISTINE = document.documentElement.cloneNode(true);
+  var desk = document.getElementById('desk');
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function pageNumbers() {
+    var sh = desk.querySelectorAll('.sheet');
+    each(sh, function (s, i) {
+      s.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + sh.length);
+      var n = s.querySelector('.pgno'); if (n) n.textContent = 'Page ' + (i + 1) + ' of ' + sh.length;
+    });
+  }
+  pageNumbers();
   document.getElementById('pdf-btn').addEventListener('click', function () { window.print(); });
 
   /* ---------- charts ---------- */
@@ -319,26 +339,115 @@ svg .cross { stroke: var(--muted); stroke-width: 1; }
       + (k === 'NSW' ? ', the last year NSW reported tax separately from fines.' : k === 'QLD' ? '. Queensland measures it against all the revenue it collects, including mining royalties.' : k === 'NT' ? ', the first and latest years the NT has published.' : '.')
       + ' Unemployment was ' + pc(un(y0)) + ' in ' + y0 + ' and ' + pc(un(yu)) + ' in ' + yu + '.');
   }
-  (function () {
-    var seg = document.getElementById('seg-st');
-    seg.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      SEL = b.getAttribute('data-st');
-      Array.prototype.forEach.call(seg.querySelectorAll('button'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      hideTip(); renderState();
-    });
-  })();
+  function syncSeg() { each(desk.querySelectorAll('#seg-st button'), function (o) { o.setAttribute('aria-pressed', o.getAttribute('data-st') === SEL ? 'true' : 'false'); }); }
+  desk.addEventListener('click', function (e) {
+    var b = e.target.closest('#seg-st button'); if (!b) return;
+    SEL = b.getAttribute('data-st'); syncSeg(); hideTip(); renderState();
+  });
 
   function render() { renderNational(); renderState(); }
   render();
-  /* a sheet taller than A4 would be cut off in the PDF: mark it so it is caught when the page is built */
-  Array.prototype.forEach.call(sheets, function (s) { if (s.offsetWidth >= 790 && s.offsetHeight > 1124) s.setAttribute('data-over', s.offsetHeight - 1123); });
+  /* a sheet taller than A4 would be cut off in the PDF: mark it, and return the page numbers */
+  function overLong() {
+    var out = [];
+    each(desk.querySelectorAll('.sheet'), function (s, i) {
+      s.removeAttribute('data-over');
+      if (s.offsetWidth >= 790 && s.offsetHeight > 1124) { s.setAttribute('data-over', s.offsetHeight - 1123); out.push(i + 1); }
+    });
+    return out;
+  }
+  overLong();
   var lastW = document.documentElement.clientWidth, raf = 0;
   window.addEventListener('resize', function () {
     var w = document.documentElement.clientWidth;
     if (w === lastW) return; lastW = w;
     cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { hideTip(); render(); });
   });
+
+  /* ---------- edit the text in place ----------
+     Edit makes the headings, paragraphs, list items, table cells and chart titles editable. Save writes the whole page,
+     with the changed text, to an HTML file. Charts, their notes and page numbers are drawn by the script, so they are
+     left out of the saved file and redrawn when it opens. */
+  var EDITABLE = '.sheet h1, .sheet h2, .sheet h3, .sheet p:not([id]), .sheet li, .sheet th, .sheet td, .sheet .chart-title';
+  var bEdit = document.getElementById('edit-btn'), bSave = document.getElementById('save-btn'), bCancel = document.getElementById('cancel-btn'),
+    bPdf = document.getElementById('pdf-btn'), msg = document.getElementById('doc-msg'), snap = null, dirty = false, fileHandle = null, FILE = 'unpaid-taxes.html';
+  function say(t) { msg.textContent = t; }
+  function setEditable(on) {
+    each(desk.querySelectorAll(EDITABLE), function (e) {
+      if (on) { e.setAttribute('contenteditable', 'plaintext-only'); if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true'); e.setAttribute('spellcheck', 'true'); }
+      else { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); }
+    });
+  }
+  function mode(on) {
+    document.body.classList.toggle('editing', on);
+    bEdit.hidden = on; bPdf.hidden = on; bSave.hidden = !on; bCancel.hidden = !on;
+    setEditable(on);
+  }
+  function lengthNote() {
+    var o = overLong();
+    say(o.length ? 'Page ' + o.join(' and ') + (o.length > 1 ? ' are' : ' is') + ' longer than A4 and would be cut off in the PDF. Shorten the text.' : (dirty ? 'Unsaved changes' : ''));
+  }
+  /* the page as a file: the original page with the text as it now stands */
+  function docText() {
+    var live = desk.cloneNode(true), src = PRISTINE.cloneNode(true), srcDesk = src.querySelector('#desk');
+    each(live.querySelectorAll('[contenteditable]'), function (e) { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); });
+    each(live.querySelectorAll('.sheet'), function (s) { s.removeAttribute('aria-label'); s.removeAttribute('data-over'); });
+    each(live.querySelectorAll('.host, .pgno'), function (e) { e.textContent = ''; });
+    each(live.querySelectorAll('[id]'), function (e) {
+      var o = srcDesk.querySelector('#' + e.id);
+      if (o && (e.classList.contains('note') || e.classList.contains('chart-sub') || e.classList.contains('seg'))) e.innerHTML = o.innerHTML;
+    });
+    each(live.querySelectorAll('h1, h2, h3, p, li, th, td'), function (e) { var b = e.lastChild; if (b && b.nodeName === 'BR') e.removeChild(b); });
+    each(live.querySelectorAll('h1, h2, h3, p, li'), function (e) { if (!e.id) e.innerHTML = e.innerHTML.replace(/^\s+|\s+$/g, ''); });
+    each(live.querySelectorAll('h2, h3, p, li'), function (e) { if (!e.id && !e.textContent.trim() && !e.querySelector('img')) e.parentNode.removeChild(e); });
+    srcDesk.innerHTML = live.innerHTML;
+    each(src.querySelectorAll('body, html'), function (e) { e.removeAttribute('class'); });
+    return '<!doctype html>\n' + src.outerHTML + '\n';
+  }
+  window.docTextForCheck = docText;
+  bEdit.addEventListener('click', function () {
+    snap = desk.innerHTML; dirty = false; mode(true);
+    say('Click any text to change it. Enter starts a new paragraph.');
+  });
+  bCancel.addEventListener('click', function () {
+    desk.innerHTML = snap; snap = null; dirty = false; mode(false);
+    pageNumbers(); syncSeg(); render(); overLong(); say('Changes discarded');
+  });
+  function saved(t) { dirty = false; snap = null; mode(false); pageNumbers(); overLong(); say(t); }
+  bSave.addEventListener('click', function () {
+    var text = docText();
+    if (window.showSaveFilePicker) {
+      (fileHandle ? Promise.resolve(fileHandle) : window.showSaveFilePicker({ id: 'research-documents', suggestedName: FILE, types: [{ description: 'Web page', accept: { 'text/html': ['.html'] } }] }))
+        .then(function (hd) { fileHandle = hd; return hd.createWritable(); })
+        .then(function (w) { return w.write(text).then(function () { return w.close(); }); })
+        .then(function () { saved('Saved to ' + fileHandle.name); }, function (err) {
+          if (!err || err.name !== 'AbortError') fileHandle = null;
+          say(err && err.name === 'AbortError' ? 'Save cancelled. Your changes are still on the page.' : 'The file could not be saved. Your changes are still on the page.');
+        });
+    } else {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/html' })); a.download = FILE;
+      document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+      saved('Downloaded ' + FILE);
+    }
+  });
+  desk.addEventListener('input', function () { dirty = true; lengthNote(); });
+  /* Enter starts a new paragraph or list item; in headings and table cells it does nothing */
+  desk.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !document.body.classList.contains('editing')) return;
+    var box = e.target.closest ? e.target.closest('[contenteditable]') : null; if (!box) return;
+    e.preventDefault();
+    if (box.tagName !== 'P' && box.tagName !== 'LI') return;
+    var sel = window.getSelection(); if (!sel.rangeCount) return;
+    var r = sel.getRangeAt(0); r.deleteContents();
+    var rest = document.createRange(); rest.selectNodeContents(box); rest.setStart(r.endContainer, r.endOffset);
+    var n = document.createElement(box.tagName); if (box.className) n.className = box.className;
+    n.appendChild(rest.extractContents());
+    n.setAttribute('contenteditable', box.getAttribute('contenteditable')); n.setAttribute('spellcheck', 'true');
+    box.parentNode.insertBefore(n, box.nextSibling);
+    n.focus(); var c = document.createRange(); c.selectNodeContents(n); c.collapse(true); sel.removeAllRanges(); sel.addRange(c);
+    dirty = true; lengthNote();
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 })();
 
 </script>
