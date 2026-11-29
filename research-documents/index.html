@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research documents | Performance Property</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow column. Logo, page name, then one row per document. */
+:root {
+  --bg: #F5F7F8; --surface: #FFFFFF; --ink: #171B24; --ink-2: #3C424D; --muted: #63666A; --line: #D9D9D6;
+  --teal: #00A0B4; --teal-text: #007C8C; --logo-std: block; --logo-inv: none;
+  --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #171B24; --surface: #1D222C; --ink: #EEF1F3; --ink-2: #CDD2D8; --muted: #A9AEB4; --line: #343B48;
+    --teal: #00B8CE; --teal-text: #3FCFE0; --logo-std: none; --logo-inv: block; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; display: flex; flex-direction: column; gap: 36px; }
+.top { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.logo { height: 40px; width: auto; }
+.logo.std { display: var(--logo-std); } .logo.inv { display: var(--logo-inv); }
+.intro { display: flex; flex-direction: column; gap: 10px; }
+h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.2; font-weight: 700; margin: 0; }
+.lede { margin: 0; color: var(--ink-2); max-width: 60ch; }
+.docs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.doc { display: flex; gap: 16px; align-items: flex-start; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  color: inherit; text-decoration: none; }
+.doc:hover { border-color: var(--teal-text); }
+.doc:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.dicon { flex: none; width: 22px; height: 28px; margin-top: 2px; border-radius: 3px; background-color: var(--teal-text);
+  background-image: linear-gradient(var(--surface), var(--surface)), linear-gradient(var(--surface), var(--surface)), linear-gradient(var(--surface), var(--surface));
+  background-size: 12px 2px, 12px 2px, 8px 2px; background-position: 5px 9px, 5px 14px, 5px 19px; background-repeat: no-repeat; }
+.dbody { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dname { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.ddesc { color: var(--ink-2); font-size: 14px; }
+.dmeta { color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="logo std" alt="Performance Property" src="../pp-logo-standard.png">
+    <img class="logo inv" alt="Performance Property" src="../pp-logo-inverted.png">
+  </header>
+  <div class="intro">
+    <h1>Research documents</h1>
+    <p class="lede">Research notes from Performance Property. Each one opens as a document with live charts and can be saved as a PDF.</p>
+  </div>
+  <ul class="docs">
+    <!-- one <li> per document, newest first -->
+    <li><a class="doc" href="unpaid-taxes.html">
+      <span class="dicon" aria-hidden="true"></span>
+      <span class="dbody"><span class="dname">Unpaid taxes</span><span class="ddesc">Draft in progress.</span><span class="dmeta">Started November 2026</span></span>
+    </a></li>
+  </ul>
+</div>
+</body>
+</html>

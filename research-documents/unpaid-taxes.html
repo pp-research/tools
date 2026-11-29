@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unpaid taxes | Research documents</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a desk with A4 sheets, as in a word processor. The paper is always white with dark ink so the page
+   matches its PDF; only the desk and the bar above it follow the viewer's light or dark setting.
+   Each <article class="sheet"> is one A4 page. Export PDF prints the sheets, one per page. */
+:root {
+  --desk: #EDF0F2; --bar: #FFFFFF; --bar-ink: #171B24; --bar-muted: #63666A; --bar-line: #D9D9D6;
+  --paper: #FFFFFF; --ink: #171B24; --ink-2: #3C424D; --muted: #63666A; --line: #D9D9D6; --grid: #E8EAEC;
+  --teal: #00A0B4; --teal-text: #007C8C; --on-ink: #FFFFFF;
+  --sheet-shadow: 0 1px 3px rgba(23, 27, 36, .22), 0 6px 16px rgba(23, 27, 36, .10);
+  --ui: "Montserrat", "Segoe UI", Arial, sans-serif; --doc: Arial, Helvetica, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --desk: #12151B; --bar: #1D222C; --bar-ink: #EEF1F3; --bar-muted: #A9AEB4; --bar-line: #343B48;
+    --sheet-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 6px 16px rgba(0, 0, 0, .4); }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: var(--ui); font-size: 15px; line-height: 1.5; }
+
+/* bar above the document (screen only) */
+.docbar { position: sticky; top: 0; z-index: 15; background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--bar-line); }
+.docbar .in { max-width: 1040px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.dhead { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dicon { flex: none; width: 22px; height: 28px; border-radius: 3px; background-color: var(--teal-text);
+  background-image: linear-gradient(var(--bar), var(--bar)), linear-gradient(var(--bar), var(--bar)), linear-gradient(var(--bar), var(--bar));
+  background-size: 12px 2px, 12px 2px, 8px 2px; background-position: 5px 9px, 5px 14px, 5px 19px; background-repeat: no-repeat; }
+.dtxt { min-width: 0; }
+.dname { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.dmeta { font-size: 12.5px; color: var(--bar-muted); line-height: 1.4; }
+.dmeta a { color: inherit; }
+.dmeta a:hover { color: var(--teal-text); }
+#pdf-btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--teal-text); background: var(--teal-text); color: var(--on-ink); cursor: pointer; margin-left: auto; }
+#pdf-btn:hover { filter: brightness(1.08); }
+#pdf-btn:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
+
+/* the paper */
+.desk { padding: 24px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.sheet { position: relative; width: min(794px, 100%); min-height: 1123px; padding: 68px 76px 76px; background: var(--paper); color: var(--ink);
+  box-shadow: var(--sheet-shadow); font-family: var(--doc); font-size: 14.67px; line-height: 1.4; min-width: 0; }
+.sheet .dlogo { display: block; height: 40px; width: auto; margin: 0 0 20px; }
+.sheet .kick { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--teal-text); margin: 0 0 4px; }
+.sheet h1 { font-size: 29px; line-height: 1.2; font-weight: 700; margin: 0 0 4px; text-wrap: balance; }
+.sheet h2 { font-size: 18.67px; line-height: 1.3; font-weight: 700; margin: 22px 0 8px; }
+.sheet > h2:first-child { margin-top: 0; }
+.sheet h3 { font-size: 14.67px; line-height: 1.3; font-weight: 700; margin: 16px 0 6px; }
+.sheet p { margin: 0 0 10px; }
+.sheet p.cap { font-size: 11.5px; color: var(--muted); margin: 0 0 12px; }
+.sheet ul, .sheet ol { margin: 0 0 10px; padding-left: 22px; }
+.sheet li { margin: 0 0 5px; }
+.sheet a { color: var(--teal-text); }
+.sheet .tw { overflow-x: auto; margin: 0 0 10px; }
+.sheet table.dt { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; line-height: 1.35; }
+.sheet table.dt th { background: var(--ink); color: var(--on-ink); text-align: left; font-weight: 700; padding: 4px 7px; border: 1px solid var(--ink); vertical-align: top; }
+.sheet table.dt td { border: 1px solid var(--line); padding: 4px 7px; vertical-align: top; overflow-wrap: break-word; }
+.sheet table.dt td.b { font-weight: 700; }
+.sheet .fig { margin: 6px 0 14px; min-width: 0; }
+.sheet .pgno { position: absolute; left: 76px; right: 76px; bottom: 30px; text-align: right; font-size: 11px; color: var(--muted); }
+@media (max-width: 860px) {
+  .sheet { min-height: 0; padding: 28px 20px 32px; }
+  .sheet .pgno { display: none; }
+  .sheet h1 { font-size: 24px; }
+  .sheet table.dt { table-layout: auto; min-width: 460px; }
+}
+
+/* Export PDF: each sheet becomes one A4 page */
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #FFFFFF; }
+  .docbar { display: none; }
+  .desk { display: block; padding: 0; }
+  .sheet { width: 210mm; min-height: 0; height: 297mm; padding: 18mm 20mm 20mm; margin: 0; box-shadow: none; overflow: hidden;
+    break-after: page; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .sheet .pgno { display: block; left: 20mm; right: 20mm; bottom: 9mm; }
+  .sheet .tw { overflow: visible; }
+  .sheet table.dt { table-layout: fixed; min-width: 0; }
+}
+</style>
+</head>
+<body>
+<div class="docbar"><div class="in">
+  <div class="dhead"><span class="dicon" aria-hidden="true"></span><div class="dtxt"><div class="dname">Unpaid taxes</div>
+    <div class="dmeta"><a href="./">Research documents</a> · Performance Property</div></div></div>
+  <button type="button" id="pdf-btn" title="Opens the print window. Choose Save as PDF as the printer.">Export PDF</button>
+</div></div>
+
+<main class="desk" id="desk">
+  <!-- Each article is one A4 page. Add content inside a sheet; add another <article class="sheet"> for a new page.
+       Blocks: <h2>, <h3>, <p>, <p class="cap"> (small grey caption), <ul>, <div class="tw"><table class="dt">, <div class="fig"> for a chart. -->
+  <article class="sheet">
+    <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
+    <p class="kick">RESEARCH DOCUMENT, NOVEMBER 2026</p>
+    <h1>Unpaid taxes</h1>
+    <div class="pgno"></div>
+  </article>
+</main>
+
+<script>
+(function () {
+  var sheets = document.querySelectorAll('.sheet');
+  Array.prototype.forEach.call(sheets, function (s, i) {
+    s.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + sheets.length);
+    var n = s.querySelector('.pgno'); if (n) n.textContent = 'Page ' + (i + 1) + ' of ' + sheets.length;
+  });
+  document.getElementById('pdf-btn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
