@@ -13,6 +13,7 @@
   --desk: #EDF0F2; --bar: #FFFFFF; --bar-ink: #171B24; --bar-muted: #63666A; --bar-line: #D9D9D6;
   --paper: #FFFFFF; --ink: #171B24; --ink-2: #3C424D; --muted: #63666A; --line: #D9D9D6; --grid: #E8EAEC;
   --teal: #00A0B4; --teal-text: #007C8C; --on-ink: #FFFFFF;
+  --c-debt: #00A0B4; --c-state: #7B4FC9; --c-unemp: #63666A; --tip-shadow: 0 6px 20px rgba(23, 27, 36, .14);
   --sheet-shadow: 0 1px 3px rgba(23, 27, 36, .22), 0 6px 16px rgba(23, 27, 36, .10);
   --ui: "Montserrat", "Segoe UI", Arial, sans-serif; --doc: Arial, Helvetica, sans-serif;
 }
@@ -60,7 +61,38 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
 .sheet table.dt th { background: var(--ink); color: var(--on-ink); text-align: left; font-weight: 700; padding: 4px 7px; border: 1px solid var(--ink); vertical-align: top; }
 .sheet table.dt td { border: 1px solid var(--line); padding: 4px 7px; vertical-align: top; overflow-wrap: break-word; }
 .sheet table.dt td.b { font-weight: 700; }
-.sheet .fig { margin: 6px 0 14px; min-width: 0; }
+.sheet .fig { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; min-width: 0; }
+.sheet .fig p.note { font-size: 11.5px; color: var(--muted); margin: 0; }
+
+/* charts */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.ctl-lab { font-size: 12.5px; color: var(--muted); margin-right: 8px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--paper); }
+.seg button { font: inherit; font-size: 12.5px; padding: 5px 10px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--teal-text); color: var(--on-ink); }
+.seg button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 14px; min-width: 0; }
+.chart-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+.chart-sub { font-size: 12.5px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); align-items: center; margin: 10px 0 12px; }
+.legend > span { display: inline-flex; align-items: center; gap: 7px; }
+.key { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--muted); border-radius: 1px; }
+.host { width: 100%; min-width: 0; }
+.host svg { display: block; outline: none; touch-action: pan-y; }
+.host svg:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+svg text { font-family: var(--doc); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+svg text.lbl { fill: var(--ink-2); font-size: 11px; font-weight: 700; }
+svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--muted); stroke-width: 1; opacity: .55; }
+svg .cross { stroke: var(--muted); stroke-width: 1; }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: var(--tip-shadow); padding: 9px 11px; font-family: var(--doc); font-size: 12.5px; line-height: 1.45; max-width: 260px; }
+#tip .th { font-weight: 700; margin-bottom: 4px; }
+#tip .tr { display: flex; align-items: center; gap: 8px; }
+#tip .tr b { font-weight: 700; font-variant-numeric: tabular-nums; }
+#tip .tr span.nm { color: var(--muted); }
 .sheet .pgno { position: absolute; left: 76px; right: 76px; bottom: 30px; text-align: right; font-size: 11px; color: var(--muted); }
 @media (max-width: 860px) {
   .sheet { min-height: 0; padding: 28px 20px 32px; }
@@ -80,6 +112,8 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
   .sheet:last-child { break-after: auto; page-break-after: auto; }
   .sheet .pgno { display: block; left: 20mm; right: 20mm; bottom: 9mm; }
   .sheet .tw { overflow: visible; }
+  .controls, #tip { display: none !important; }
+  .host svg { max-width: 100%; height: auto; }
   .sheet table.dt { table-layout: fixed; min-width: 0; }
 }
 </style>
@@ -101,19 +135,195 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
 
     <h2>Does it rise when unemployment rises?</h2>
     <p>No. Tax owed to the ATO grew by about 10% a year whether unemployment rose or fell.</p>
+    <p>Unemployment rose in 9 of the 18 years we have figures for and fell in the other 9. Tax owed to the ATO grew in 8 of the years unemployment rose and in 7 of the years it fell.</p>
+    <p>Over the whole period the two moved in opposite directions. Tax owed to the ATO rose from 0.9% of the economy in June 2004 to 2.1% in June 2026, while the unemployment rate fell from 5.6% to 4.3%.</p>
+    <div class="fig">
+      <div class="controls">
+        <div><span class="ctl-lab" id="lab-st">Show</span><span class="seg" role="group" aria-labelledby="lab-st" id="seg-st"><button type="button" data-st="AUS" aria-pressed="true" title="Australia">National</button><button type="button" data-st="NSW" aria-pressed="false" title="New South Wales">NSW</button><button type="button" data-st="VIC" aria-pressed="false" title="Victoria">VIC</button><button type="button" data-st="QLD" aria-pressed="false" title="Queensland">QLD</button><button type="button" data-st="WA" aria-pressed="false" title="Western Australia">WA</button><button type="button" data-st="SA" aria-pressed="false" title="South Australia">SA</button><button type="button" data-st="TAS" aria-pressed="false" title="Tasmania">TAS</button><button type="button" data-st="NT" aria-pressed="false" title="Northern Territory">NT</button><button type="button" data-st="ACT" aria-pressed="false" title="Australian Capital Territory">ACT</button></span></div>
+      </div>
+      <div class="panel">
+        <div class="chart-title" id="st-title">Australia</div>
+        <div class="chart-sub">Unpaid tax on the left axis, unemployment rate on the right axis, years to June</div>
+        <div class="legend"><span><i class="key" style="border-color:var(--c-debt)"></i><span id="st-leg-ato">Tax owed to the ATO, % of the economy (left)</span></span><span id="st-leg-state" hidden><i class="key" style="border-color:var(--c-state)"></i>Unpaid state tax, % of the state's revenue (left)</span><span><i class="key" style="border-color:var(--c-unemp)"></i>Unemployment rate (right)</span></div>
+        <div class="host" id="st-big"></div>
+      </div>
+      <p class="note" id="st-note"></p>
+      <p class="note">Sources: ATO, Inspector-General of Taxation, state revenue offices, ABS. The ATO has released a state split for 2017 to 2020 only. Each state defines unpaid tax its own way, so compare the shape of the lines within a state, not the levels between states. The two axes have different scales.</p>
+    </div>
+    <p>The clearest example is 2022 and 2023. Unemployment fell from 6.2% in 2021 to 3.6% in 2023, the lowest in these figures, and tax owed to the ATO still grew 16% and then 12%.</p>
+    <div class="pgno"></div>
+  </article>
+
+  <article class="sheet">
+    <p>Unpaid state tax shows no link either, across the six states and territories that publish a figure. In 2022 unemployment fell by about two percentage points in all six states. Unpaid state tax more than doubled in Tasmania and barely moved in Victoria, Queensland and Western Australia.</p>
+    <p>The one exception is NSW council rates. More rates go overdue the year after unemployment falls, and the year before it rises. Overdue rates move ahead of unemployment and do not follow it.</p>
     <div class="pgno"></div>
   </article>
 </main>
 
+<div id="tip" hidden></div>
+
 <script>
 (function () {
+  /* page numbers and Export PDF */
   var sheets = document.querySelectorAll('.sheet');
   Array.prototype.forEach.call(sheets, function (s, i) {
     s.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + sheets.length);
     var n = s.querySelector('.pgno'); if (n) n.textContent = 'Page ' + (i + 1) + ' of ' + sheets.length;
   });
   document.getElementById('pdf-btn').addEventListener('click', function () { window.print(); });
+
+  /* ---------- charts ---------- */
+  var D = {"N":[{"y":2004,"d":7.5,"dg":0.867,"ua":5.65},{"y":2005,"d":9.6,"dg":1.036,"ua":5.19},{"y":2006,"d":10.23,"dg":1.021,"ua":4.97},{"y":2007,"d":null,"dg":null,"ua":4.52},{"y":2008,"d":null,"dg":null,"ua":4.24},{"y":2009,"d":null,"dg":null,"ua":4.92},{"y":2010,"d":14.7,"dg":1.124,"ua":5.46},{"y":2011,"d":14.1,"dg":0.991,"ua":5.04},{"y":2012,"d":16.6,"dg":1.103,"ua":5.17},{"y":2013,"d":17.7,"dg":1.146,"ua":5.44},{"y":2014,"d":19.5,"dg":1.213,"ua":5.85},{"y":2015,"d":19.3,"dg":1.184,"ua":6.16},{"y":2016,"d":19.2,"dg":1.154,"ua":5.88},{"y":2017,"d":20.9,"dg":1.185,"ua":5.7},{"y":2018,"d":23.7,"dg":1.282,"ua":5.51},{"y":2019,"d":26.6,"dg":1.361,"ua":5.13},{"y":2020,"d":34.1,"dg":1.716,"ua":5.63},{"y":2021,"d":38.6,"dg":1.847,"ua":6.24},{"y":2022,"d":44.8,"dg":1.915,"ua":4.31},{"y":2023,"d":50.2,"dg":1.949,"ua":3.56},{"y":2024,"d":52.8,"dg":1.97,"ua":3.88},{"y":2025,"d":54.2,"dg":1.953,"ua":4.1},{"y":2026,"d":62.2,"dg":2.123,"ua":4.31}],"U":{"NSW":{"2004":5.46,"2005":5.2,"2006":5.2,"2007":4.97,"2008":4.58,"2009":5.64,"2010":5.66,"2011":5.04,"2012":5.18,"2013":5.23,"2014":5.69,"2015":5.9,"2016":5.4,"2017":4.97,"2018":4.88,"2019":4.48,"2020":5.06,"2021":6.05,"2022":4.25,"2023":3.25,"2024":3.67,"2025":4.02},"VIC":{"2004":5.43,"2005":5.51,"2006":5.22,"2007":4.8,"2008":4.5,"2009":5.1,"2010":5.5,"2011":5.04,"2012":5.37,"2013":5.66,"2014":6.22,"2015":6.43,"2016":5.94,"2017":5.93,"2018":5.65,"2019":4.65,"2020":5.39,"2021":6.17,"2022":4.29,"2023":3.7,"2024":3.98,"2025":4.44},"QLD":{"2004":6.07,"2005":4.91,"2006":4.78,"2007":3.99,"2008":3.68,"2009":4.36,"2010":5.64,"2011":5.41,"2012":5.51,"2013":5.92,"2014":6.03,"2015":6.49,"2016":6.16,"2017":6.1,"2018":5.95,"2019":5.94,"2020":6.34,"2021":6.66,"2022":4.46,"2023":3.65,"2024":4.09,"2025":4.01},"WA":{"2004":5.7,"2005":4.67,"2006":3.99,"2007":3.23,"2008":3.29,"2009":3.78,"2010":4.97,"2011":4.37,"2012":4.02,"2013":4.42,"2014":4.82,"2015":5.36,"2016":5.94,"2017":6.18,"2018":6.05,"2019":6.11,"2020":6.02,"2021":6.09,"2022":3.81,"2023":3.56,"2024":3.73,"2025":3.73},"SA":{"2004":6.08,"2005":5.53,"2006":4.85,"2007":5.03,"2008":4.83,"2009":5.42,"2010":5.36,"2011":5.44,"2012":5.33,"2013":5.76,"2014":6.74,"2015":6.93,"2016":7.25,"2017":6.7,"2018":5.88,"2019":5.79,"2020":6.66,"2021":6.6,"2022":4.74,"2023":4.07,"2024":3.85,"2025":4.12},"TAS":{"2004":6.74,"2005":6.14,"2006":6.51,"2007":5.63,"2008":4.87,"2009":4.55,"2010":5.57,"2011":5.61,"2012":6.31,"2013":7.21,"2014":7.66,"2015":6.81,"2016":6.46,"2017":6.1,"2018":5.92,"2019":6.35,"2020":6.0,"2021":6.45,"2022":4.49,"2023":4.01,"2024":4.13,"2025":4.01},"NT":{"2004":5.27,"2005":5.78,"2006":5.58,"2007":3.82,"2008":4.45,"2009":3.58,"2010":3.36,"2011":2.91,"2012":4.35,"2013":4.64,"2014":4.35,"2015":4.11,"2016":4.13,"2017":4.54,"2018":5.38,"2019":5.7,"2020":6.71,"2021":6.35,"2022":4.95,"2023":4.29,"2024":4.35,"2025":4.11},"ACT":{"2004":3.85,"2005":3.49,"2006":3.28,"2007":2.98,"2008":2.6,"2009":2.96,"2010":3.58,"2011":3.53,"2012":3.73,"2013":4.18,"2014":3.87,"2015":4.6,"2016":4.57,"2017":3.9,"2018":4.07,"2019":3.66,"2020":3.53,"2021":4.16,"2022":3.93,"2023":3.13,"2024":3.77,"2025":3.42}},"A":{"NSW":[6522684405,7728207438,9141419345,11866540650],"VIC":[5368833243,5728000852,6431430488,8841760948],"QLD":[4052312290,4604837221,4932361555,6347608143],"WA":[2585684406,2816361370,2803180637,3363578101],"SA":[1017641303,1146453947,1247179397,1620726875],"TAS":[235577409,265537088,278726336,376247046],"NT":[204724684,209206965,277062310,274154586],"ACT":[251897055,313645929,388446711,463987186]},"G":{"NSW":[578275.0,602964.0,630783.0,632689.0],"VIC":[422357.0,445904.0,466689.0,474175.0],"QLD":[329881.0,351936.0,367996.0,363584.0],"SA":[102944.0,106459.0,110244.0,111759.0],"WA":[249529.0,257839.0,288465.0,314967.0],"TAS":[28325.0,29635.0,31461.0,32403.0],"NT":[23432.0,24243.0,25381.0,26849.0],"ACT":[36525.0,38339.0,40581.0,42662.0]},"S":{"NSW":{"2008":0.97,"2009":1.54,"2010":1.4,"2011":1.54,"2012":1.31,"2013":1.3,"2014":1.1,"2015":1.01,"2016":1.2},"TAS":{"2012":1.3,"2013":1.6,"2014":1.5,"2015":1.4,"2016":1.4,"2017":1.0,"2019":1.1,"2020":1.2,"2021":1.2,"2022":2.6,"2023":2.4,"2024":2.4,"2025":2.4,"2018":1.1,"2026":2.7},"VIC":{"2010":1.52,"2011":0.66,"2012":1.6,"2013":1.7,"2014":1.35,"2015":1.37,"2016":1.19,"2017":1.72,"2018":1.01,"2019":1.27,"2020":1.68,"2021":3.24,"2022":3.2,"2023":2.66,"2024":1.97,"2025":2.0,"2026":1.9},"WA":{"2017":0.92,"2018":0.99,"2019":1.11,"2020":1.08,"2021":0.74,"2022":0.72,"2023":0.72,"2024":0.92,"2025":0.9,"2026":0.8},"QLD":{"2011":2.0,"2012":1.5,"2013":1.6,"2014":2.0,"2015":1.5,"2016":2.7,"2017":1.8,"2018":2.1,"2019":1.5,"2020":1.7,"2021":1.4,"2022":1.4,"2023":1.4,"2024":1.8,"2025":1.7,"2026":1.7},"NT":{"2024":0.16,"2025":1.49,"2026":1.32}}};
+  var NS = 'http://www.w3.org/2000/svg', MINUS = '−';
+  var DERIVED = { 2015: 1, 2021: 1 };   /* ATO totals worked out from a published % change */
+  var tip = document.getElementById('tip');
+  function rnd(v, p) { p = p == null ? 1 : p; var k = Math.pow(10, p); return (Math.round(Math.abs(v) * k + 1e-9) / k).toFixed(p); }
+  function f(v, p) { return (v < 0 ? MINUS : '') + rnd(v, p); }
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function scale(d0, d1, r0, r1) { return function (v) { return r0 + (v - d0) / (d1 - d0) * (r1 - r0); }; }
+  function showTip(head, rows, cx, cy) {
+    tip.textContent = '';
+    h('div', 'th', head, tip);
+    rows.forEach(function (r) {
+      var row = h('div', 'tr', null, tip), k = h('i', 'key', null, row);
+      k.style.borderColor = r.color; h('b', null, r.value, row); h('span', 'nm', r.name, row);
+    });
+    tip.hidden = false;
+    var w = tip.offsetWidth, ht = tip.offsetHeight, x = cx + 14, y = cy + 14;
+    if (x + w > window.innerWidth - 8) x = cx - w - 14;
+    if (x < 8) x = 8;
+    if (y + ht > window.innerHeight - 8) y = cy - ht - 14;
+    if (y < 8) y = 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hideTip() { tip.hidden = true; }
+
+  /* two-axis line chart: cfg.series[].axis 'r' reads against the right axis. Hover or arrow keys read a year. */
+  function lineChart(host, cfg) {
+    host.textContent = '';
+    var Y0 = cfg.y0, Y1 = cfg.y1, W = Math.max(280, host.clientWidth), H = cfg.h, wide = W > 560;
+    var m = { t: 30, r: 44, b: 24, l: 40 };
+    var svg = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: 0, 'aria-label': cfg.aria }, host);
+    var x = scale(Y0, Y1, m.l, W - m.r), yL = scale(cfg.dom.lo, cfg.dom.hi, H - m.b, m.t), yR = scale(cfg.domR.lo, cfg.domR.hi, H - m.b, m.t);
+    function ya(s) { return s.axis === 'r' ? yR : yL; }
+    cfg.dom.ticks.forEach(function (t) {
+      el('line', { x1: m.l, x2: W - m.r, y1: yL(t), y2: yL(t), 'class': t === 0 ? 'axis' : 'grid' }, svg);
+      var tl = el('text', { x: m.l - 8, y: yL(t) + 4, 'text-anchor': 'end' }, svg); tl.textContent = cfg.tick(t); tl.style.fill = cfg.leftColor;
+    });
+    cfg.domR.ticks.forEach(function (t) { el('text', { x: W - m.r + 8, y: yR(t) + 4, 'text-anchor': 'start' }, svg).textContent = cfg.tickR(t); });
+    var lt = el('text', { x: 0, y: 12, 'text-anchor': 'start', 'class': 'lbl' }, svg); lt.textContent = cfg.leftTitle; lt.style.fill = cfg.leftColor;
+    el('text', { x: W, y: 12, 'text-anchor': 'end', 'class': 'lbl' }, svg).textContent = cfg.rightTitle;
+    var stepYr = wide ? 2 : 4;
+    for (var yr = Math.ceil(Y0 / stepYr) * stepYr; yr <= Y1; yr += stepYr) el('text', { x: x(yr), y: H - 6, 'text-anchor': 'middle' }, svg).textContent = yr;
+    var cross = el('line', { y1: m.t, y2: H - m.b, 'class': 'cross', visibility: 'hidden' }, svg), ends = [];
+    cfg.series.forEach(function (s) {
+      var y = ya(s), d = '', pen = false, last = null;
+      for (var yr = Y0; yr <= Y1; yr++) {
+        var v = s.get(yr);
+        if (v == null) { pen = false; continue; }
+        d += (pen ? 'L' : 'M') + x(yr).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; last = yr;
+      }
+      if (last == null) return;
+      el('path', { d: d, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', style: 'stroke:' + s.color }, svg);
+      if (s.points) for (var py = Y0; py <= Y1; py++) if (s.get(py) != null) el('circle', { cx: x(py), cy: y(s.get(py)), r: 3, style: 'fill:' + s.color }, svg);
+      if (s.derived) for (var k in DERIVED) if (s.get(+k) != null) el('circle', { cx: x(+k), cy: y(s.get(+k)), r: 4, 'stroke-width': 2, style: 'fill:var(--paper);stroke:' + s.color }, svg);
+      el('circle', { cx: x(last), cy: y(s.get(last)), r: 4.5, 'stroke-width': 2, style: 'fill:' + s.color + ';stroke:var(--paper)' }, svg);
+      var le = el('text', { x: x(last) - 8, y: y(s.get(last)) - 9, 'text-anchor': 'end', 'class': 'lbl halo' }, svg);
+      le.textContent = s.fmt(s.get(last)); ends.push({ e: le, x: x(last), y: y(s.get(last)) });
+    });
+    ends.forEach(function (a, i) { ends.forEach(function (b, j) {
+      if (j > i && Math.abs(a.x - b.x) < 50 && Math.abs(a.y - b.y) < 22) { var lo = a.y > b.y ? a : b; lo.e.setAttribute('y', lo.y + 28); }
+    }); });
+    ends.forEach(function (a) { svg.appendChild(a.e); });
+    var dots = cfg.series.map(function (s) { return el('circle', { r: 4.5, 'stroke-width': 2, visibility: 'hidden', style: 'fill:' + s.color + ';stroke:var(--paper)' }, svg); });
+    var cur = Y1;
+    function mark(yr) {
+      if (yr == null) { cross.setAttribute('visibility', 'hidden'); dots.forEach(function (c) { c.setAttribute('visibility', 'hidden'); }); return; }
+      cross.setAttribute('x1', x(yr)); cross.setAttribute('x2', x(yr)); cross.setAttribute('visibility', 'visible');
+      cfg.series.forEach(function (s, i) {
+        var v = s.get(yr);
+        if (v == null) dots[i].setAttribute('visibility', 'hidden');
+        else { dots[i].setAttribute('cx', x(yr)); dots[i].setAttribute('cy', ya(s)(v)); dots[i].setAttribute('visibility', 'visible'); }
+      });
+    }
+    function show(yr, cx, cy) {
+      cur = yr; mark(yr);
+      showTip('Year to June ' + yr + (DERIVED[yr] && cfg.series.some(function (s) { return s.derived && s.get(yr) != null; }) ? ' (tax figure derived)' : ''),
+        cfg.series.map(function (s) { var v = s.get(yr); return { color: s.color, value: v == null ? 'not published' : s.fmt(v), name: s.name }; }), cx, cy);
+    }
+    function hide() { mark(null); hideTip(); }
+    function atFocus() { var r = svg.getBoundingClientRect(); show(cur, r.left + x(cur), r.top + 20); }
+    svg.addEventListener('pointermove', function (e) {
+      var r = svg.getBoundingClientRect();
+      show(Math.max(Y0, Math.min(Y1, Math.round(Y0 + (e.clientX - r.left - m.l) / (W - m.r - m.l) * (Y1 - Y0)))), e.clientX, e.clientY);
+    });
+    svg.addEventListener('pointerleave', hide);
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('focus', atFocus);
+    svg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') cur = Math.max(Y0, cur - 1); else if (e.key === 'ArrowRight') cur = Math.min(Y1, cur + 1); else return;
+      e.preventDefault(); atFocus();
+    });
+  }
+
+  /* ---------- unpaid tax against the unemployment rate, national or by state ---------- */
+  var by = {}; D.N.forEach(function (d) { by[d.y] = d; });
+  var STN = { NSW: 'New South Wales', VIC: 'Victoria', QLD: 'Queensland', WA: 'Western Australia', SA: 'South Australia', TAS: 'Tasmania', NT: 'the Northern Territory', ACT: 'the Australian Capital Territory' };
+  var SEL = 'AUS';
+  function setText(id, t) { document.getElementById(id).textContent = t; }
+  function renderStates() {
+    var k = SEL, nat = k === 'AUS', name = nat ? 'Australia' : STN[k], full = name.replace(/^the /, '');
+    var UR = nat ? null : D.U[k], A = nat ? null : D.A[k], G = nat ? null : D.G[k], ST = nat ? {} : (D.S[k] || {});
+    var un = nat ? function (yr) { return by[yr] && by[yr].ua != null ? by[yr].ua : null; } : function (yr) { var v = UR[yr]; return v == null ? null : v; };
+    var ato = nat ? function (yr) { return by[yr] && by[yr].dg != null ? by[yr].dg : null; }
+      : function (yr) { var i = yr - 2017; return i >= 0 && i < 4 ? A[i] / 1e6 / G[i] * 100 : null; };
+    var sro = function (yr) { var v = ST[yr]; return v == null ? null : v; };
+    var has = false, y0 = null, y1 = null, yr;
+    for (yr = 2004; yr <= 2026; yr++) if (sro(yr) != null) { has = true; if (y0 == null) y0 = yr; y1 = yr; }
+    var pc = function (v) { return f(v, 1) + '%'; }, pc2 = function (v) { return f(v, 2) + '%'; };
+    var series = [{ name: 'unemployment rate', color: 'var(--c-unemp)', axis: 'r', get: un, fmt: pc }];
+    if (has) series.push({ name: 'unpaid state tax, % of revenue', color: 'var(--c-state)', get: sro, fmt: pc2 });
+    series.push({ name: nat ? 'tax owed to the ATO, % of the economy' : 'tax owed to the ATO, % of the state economy', color: 'var(--c-debt)', get: ato, points: !nat, derived: nat, fmt: pc2 });
+    lineChart(document.getElementById('st-big'), { h: 270, y0: 2004, y1: 2026, dom: { lo: 0, hi: 4, ticks: [0, 1, 2, 3, 4] }, domR: { lo: 0, hi: 8, ticks: [0, 2, 4, 6, 8] },
+      tick: function (t) { return t + '%'; }, tickR: function (t) { return t + '%'; }, leftTitle: 'Unpaid tax', rightTitle: 'Unemployment', leftColor: 'var(--teal-text)',
+      aria: 'Line chart of unpaid tax and the unemployment rate in ' + name + ', 2004 to 2026', series: series });
+    setText('st-title', full);
+    document.getElementById('st-leg-state').hidden = !has;
+    setText('st-leg-ato', nat ? 'Tax owed to the ATO, % of the economy (left)' : 'Tax owed to the ATO, % of the state’s economy (left)');
+    var bn = function (v) { v = v / 1e6; return v >= 1000 ? '$' + f(v / 1000, 1) + 'bn' : '$' + Math.round(v) + 'm'; }, t;
+    if (nat) {
+      t = 'Across Australia, tax owed to the ATO went from $' + f(by[2004].d, 1) + 'bn in 2004 to $' + f(by[2026].d, 1) + 'bn in 2026. No ATO figure could be sourced for 2007 to 2009, and open circles are worked out from a published % change.';
+    } else {
+      t = 'In ' + name + ', tax owed to the ATO went from ' + bn(A[0]) + ' in 2017 to ' + bn(A[3]) + ' in 2020, or from ' + f(ato(2017), 1) + '% to ' + f(ato(2020), 1) + '% of the state economy. Unemployment went from ' + pc(un(2017)) + ' to ' + pc(un(2020)) + '. ';
+      if (has) t += 'Unpaid state tax was ' + pc(sro(y0)) + ' of revenue in ' + y0 + ' and ' + pc(sro(y1)) + ' in ' + y1 + (k === 'NSW' ? ', the last year NSW reported tax separately from fines.' : k === 'QLD' ? '. Queensland measures it against all the revenue it collects, including mining royalties.' : k === 'NT' ? ', the first and latest years the NT has published.' : '.');
+      else t += 'No usable figure is published for its own state taxes.';
+    }
+    setText('st-note', t);
+  }
+  (function () {
+    var seg = document.getElementById('seg-st');
+    seg.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      SEL = b.getAttribute('data-st');
+      Array.prototype.forEach.call(seg.querySelectorAll('button'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      hideTip(); renderStates();
+    });
+  })();
+
+  function render() { renderStates(); }
+  render();
+  /* a sheet taller than A4 would be cut off in the PDF: mark it so it is caught when the page is built */
+  Array.prototype.forEach.call(sheets, function (s) { if (s.offsetWidth >= 790 && s.offsetHeight > 1124) s.setAttribute('data-over', s.offsetHeight - 1123); });
+  var lastW = document.documentElement.clientWidth, raf = 0;
+  window.addEventListener('resize', function () {
+    var w = document.documentElement.clientWidth;
+    if (w === lastW) return; lastW = w;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { hideTip(); render(); });
+  });
 })();
+
 </script>
 </body>
 </html>
