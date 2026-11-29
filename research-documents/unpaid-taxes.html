@@ -45,6 +45,28 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
 .btn.ghost:hover { border-color: var(--teal-text); filter: none; }
 .btn:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
 
+/* contents panel down the left (screen only). The script writes one entry per heading, so it follows the text.
+   On a wide window it is always shown beside the paper; on a narrow one the Contents button in the bar opens it. */
+.toc { position: fixed; z-index: 12; left: 0; top: var(--bar-h, 57px); bottom: 0; width: 256px; overflow-y: auto; padding: 22px 14px 28px 20px; color: var(--bar-ink); }
+.toc-h { font-size: 12px; font-weight: 600; color: var(--bar-muted); margin: 0 0 8px 14px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc button { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; line-height: 1.35; padding: 6px 8px 6px 12px; background: transparent;
+  border: 0; border-left: 2px solid var(--bar-line); border-radius: 0 4px 4px 0; color: var(--bar-muted); cursor: pointer; }
+.toc li.l1 button { font-weight: 600; color: var(--bar-ink); }
+.toc li.l3 button { padding-left: 24px; font-size: 12.5px; }
+.toc button:hover { color: var(--bar-ink); border-left-color: var(--bar-muted); }
+.toc button[aria-current="true"] { color: var(--bar-ink); font-weight: 600; border-left-color: var(--teal); }
+.toc button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+@media screen and (min-width: 1100px) {
+  /* the paper keeps its full width and moves right only as far as the panel needs; on a wide window it stays centred */
+  .toc ~ .desk { padding-left: 272px; padding-right: clamp(16px, calc(100vw - 1082px), 272px); }
+  #toc-btn { display: none; }
+}
+@media (max-width: 1099.98px) {
+  .toc { display: none; width: min(300px, 86vw); background: var(--bar); border-right: 1px solid var(--bar-line); box-shadow: var(--sheet-shadow); }
+  .toc.open { display: block; }
+}
+
 /* editing the text in place */
 body.editing [contenteditable] { outline: 1px dashed var(--line); outline-offset: 3px; border-radius: 2px; cursor: text; }
 body.editing [contenteditable]:hover { outline-color: var(--teal); }
@@ -128,7 +150,7 @@ svg .band { fill: #EFF1F3; }
 @page { size: A4; margin: 0; }
 @media print {
   html, body { background: #FFFFFF; }
-  .docbar { display: none; }
+  .docbar, .toc { display: none !important; }
   .desk { display: block; padding: 0; }
   .sheet { width: 210mm; min-height: 0; height: 297mm; padding: 18mm 20mm 20mm; margin: 0; box-shadow: none; overflow: hidden;
     break-after: page; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -146,11 +168,14 @@ svg .band { fill: #EFF1F3; }
   <div class="dhead"><span class="dicon" aria-hidden="true"></span><div class="dtxt"><div class="dname">Unpaid taxes</div>
     <div class="dmeta"><a href="./">Research documents</a> · Performance Property</div></div></div>
   <div class="dact"><span id="doc-msg" role="status" aria-live="polite"></span>
+    <button type="button" class="btn ghost" id="toc-btn" aria-expanded="false" aria-controls="toc" title="Show the list of headings">Contents</button>
     <button type="button" class="btn ghost" id="edit-btn" title="Change the text on the page">Edit</button>
     <button type="button" class="btn ghost" id="cancel-btn" hidden>Cancel</button>
     <button type="button" class="btn" id="save-btn" title="Saves this page, with your changes, as an HTML file" hidden>Save</button>
     <button type="button" class="btn" id="pdf-btn" title="Opens the print window. Choose Save as PDF as the printer.">Export PDF</button></div>
 </div></div>
+
+<nav class="toc" id="toc" aria-label="Contents"><div class="toc-h">Contents</div><ol id="toc-list"></ol></nav>
 
 <main class="desk" id="desk">
   <!-- Each article is one A4 page. Add content inside a sheet; add another <article class="sheet"> for a new page.
@@ -656,6 +681,47 @@ svg .band { fill: #EFF1F3; }
     cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { hideTip(); render(); });
   });
 
+  /* ---------- contents panel ----------
+     One entry per heading on the paper, written here so the list follows the text (and any edit to a heading).
+     An entry scrolls to its heading; the entry for the section being read is marked. Nothing here goes into a saved file. */
+  var toc = document.getElementById('toc'), tocList = document.getElementById('toc-list'), tocBtn = document.getElementById('toc-btn'),
+    bar = document.querySelector('.docbar'), heads = [];
+  function barHeight() { document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px'); }
+  /* where the window scrolls to for a heading: the heading itself, or the top of its page when it is the first thing on the page */
+  function anchorY(t) {
+    var s = t.closest('.sheet'), top = t.getBoundingClientRect().top;
+    if (s) { var st = s.getBoundingClientRect().top; if (top - st < 220) top = st; }
+    return Math.max(0, Math.round(top + window.pageYOffset - bar.offsetHeight - 14));
+  }
+  function markToc() {
+    var y = window.pageYOffset + 4, cur = 0;
+    heads.forEach(function (t, i) { if (anchorY(t) <= y) cur = i; });
+    each(tocList.querySelectorAll('button'), function (b, i) { if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function buildToc() {
+    heads = Array.prototype.filter.call(desk.querySelectorAll('.sheet h1, .sheet h2, .sheet h3'), function (e) { return e.textContent.trim(); });
+    tocList.textContent = '';
+    heads.forEach(function (e, i) {
+      var b = h('button', null, e.textContent.trim(), h('li', 'l' + e.tagName.charAt(1), null, tocList));
+      b.type = 'button'; b.setAttribute('data-i', i);
+    });
+    markToc();
+  }
+  function setToc(open) { toc.classList.toggle('open', open); tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  tocList.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null, t = b ? heads[+b.getAttribute('data-i')] : null; if (!t) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: anchorY(t), behavior: calm ? 'auto' : 'smooth' });
+    setToc(false);
+  });
+  tocBtn.addEventListener('click', function () { setToc(!toc.classList.contains('open')); });
+  document.addEventListener('click', function (e) { if (toc.classList.contains('open') && !toc.contains(e.target) && !tocBtn.contains(e.target)) setToc(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && toc.classList.contains('open')) { setToc(false); tocBtn.focus(); } });
+  window.addEventListener('scroll', markToc, { passive: true });   /* a browser sends at most one scroll event per frame, and there are only a few headings to measure */
+  window.addEventListener('resize', function () { barHeight(); markToc(); });
+  if (window.ResizeObserver) new ResizeObserver(barHeight).observe(bar);   /* the bar grows when its buttons wrap */
+  barHeight(); buildToc();
+
   /* ---------- edit the text in place ----------
      Edit makes the headings, paragraphs, list items, table cells and chart titles editable. Save writes the whole page,
      with the changed text, to an HTML file. Charts, their notes and page numbers are drawn by the script, so they are
@@ -704,7 +770,7 @@ svg .band { fill: #EFF1F3; }
   });
   bCancel.addEventListener('click', function () {
     desk.innerHTML = snap; snap = null; dirty = false; mode(false);
-    pageNumbers(); syncSeg(); syncCr(); syncPr(); syncMr(); render(); overLong(); say('Changes discarded');
+    pageNumbers(); syncSeg(); syncCr(); syncPr(); syncMr(); render(); overLong(); buildToc(); say('Changes discarded');
   });
   function saved(t) { dirty = false; snap = null; mode(false); pageNumbers(); overLong(); say(t); }
   bSave.addEventListener('click', function () {
@@ -723,7 +789,7 @@ svg .band { fill: #EFF1F3; }
       saved('Downloaded ' + FILE);
     }
   });
-  desk.addEventListener('input', function () { dirty = true; lengthNote(); });
+  desk.addEventListener('input', function (e) { dirty = true; lengthNote(); if (e.target.closest && e.target.closest('h1, h2, h3')) buildToc(); });
   /* Enter starts a new paragraph or list item; in headings and table cells it does nothing */
   desk.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || !document.body.classList.contains('editing')) return;
