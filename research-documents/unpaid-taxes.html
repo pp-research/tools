@@ -23,10 +23,10 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: var(--ui); font-size: 15px; line-height: 1.5; }
+body { margin: 0; padding-top: var(--bar-h, 60px); background: var(--desk); color: var(--bar-ink); font-family: var(--ui); font-size: 15px; line-height: 1.5; }
 
-/* bar above the document (screen only) */
-.docbar { position: sticky; top: 0; z-index: 15; background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--bar-line); }
+/* bar above the document (screen only). Fixed, so it stays put when a zoomed page scrolls sideways; the script keeps --bar-h at its height */
+.docbar { position: fixed; top: 0; left: 0; right: 0; z-index: 15; background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--bar-line); }
 .docbar .in { max-width: 1040px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
 .dhead { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .dicon { flex: none; width: 22px; height: 28px; border-radius: 3px; background-color: var(--teal-text);
@@ -44,10 +44,13 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
 .btn:hover { filter: brightness(1.08); }
 .btn.ghost:hover { border-color: var(--teal-text); filter: none; }
 .btn:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
+.zoomsel { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 8px 8px 12px; border-radius: 6px; border: 1px solid var(--bar-line); background: var(--bar); color: var(--bar-ink); cursor: pointer; }
+.zoomsel:hover { border-color: var(--teal-text); }
+.zoomsel:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
 
 /* contents panel down the left (screen only). The script writes one entry per heading, so it follows the text.
    On a wide window it is always shown beside the paper; on a narrow one the Contents button in the bar opens it. */
-.toc { position: fixed; z-index: 12; left: 0; top: var(--bar-h, 57px); bottom: 0; width: 256px; overflow-y: auto; padding: 22px 14px 28px 20px; color: var(--bar-ink); }
+.toc { position: fixed; z-index: 12; left: 0; top: var(--bar-h, 60px); bottom: 0; width: 256px; overflow-y: auto; padding: 22px 14px 28px 20px; color: var(--bar-ink); }
 .toc-h { font-size: 12px; font-weight: 600; color: var(--bar-muted); margin: 0 0 8px 14px; }
 .toc ol { list-style: none; margin: 0; padding: 0; }
 .toc button { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; line-height: 1.35; padding: 6px 8px 6px 12px; background: transparent;
@@ -59,7 +62,8 @@ body { margin: 0; background: var(--desk); color: var(--bar-ink); font-family: v
 .toc button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 @media screen and (min-width: 1100px) {
   /* the paper keeps its full width and moves right only as far as the panel needs; on a wide window it stays centred */
-  .toc ~ .desk { padding-left: 272px; padding-right: clamp(16px, calc(100vw - 1082px), 272px); }
+  .toc ~ .desk { padding-left: 272px; padding-right: clamp(16px, calc(100vw - 288px - 794px * var(--zoom, 1)), 272px); }
+  .toc { background: var(--desk); }   /* a zoomed paper scrolled sideways slides under the panel */
   #toc-btn { display: none; }
 }
 @media (max-width: 1099.98px) {
@@ -139,7 +143,14 @@ svg .band { fill: #EFF1F3; }
 #tip .tr b { font-weight: 700; font-variant-numeric: tabular-nums; }
 #tip .tr span.nm { color: var(--muted); }
 .sheet .pgno { position: absolute; left: 76px; right: 76px; bottom: 30px; text-align: right; font-size: 11px; color: var(--muted); }
+/* zoom, as in a word processor: the paper is scaled, never reflowed, so a page keeps its line breaks and its length.
+   Only where the paper has its full width; on a narrow window the paper follows the window instead. */
+@media screen and (min-width: 860.02px) {
+  .desk { width: max-content; min-width: 100%; }   /* a paper wider than the window scrolls sideways, with its margins */
+  .sheet { width: 794px; flex: none; zoom: var(--zoom, 1); }
+}
 @media (max-width: 860px) {
+  .zoomsel { display: none; }
   .sheet { min-height: 0; padding: 28px 20px 32px; }
   .sheet .pgno { display: none; }
   .sheet h1 { font-size: 24px; }
@@ -150,6 +161,7 @@ svg .band { fill: #EFF1F3; }
 @page { size: A4; margin: 0; }
 @media print {
   html, body { background: #FFFFFF; }
+  body { padding-top: 0; }
   .docbar, .toc { display: none !important; }
   .desk { display: block; padding: 0; }
   .sheet { width: 210mm; min-height: 0; height: 297mm; padding: 18mm 20mm 20mm; margin: 0; box-shadow: none; overflow: hidden;
@@ -168,6 +180,7 @@ svg .band { fill: #EFF1F3; }
   <div class="dhead"><span class="dicon" aria-hidden="true"></span><div class="dtxt"><div class="dname">Unpaid taxes</div>
     <div class="dmeta"><a href="./">Research documents</a> · Performance Property</div></div></div>
   <div class="dact"><span id="doc-msg" role="status" aria-live="polite"></span>
+    <select class="zoomsel" id="zoom-sel" aria-label="Zoom" title="Zoom"><option value="fit">Fit</option><option value="50">50%</option><option value="75">75%</option><option value="90">90%</option><option value="100" selected>100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select>
     <button type="button" class="btn ghost" id="toc-btn" aria-expanded="false" aria-controls="toc" title="Show the list of headings">Contents</button>
     <button type="button" class="btn ghost" id="edit-btn" title="Change the text on the page">Edit</button>
     <button type="button" class="btn ghost" id="cancel-btn" hidden>Cancel</button>
@@ -483,10 +496,10 @@ svg .band { fill: #EFF1F3; }
         cfg.series.map(function (s) { var v = s.get(yr); return { color: s.color, value: v == null ? (typeof s.none === 'function' ? s.none(yr) : s.none || 'not published') : s.fmt(v), name: typeof s.name === 'function' ? s.name(yr) : s.name }; }), cx, cy);
     }
     function hide() { mark(null); hideTip(); }
-    function atFocus() { var r = svg.getBoundingClientRect(); show(cur, r.left + x(cur), r.top + 20); }
+    function atFocus() { var r = svg.getBoundingClientRect(), k = r.width / W || 1; show(cur, r.left + x(cur) * k, r.top + 20 * k); }   /* k: the page zoom */
     svg.addEventListener('pointermove', function (e) {
-      var r = svg.getBoundingClientRect(), x0 = x(Y0), x1 = x(Y1);
-      show(Math.max(Y0, Math.min(Y1, Math.round(Y0 + (e.clientX - r.left - x0) / (x1 - x0) * (Y1 - Y0)))), e.clientX, e.clientY);
+      var r = svg.getBoundingClientRect(), k = r.width / W || 1, x0 = x(Y0), x1 = x(Y1);
+      show(Math.max(Y0, Math.min(Y1, Math.round(Y0 + ((e.clientX - r.left) / k - x0) / (x1 - x0) * (Y1 - Y0)))), e.clientX, e.clientY);
     });
     svg.addEventListener('pointerleave', hide);
     svg.addEventListener('blur', hide);
@@ -690,7 +703,7 @@ svg .band { fill: #EFF1F3; }
   /* where the window scrolls to for a heading: the heading itself, or the top of its page when it is the first thing on the page */
   function anchorY(t) {
     var s = t.closest('.sheet'), top = t.getBoundingClientRect().top;
-    if (s) { var st = s.getBoundingClientRect().top; if (top - st < 220) top = st; }
+    if (s) { var sr = s.getBoundingClientRect(); if (top - sr.top < 220 * (sr.height / s.offsetHeight || 1)) top = sr.top; }
     return Math.max(0, Math.round(top + window.pageYOffset - bar.offsetHeight - 14));
   }
   function markToc() {
@@ -721,6 +734,29 @@ svg .band { fill: #EFF1F3; }
   window.addEventListener('resize', function () { barHeight(); markToc(); });
   if (window.ResizeObserver) new ResizeObserver(barHeight).observe(bar);   /* the bar grows when its buttons wrap */
   barHeight(); buildToc();
+
+  /* ---------- zoom ----------
+     The menu in the bar scales the paper (CSS zoom on each sheet, set through --zoom). Fit makes the paper as wide as the
+     window allows. The choice is kept in this browser. It never reaches the PDF or a saved file. */
+  var zoomSel = document.getElementById('zoom-sel'), ZKEY = 'research-doc-zoom';
+  function fitZoom() {
+    var room = document.documentElement.clientWidth - parseFloat(getComputedStyle(desk).paddingLeft) - 16;
+    return Math.max(0.5, Math.min(2, Math.floor(room / 794 * 1000) / 1000));
+  }
+  function applyZoom() {
+    var v = zoomSel.value, z = v === 'fit' ? fitZoom() : +v / 100, top = bar.offsetHeight, at = null, frac = 0;
+    each(desk.querySelectorAll('.sheet'), function (s) { var r = s.getBoundingClientRect(); if (!at && r.bottom > top) { at = s; frac = (top - r.top) / r.height; } });
+    document.documentElement.style.setProperty('--zoom', z);
+    if (at && window.pageYOffset > 0) { var r = at.getBoundingClientRect(); window.scrollBy(0, r.top + frac * r.height - top); }   /* stay on the same part of the same page */
+    hideTip(); markToc();
+  }
+  if (!(window.CSS && CSS.supports && CSS.supports('zoom', '2'))) zoomSel.hidden = true;   /* a browser that cannot scale the paper gets no menu */
+  else {
+    try { var zs = localStorage.getItem(ZKEY); if (/^(fit|[0-9]+)$/.test(zs || '') && zoomSel.querySelector('option[value="' + zs + '"]')) zoomSel.value = zs; } catch (e) {}
+    zoomSel.addEventListener('change', function () { try { localStorage.setItem(ZKEY, zoomSel.value); } catch (e) {} applyZoom(); });
+    window.addEventListener('resize', function () { if (zoomSel.value === 'fit') applyZoom(); });
+    applyZoom();
+  }
 
   /* ---------- edit the text in place ----------
      Edit makes the headings, paragraphs, list items, table cells and chart titles editable. Save writes the whole page,
