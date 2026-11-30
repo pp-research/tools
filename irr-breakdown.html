@@ -787,6 +787,33 @@ button:disabled{opacity:.45;cursor:not-allowed}
   opacity:0;pointer-events:none;transition:opacity .12s ease;z-index:4}
 .ov-col:hover .ov-tip{opacity:1}
 .ov-tip b{display:block;font-size:12.5px}
+/* By-year chart (Breakdown by Bought year / Sold year). Bars grow up from a
+   zero line and down below it, so a negative median reads as one. */
+.yr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.yr-bars{display:grid;gap:0;align-items:stretch}
+.yr-col{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;text-align:center;border-radius:var(--r-sm)}
+.yr-col:focus-visible{outline:2px solid var(--accent-300);outline-offset:3px}
+.yr-val{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.yr-pos,.yr-neg{display:flex;width:100%;justify-content:center}
+.yr-pos{align-items:flex-end;border-bottom:1px solid var(--row-line-strong)}
+.yr-neg{align-items:flex-start}
+.yr-bar{width:58%;max-width:56px;min-height:2px;background-color:var(--money-pos)}
+.yr-pos .yr-bar{border-radius:4px 4px 0 0}
+.yr-neg .yr-bar{border-radius:0 0 4px 4px;background-color:var(--money-neg)}
+.yr-bar.is-hold{background-color:var(--accent)}
+.yr-col:hover .yr-bar{filter:brightness(1.12)}
+.yr-axis{font-size:10px;line-height:13px;color:var(--faint)}
+.yr-col.is-gap .yr-axis{opacity:.6}
+.yr-tip{position:absolute;bottom:calc(100% - 14px);left:50%;transform:translateX(-50%);
+  min-width:150px;background:var(--panel-2);border:1px solid var(--border-strong);
+  border-radius:var(--r-sm);padding:7px 10px;font-size:11.5px;line-height:1.45;color:var(--text);
+  text-align:left;box-shadow:0 6px 18px -8px rgba(0,0,0,.55);white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .12s ease;z-index:4}
+.yr-col:hover .yr-tip,.yr-col:focus-visible .yr-tip{opacity:1}
+.yr-tip b{display:block;font-size:12.5px}
+.yr-col:first-child .yr-tip{left:0;transform:none}
+.yr-col:last-child .yr-tip{left:auto;right:0;transform:none}
+@media (max-width:560px){.yr-val{font-size:9px;letter-spacing:-.02em}}
 .ov-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:var(--sp-6)}
 .ov-rank{display:flex;flex-direction:column;gap:0}
 .ov-rank div{display:flex;gap:var(--sp-3);justify-content:space-between;align-items:baseline;
@@ -4864,6 +4891,8 @@ var MHP_FROM='1980-03', MHP={
      The Overview can read every city at once ("All cities"); nothing else
      can. Remembered per browser only, as a viewing preference. With a single
      city on the register there is nothing to combine, so it reads as off. */
+  var ovYrMetric = 'irr';          /* the by-year chart: irr | ret | hold */
+  var YR_METRICS = { irr:'Median IRR', ret:'Median return', hold:'Median hold' };
   var OV_FIRM_KEY = 'pp-irr-ov-firm-v1';
   var ovFirmWide = false;
   try { ovFirmWide = localStorage.getItem(OV_FIRM_KEY) === '1'; } catch (e) {}
@@ -5605,6 +5634,54 @@ var MHP_FROM='1980-03', MHP={
     }
     return s;
   }
+  /* One bar per year, every year from the first to the last (a year with no
+     sale is an empty slot, so the axis is time and not just the years that
+     happened to have one). One measure at a time: IRR, return and hold are
+     on different scales, so they take turns on one axis rather than share it. */
+  function yearChart(rows, label){
+    var m = ovYrMetric;
+    var byYear = {};
+    rows.forEach(function(r){ if (/^\d{4}$/.test(r.key)) byYear[r.key] = r; });
+    var ys = Object.keys(byYear).map(Number).sort(function(a,b){ return a-b; });
+    if (!ys.length) return '';
+    var val = function(r){ return !r ? null : m === 'irr' ? r.irr : m === 'ret' ? r.ret : r.holdMed; };
+    var fmt = function(v){ return v === null ? '—' : m === 'hold' ? v.toFixed(1) + ' yrs' : pct(v); };
+    var cols = [];
+    for (var y = ys[0]; y <= ys[ys.length-1]; y++) cols.push({ y:y, r:byYear[String(y)] || null });
+    var vals = cols.map(function(c){ return val(c.r); }).filter(function(v){ return v !== null && isFinite(v); });
+    var hi = Math.max(0, Math.max.apply(null, vals.concat([0])));
+    var lo = Math.min(0, Math.min.apply(null, vals.concat([0])));
+    var range = (hi - lo) || 1, H = 160;
+    var posH = Math.round(H * hi / range), negH = H - posH;
+    var h = '<div class="yr-head"><span class="count-line" style="margin:0">' + esc(YR_METRICS[m]) +
+            ' by ' + esc(label.toLowerCase()) + '. Hover a bar for every figure.</span>' +
+            '<div class="seg-btns" role="group" aria-label="Measure shown">';
+    Object.keys(YR_METRICS).forEach(function(k){
+      h += '<button type="button" data-yrm="' + k + '" aria-pressed="' + (k === m) + '">' + esc(YR_METRICS[k]) + '</button>';
+    });
+    h += '</div></div><div class="yr-bars" style="grid-template-columns:repeat(' + cols.length + ',minmax(0,1fr))">';
+    cols.forEach(function(c){
+      var v = val(c.r), has = v !== null && isFinite(v);
+      var bh = has ? Math.max(2, Math.round(Math.abs(v) / range * H)) : 0;
+      var cls = m === 'hold' ? ' is-hold' : '';
+      var tip = '<b>' + c.y + '</b>' + (!c.r ? 'No sales' :
+        (HIDE_TOTALS ? '' : c.r.n + ' propert' + (c.r.n === 1 ? 'y' : 'ies') + '<br>') +
+        'Median IRR ' + (c.r.irr === null ? '—' : pct(c.r.irr)) + '<br>' +
+        'Median return ' + (c.r.ret === null ? '—' : pct(c.r.ret)) + '<br>' +
+        'Median hold ' + (c.r.holdMed === null ? '—' : c.r.holdMed.toFixed(1) + ' yrs') + '<br>' +
+        'Average hold ' + (c.r.holdAvg === null ? '—' : c.r.holdAvg.toFixed(1) + ' yrs'));
+      h += '<div class="yr-col' + (c.r ? '' : ' is-gap') + '" tabindex="0" aria-label="' +
+             esc(c.y + ': ' + (has ? YR_METRICS[m] + ' ' + fmt(v) : 'no sales')) + '">' +
+           '<span class="yr-tip" aria-hidden="true">' + tip + '</span>' +
+           '<span class="yr-val">' + (has ? fmt(v) : '') + '</span>' +
+           '<span class="yr-pos" style="height:' + posH + 'px">' +
+             (has && v >= 0 ? '<span class="yr-bar' + cls + '" style="height:' + bh + 'px"></span>' : '') + '</span>' +
+           (negH ? '<span class="yr-neg" style="height:' + negH + 'px">' +
+             (has && v < 0 ? '<span class="yr-bar' + cls + '" style="height:' + bh + 'px"></span>' : '') + '</span>' : '') +
+           '<span class="yr-axis">' + c.y + '</span></div>';
+    });
+    return h + '</div>';
+  }
   function renderOverview(data, spread, totalSaved){
     var scope = $('ovScope'), body = $('ovBody');
     /* Said whether or not there is anything to summarise — when a filter has
@@ -5809,6 +5886,9 @@ var MHP_FROM='1980-03', MHP={
       h += '<option value="'+k+'"'+(k===gk?' selected':'')+'>'+esc(OV_GROUPS[k].label)+'</option>';
     });
     h += '</select></div>';
+    var isYr = (gk === 'soldYear' || gk === 'boughtYear');
+    if (isYr) h += yearChart(rows, OV_GROUPS[gk].label) +
+      '<details style="margin-top:var(--sp-3)"><summary>Show the numbers</summary><div class="body">';
     h += '<div class="tbl-scroll" style="max-height:340px"><table><thead><tr>'+
          '<th>'+esc(OV_GROUPS[gk].label)+'</th>'+(HIDE_TOTALS ? '' : '<th class="num">No.</th>')+
          '<th class="num">Median IRR</th><th class="num">Median return</th>'+
@@ -5825,6 +5905,7 @@ var MHP_FROM='1980-03', MHP={
              audShort(r.net)+'</span></td>')+'</tr>';
     });
     h += '</tbody></table></div>';
+    if (isYr) h += '</div></details>';
     if (gk === 'boughtYear')
       h += '<p class="count-line" style="margin-top:var(--sp-3)">Only properties that have sold'+
            (showKinds.held ? ' (and the held ones Show adds)' : '')+' are counted, so a recent '+
@@ -10484,6 +10565,12 @@ var MHP_FROM='1980-03', MHP={
   /* The group picker is rebuilt with the body, so the listener is delegated. */
   $('ovBody').addEventListener('change', function(ev){
     if (ev.target && ev.target.id === 'ovGroup') { ovGroupBy = ev.target.value; drawOverview(); }
+  });
+  $('ovBody').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('[data-yrm]') : null;
+    if (!b) return;
+    ovYrMetric = b.getAttribute('data-yrm');
+    drawOverview();
   });
 
   /* The Overview is the part that goes into a report, and it was the one view
