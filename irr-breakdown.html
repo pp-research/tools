@@ -792,16 +792,24 @@ button:disabled{opacity:.45;cursor:not-allowed}
    value sits at the end of its bar; an x-axis with gridlines runs underneath. */
 .yr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
 .yr-head h3,.yr-two h3{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
-.yr-two h3{margin-bottom:var(--sp-3)}
-.yr-rows{display:flex;flex-direction:column}
+.yr-two h3{margin:0 0 var(--sp-3)}
+.yr-two{align-items:stretch}
+.yr-frame{display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:var(--sp-4)}
+.yr-chart{display:flex;flex-direction:column;flex:1 1 auto}
+.yr-rows{position:relative;display:flex;flex-direction:column;flex:1 1 auto}
 .yr-row{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;
-  column-gap:8px;padding:3px 0;border-radius:var(--r-sm)}
+  column-gap:8px;padding:3px 0;flex:1 1 auto;min-height:22px;border-radius:var(--r-sm)}
+/* one layer of gridlines per chart, under the rows, so they run unbroken
+   however tall the rows are stretched */
+.yr-gridlayer{position:absolute;top:0;bottom:0;left:calc(48px + var(--pl,0px));right:var(--pr,52px);pointer-events:none}
+.yr-more{margin-top:var(--sp-3)}
 .yr-row:focus-visible{outline:2px solid var(--accent-300);outline-offset:2px}
 .yr-axis{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
 /* the plot is inset so a value at the end of the longest bar still has room */
 .yr-track{display:block;padding:0 var(--pr,52px) 0 var(--pl,0px)}
 .yr-plot{display:block;position:relative;height:16px}
-.yr-grid{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--row-line)}
+.yr-grid{position:absolute;top:0;bottom:0;width:1px;background:var(--row-line)}
 .yr-grid.is-zero{background:var(--row-line-strong)}
 .yr-bar{position:absolute;top:0;bottom:0;min-width:2px;background-color:var(--money-pos);border-radius:0 4px 4px 0}
 .yr-bar.is-neg{background-color:var(--money-neg);border-radius:4px 0 0 4px}
@@ -5682,7 +5690,7 @@ var MHP_FROM='1980-03', MHP={
     var grid = ext.ticks.map(function(t){
       return '<span class="yr-grid' + (t === 0 ? ' is-zero' : '') + '" style="left:' + at(t) + '"></span>';
     }).join('');
-    var h = '<div class="yr-rows" style="' + pad + '">';
+    var h = '<div class="yr-chart" style="' + pad + '"><div class="yr-rows"><div class="yr-gridlayer">' + grid + '</div>';
     cols.forEach(function(c){
       var v = val(c.r), has = v !== null && isFinite(v);
       var w = has ? (Math.abs(v) / range * 100).toFixed(2) + '%' : '0';
@@ -5702,16 +5710,16 @@ var MHP_FROM='1980-03', MHP={
              esc(c.y + ': ' + YR_METRICS[m] + ' ' + fmt(has ? v : null)) + '">' +
            '<span class="yr-tip" aria-hidden="true">' + tip + '</span>' +
            '<span class="yr-axis">' + c.y + '</span>' +
-           '<span class="yr-track"><span class="yr-plot">' + grid + bar + '</span></span></div>';
+           '<span class="yr-track"><span class="yr-plot">' + bar + '</span></span></div>';
     });
-    h += '<div class="yr-xaxis" aria-hidden="true"><span></span><span class="yr-track"><span class="yr-plot">' +
+    h += '</div><div class="yr-xaxis" aria-hidden="true"><span></span><span class="yr-track"><span class="yr-plot">' +
          ext.ticks.map(function(t){ return '<span class="yr-tick" style="left:' + at(t) + '">' + tickFmt(t) + '</span>'; }).join('') +
          '</span></span></div>';
     return h + '</div>';
   }
   /* The numbers behind a year chart, for anyone not using a pointer. */
   function yearTable(rows, label){
-    var t = '<details style="margin-top:var(--sp-3)"><summary>Show the numbers</summary><div class="body">'+
+    var t = '<details class="yr-more"><summary>Show the numbers</summary><div class="body">'+
       '<div class="tbl-scroll" style="max-height:none"><table><thead><tr><th>' + esc(label) + '</th>' +
       (HIDE_TOTALS ? '' : '<th class="num">No.</th>') +
       '<th class="num">Median IRR</th><th class="num">Median return</th>' +
@@ -5885,14 +5893,16 @@ var MHP_FROM='1980-03', MHP={
          ' for each year. Hover a bar for every figure.</p><div class="ov-two yr-two">';
     var yb = groupRows(data, 'boughtYear'), ysld = groupRows(data, 'soldYear');
     var yext = yearExtent([yb, ysld]);
-    h += '<div><h3>By year bought</h3>' + yearChart(yb, yext) + yearTable(yb, 'Bought year') +
-         '<p class="count-line" style="margin-top:var(--sp-3)">Only properties that have sold'+
+    h += '<div class="yr-frame"><h3>By year bought</h3>' + yearChart(yb, yext) + yearTable(yb, 'Bought year') + '</div>';
+    h += '<div class="yr-frame"><h3>By year sold</h3>' + yearChart(ysld, yext) + yearTable(ysld, 'Sold year') + '</div>';
+    h += '</div>';
+    h += '<p class="count-line" style="margin-top:var(--sp-3)"><strong>By year bought:</strong> only properties that have sold'+
          (showKinds.held ? ' (and the held ones Show adds)' : '')+' are counted, so a recent '+
-         'purchase year reflects the few that sold early rather than everything bought that year.</p></div>';
-    h += '<div><h3>By year sold</h3>' + yearChart(ysld, yext) + yearTable(ysld, 'Sold year') +
-         (showKinds.archived ? '' : '<p class="count-line" style="margin-top:var(--sp-3)">Sales outside our advice are left out. '+
-         'Tick <strong>Archived</strong> in Show on the Register to see every sale year.</p>') + '</div>';
-    h += '</div></div>';
+         'purchase year reflects the few that sold early rather than everything bought that year.</p>';
+    if (!showKinds.archived)
+      h += '<p class="count-line" style="margin-top:var(--sp-2)"><strong>By year sold:</strong> sales outside our advice are left out. '+
+           'Tick <strong>Archived</strong> in Show on the Register to see every sale year.</p>';
+    h += '</div>';
 
     /* ── the grouped table, and the two tails ── */
     var rows = groupRows(data);
