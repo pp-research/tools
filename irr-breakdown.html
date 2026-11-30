@@ -4923,6 +4923,7 @@ var MHP_FROM='1980-03', MHP={
      city on the register there is nothing to combine, so it reads as off. */
   var ovYrMetric = 'irr';
   var ovCmpMetric = 'irr';
+  var ovCmpBy = 'boughtYear';     /* the advice comparison chart: by year bought | by year sold */
   var ovYrOutside = true;         /* Returns by year counts sales outside our advice too, unless switched off */        /* the advice comparison chart: irr | ret | hold */          /* the by-year chart: irr | ret | hold */
   var YR_METRICS = { irr:'Median IRR', ret:'Median return', hold:'Median hold' };
   var OV_FIRM_KEY = 'pp-irr-ov-firm-v1';
@@ -5838,8 +5839,9 @@ var MHP_FROM='1980-03', MHP={
          '(on our advice: ' + esc(A.sold) + '; outside it: ' + esc(B.sold) + '), so the gap above is partly the market. ' +
          'The chart below compares properties <strong>bought in the same year</strong>, which is the fairer test.</p>';
 
-    /* the chart: by year bought, one bar per group */
-    var gIn = groupRows(c.inn, 'boughtYear'), gOut = groupRows(c.out, 'boughtYear');
+    /* the chart: by year bought (or sold), one bar per group */
+    var byWord = ovCmpBy === 'soldYear' ? 'sold' : 'bought';
+    var gIn = groupRows(c.inn, ovCmpBy), gOut = groupRows(c.out, ovCmpBy);
     var m = ovCmpMetric;
     var val = function(r){ return !r ? null : m === 'irr' ? r.irr : m === 'ret' ? r.ret : r.holdMed; };
     var fmt = function(v){ return v === null ? '—' : m === 'hold' ? v.toFixed(1) + ' yrs' : pct(v); };
@@ -5860,7 +5862,7 @@ var MHP_FROM='1980-03', MHP={
     };
     var plot = function(r, cls){
       var v = val(r);
-      if (v === null || !isFinite(v)) return '<span class="yr-plot"></span>';
+      if (v === null || !isFinite(v)) return '';      /* a group with no sales that year: no empty slot, so the other bar centres on its year */
       var w = (Math.abs(v) / range * 100).toFixed(2) + '%', neg = v < 0;
       return '<span class="yr-plot"><span class="yr-bar ' + cls + (neg ? ' is-neg' : '') + '" style="' +
         (neg ? 'right:calc(100% - ' + z + ');width:' + w : 'left:' + z + ';width:' + w) + '"></span>' +
@@ -5873,11 +5875,17 @@ var MHP_FROM='1980-03', MHP={
              ' · return ' + (r.ret === null ? '—' : pct(r.ret)) + ' · hold ' + (r.holdMed === null ? '—' : r.holdMed.toFixed(1) + ' yrs');
     };
     h += '<div class="yr-frame" style="margin-top:var(--sp-4)"><div class="yr-head"><h3 style="margin:0">' +
-         esc(YR_METRICS[m]) + ' by year bought</h3><div class="seg-btns" role="group" aria-label="Measure shown">';
+         esc(YR_METRICS[m]) + ' by year ' + byWord + '</h3><div class="yr-ctls">' +
+         '<div class="seg-btns" role="group" aria-label="Group by">' +
+         '<button type="button" data-cmpby="boughtYear" aria-pressed="' + (ovCmpBy === 'boughtYear') + '">By year bought</button>' +
+         '<button type="button" data-cmpby="soldYear" aria-pressed="' + (ovCmpBy === 'soldYear') + '">By year sold</button>' +
+         '</div><div class="seg-btns" role="group" aria-label="Measure shown">';
     Object.keys(YR_METRICS).forEach(function(k){
       h += '<button type="button" data-cmpm="' + k + '" aria-pressed="' + (k === m) + '">' + esc(YR_METRICS[k]) + '</button>';
     });
-    h += '</div></div><div class="cmp-key"><span><i class="cmp-in"></i>In our advice</span>' +
+    h += '</div></div></div>' + (ovCmpBy === 'soldYear'
+      ? '<p class="count-line" style="margin:0 0 var(--sp-3)">By year sold, the two groups seldom share a year: ' +
+        'each year mostly shows one group or the other.</p>' : '') + '<div class="cmp-key"><span><i class="cmp-in"></i>In our advice</span>' +
          '<span><i class="cmp-out"></i>Outside our advice</span></div>';
     var pad = '--pr:' + (ext.hi > 0 ? 56 : 8) + 'px;--pl:' + (ext.lo < 0 ? 56 : 0) + 'px';
     h += '<div class="yr-chart" style="' + pad + '"><div class="yr-rows"><div class="yr-gridlayer">' +
@@ -5885,7 +5893,7 @@ var MHP_FROM='1980-03', MHP={
          '</div>';
     years.forEach(function(k){
       h += '<div class="yr-row cmp-row" tabindex="0" aria-label="' + esc(k + '. ' + tipLine('In our advice', byIn[k]) + '. ' + tipLine('Outside our advice', byOut[k])) + '">' +
-           '<span class="yr-tip" aria-hidden="true"><b>Bought ' + k + '</b>' + esc(tipLine('In our advice', byIn[k])) + '<br>' +
+           '<span class="yr-tip" aria-hidden="true"><b>' + (byWord === 'sold' ? 'Sold ' : 'Bought ') + k + '</b>' + esc(tipLine('In our advice', byIn[k])) + '<br>' +
              esc(tipLine('Outside our advice', byOut[k])) + '</span>' +
            '<span class="yr-axis">' + k + '</span>' +
            '<span class="yr-track">' + plot(byIn[k], 'cmp-in') + plot(byOut[k], 'cmp-out') + '</span></div>';
@@ -10754,6 +10762,8 @@ var MHP_FROM='1980-03', MHP={
     if (ev.target && ev.target.id === 'ovGroup') { ovGroupBy = ev.target.value; drawOverview(); }
   });
   $('ovBody').addEventListener('click', function(ev){
+    var yb2 = ev.target.closest ? ev.target.closest('[data-cmpby]') : null;
+    if (yb2) { ovCmpBy = yb2.getAttribute('data-cmpby'); drawOverview(); return; }
     var ob = ev.target.closest ? ev.target.closest('[data-yrout]') : null;
     if (ob) { ovYrOutside = ob.getAttribute('data-yrout') === '1'; drawOverview(); return; }
     var cb = ev.target.closest ? ev.target.closest('[data-cmpm]') : null;
