@@ -790,6 +790,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* By-year chart (Breakdown by Bought year / Sold year). Bars grow up from a
    zero line and down below it, so a negative median reads as one. */
 .yr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.yr-head h3,.yr-two h3{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.yr-two h3{margin-bottom:var(--sp-3)}
 .yr-bars{display:grid;gap:0;align-items:stretch}
 .yr-col{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;text-align:center;border-radius:var(--r-sm)}
 .yr-col:focus-visible{outline:2px solid var(--accent-300);outline-offset:3px}
@@ -4867,12 +4869,12 @@ var MHP_FROM='1980-03', MHP={
   var OV_GROUPS = {
     suburb:   { label:'Suburb',      byCount:true,
       of:function(d){ return suburbOf(d.e) || '—'; } },
-    soldYear: { label:'Sold year',   byCount:false,
+    soldYear: { label:'Sold year',   byCount:false, chartOnly:true,
       of:function(d){ return String(d.e.soldDate||'').slice(0,4) || '—'; } },
     /* How each year's buying has turned out. Sold properties only (unless
        Show adds held ones), so a recent year counts just the few that have
        sold so far - the table says so under it. */
-    boughtYear: { label:'Bought year', byCount:false,
+    boughtYear: { label:'Bought year', byCount:false, chartOnly:true,
       of:function(d){ return String(d.e.purchaseDate||'').slice(0,4) || '—'; } },
     /* Offered only while the Overview is reading every city (ovIsFirm). */
     city:     { label:'Capital city', byCount:true, firmOnly:true,
@@ -4900,15 +4902,15 @@ var MHP_FROM='1980-03', MHP={
   function ovIsFirm(){ return ovFirmWide && ovCities().length > 1; }
   function ovGroupKey(){
     var g = OV_GROUPS[ovGroupBy];
-    return (!g || (g.firmOnly && !ovIsFirm())) ? 'suburb' : ovGroupBy;
+    return (!g || g.chartOnly || (g.firmOnly && !ovIsFirm())) ? 'suburb' : ovGroupBy;
   }
   function ovScopeName(){
     var c = ovCities();
     return 'firm-wide (' + (c.length > 2 ? c.slice(0, -1).join(', ') + ' and ' + c[c.length-1] : c.join(' and ')) + ')';
   }
 
-  function groupRows(data){
-    var g = OV_GROUPS[ovGroupKey()], buckets = {};
+  function groupRows(data, key){
+    var g = OV_GROUPS[key || ovGroupKey()], buckets = {};
     data.forEach(function(d){ var k = g.of(d); (buckets[k] = buckets[k] || []).push(d); });
     var keys = Object.keys(buckets);
     if (g.byCount) keys.sort(function(a,b){ return buckets[b].length - buckets[a].length; });
@@ -5638,28 +5640,31 @@ var MHP_FROM='1980-03', MHP={
      sale is an empty slot, so the axis is time and not just the years that
      happened to have one). One measure at a time: IRR, return and hold are
      on different scales, so they take turns on one axis rather than share it. */
-  function yearChart(rows, label){
+  /* Both year charts share one scale, so a bar of a given height means the
+     same on either side and the zero lines sit level. */
+  function yearVal(r){ return !r ? null : ovYrMetric === 'irr' ? r.irr : ovYrMetric === 'ret' ? r.ret : r.holdMed; }
+  function yearExtent(sets){
+    var v = [];
+    sets.forEach(function(rows){ rows.forEach(function(r){
+      if (/^\d{4}$/.test(r.key)) { var x = yearVal(r); if (x !== null && isFinite(x)) v.push(x); } }); });
+    return { hi: Math.max.apply(null, v.concat([0])), lo: Math.min.apply(null, v.concat([0])) };
+  }
+  function yearChart(rows, ext){
     var m = ovYrMetric;
     var byYear = {};
     rows.forEach(function(r){ if (/^\d{4}$/.test(r.key)) byYear[r.key] = r; });
     var ys = Object.keys(byYear).map(Number).sort(function(a,b){ return a-b; });
-    if (!ys.length) return '';
-    var val = function(r){ return !r ? null : m === 'irr' ? r.irr : m === 'ret' ? r.ret : r.holdMed; };
+    if (!ys.length) return '<p class="count-line">No dated sales to chart.</p>';
+    var val = yearVal;
     var fmt = function(v){ return v === null ? '—' : m === 'hold' ? v.toFixed(1) + ' yrs' : pct(v); };
     var cols = [];
     for (var y = ys[0]; y <= ys[ys.length-1]; y++) cols.push({ y:y, r:byYear[String(y)] || null });
     var vals = cols.map(function(c){ return val(c.r); }).filter(function(v){ return v !== null && isFinite(v); });
-    var hi = Math.max(0, Math.max.apply(null, vals.concat([0])));
-    var lo = Math.min(0, Math.min.apply(null, vals.concat([0])));
+    var hi = ext ? ext.hi : Math.max(0, Math.max.apply(null, vals.concat([0])));
+    var lo = ext ? ext.lo : Math.min(0, Math.min.apply(null, vals.concat([0])));
     var range = (hi - lo) || 1, H = 160;
     var posH = Math.round(H * hi / range), negH = H - posH;
-    var h = '<div class="yr-head"><span class="count-line" style="margin:0">' + esc(YR_METRICS[m]) +
-            ' by ' + esc(label.toLowerCase()) + '. Hover a bar for every figure.</span>' +
-            '<div class="seg-btns" role="group" aria-label="Measure shown">';
-    Object.keys(YR_METRICS).forEach(function(k){
-      h += '<button type="button" data-yrm="' + k + '" aria-pressed="' + (k === m) + '">' + esc(YR_METRICS[k]) + '</button>';
-    });
-    h += '</div></div><div class="yr-bars" style="grid-template-columns:repeat(' + cols.length + ',minmax(0,1fr))">';
+    var h = '<div class="yr-bars" style="grid-template-columns:repeat(' + cols.length + ',minmax(0,1fr))">';
     cols.forEach(function(c){
       var v = val(c.r), has = v !== null && isFinite(v);
       var bh = has ? Math.max(2, Math.round(Math.abs(v) / range * H)) : 0;
@@ -5681,6 +5686,22 @@ var MHP_FROM='1980-03', MHP={
            '<span class="yr-axis">' + c.y + '</span></div>';
     });
     return h + '</div>';
+  }
+  /* The numbers behind a year chart, for anyone not using a pointer. */
+  function yearTable(rows, label){
+    var t = '<details style="margin-top:var(--sp-3)"><summary>Show the numbers</summary><div class="body">'+
+      '<div class="tbl-scroll" style="max-height:none"><table><thead><tr><th>' + esc(label) + '</th>' +
+      (HIDE_TOTALS ? '' : '<th class="num">No.</th>') +
+      '<th class="num">Median IRR</th><th class="num">Median return</th>' +
+      '<th class="num">Median hold</th><th class="num">Average hold</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      t += '<tr><td class="name">' + esc(r.key) + '</td>' + (HIDE_TOTALS ? '' : '<td class="num">' + r.n + '</td>') +
+           '<td class="num">' + (r.irr === null ? '—' : pct(r.irr)) + '</td>' +
+           '<td class="num">' + (r.ret === null ? '—' : pct(r.ret)) + '</td>' +
+           '<td class="num">' + (r.holdMed === null ? '—' : r.holdMed.toFixed(1) + ' yrs') + '</td>' +
+           '<td class="num">' + (r.holdAvg === null ? '—' : r.holdAvg.toFixed(1) + ' yrs') + '</td></tr>';
+    });
+    return t + '</tbody></table></div></div></details>';
   }
   function renderOverview(data, spread, totalSaved){
     var scope = $('ovScope'), body = $('ovBody');
@@ -5823,58 +5844,33 @@ var MHP_FROM='1980-03', MHP={
              '<div><b>' + sellLabel + '</b><span>Sale</span></div></div>')+
       '</div>';
 
-    /* ── distribution ──
-       Built from `spread`, which has every filter applied except the band, so
-       picking a bar narrows the rest of the page without collapsing the chart
-       to the one bar you picked. */
-    var spreadIrrs = (spread || data).map(function(d){ return d.irr; })
-      .filter(function(v){ return v !== null && isFinite(v); });
-    var counts = IRR_BINS.map(function(b){
-      return spreadIrrs.filter(function(v){ return v >= b.lo && v < b.hi; }).length;
-    });
-    var peak = Math.max.apply(null, counts) || 1;
-    /* The bars aren't interactive, so they're not buttons — the whole chart is
-       one labelled image, and the <details> table below carries the detail for
-       anyone not using a pointer. */
-    var alt = IRR_BINS.map(function(b,i){
-      return (HIDE_TOTALS ? (spreadIrrs.length ? Math.round(counts[i]/spreadIrrs.length*100) : 0)+'% '
-                          : counts[i]+' ')+b.full;
-    }).join(', ');
-    h += '<div class="ov-sec"><h3>How the IRRs are spread</h3>'+
-         '<p class="count-line" style="margin-bottom:var(--sp-3)">Choose a bar to filter '+
-         'everything to that band.</p>'+
-         '<div class="ov-bars" aria-label="'+
-         esc('IRR distribution'+(HIDE_TOTALS ? '' : ' across '+spreadIrrs.length+' properties')+': '+alt)+'">';
-    IRR_BINS.forEach(function(b, i){
-      var n = counts[i], share = spreadIrrs.length ? Math.round(n/spreadIrrs.length*100) : 0;
-      var cls = n ? ((b.hi <= 0) ? ' is-neg' : '') : ' is-empty';
-      var on = (irrBand === i);
-      h += '<button type="button" class="ov-col'+(on?' is-on':'')+'" data-band="'+i+'"'+
-           (n ? '' : ' disabled')+' aria-pressed="'+(on?'true':'false')+'" aria-label="'+
-           esc(b.full+': '+(HIDE_TOTALS ? '' : n+' propert'+(n===1?'y':'ies')+', ')+share+' per cent')+'">'+
-        '<span class="ov-tip" aria-hidden="true"><b>'+esc(b.full)+'</b>'+
-          (HIDE_TOTALS ? '' : n+' propert'+(n===1?'y':'ies')+' · ')+share+'%</span>'+
-        '<span class="ov-count">'+(HIDE_TOTALS ? share+'%' : n)+'</span>'+
-        '<span class="ov-track"><span class="ov-bar'+cls+'" style="height:'+
-          (n ? Math.max(2, Math.round(n/peak*100)) : 0)+'%"></span></span>'+
-        '<span class="ov-axis">'+b.label+'</span>'+
-      '</button>';
-    });
-    h += '</div>';
     if (noIrr) {
       h += '<p class="count-line" style="margin-top:var(--sp-3)">'+
            (HIDE_TOTALS ? 'Some properties have' : noIrr+' propert'+(noIrr===1?'y has':'ies have'))+' no defined IRR — the sale never clears the loan, '+
-           'so the cashflows never change sign. They are left out of the spread and the median.</p>';
+           'so the cashflows never change sign. They are left out of the IRR medians.</p>';
     }
-    h += '<details style="margin-top:var(--sp-3)"><summary>Show the numbers</summary><div class="body">'+
-      '<div class="tbl-scroll" style="max-height:none"><table><thead><tr>'+
-      '<th>IRR band</th>'+(HIDE_TOTALS ? '' : '<th class="num">Properties</th>')+'<th class="num">Share</th>'+
-      '</tr></thead><tbody>';
-    IRR_BINS.forEach(function(b, i){
-      h += '<tr><td>'+esc(b.full)+'</td>'+(HIDE_TOTALS ? '' : '<td class="num">'+counts[i]+'</td>')+'<td class="num">'+
-           (spreadIrrs.length ? Math.round(counts[i]/spreadIrrs.length*100) : 0)+'%</td></tr>';
+
+    /* ── by year: two charts, one measure ──
+       Bought year answers "how good was our buying in a given year"; sold year
+       "what did sales in a given year return". Same measure on both, picked
+       once, so the two read side by side. */
+    h += '<div class="ov-sec"><div class="yr-head"><h3 style="margin:0">Returns by year</h3>'+
+         '<div class="seg-btns" role="group" aria-label="Measure shown">';
+    Object.keys(YR_METRICS).forEach(function(k){
+      h += '<button type="button" data-yrm="' + k + '" aria-pressed="' + (k === ovYrMetric) + '">' + esc(YR_METRICS[k]) + '</button>';
     });
-    h += '</tbody></table></div></div></details></div>';
+    h += '</div></div><p class="count-line" style="margin:0 0 var(--sp-4)">' + esc(YR_METRICS[ovYrMetric]) +
+         ' for each year. Hover a bar for every figure.</p><div class="ov-two yr-two">';
+    var yb = groupRows(data, 'boughtYear'), ysld = groupRows(data, 'soldYear');
+    var yext = yearExtent([yb, ysld]);
+    h += '<div><h3>By year bought</h3>' + yearChart(yb, yext) + yearTable(yb, 'Bought year') +
+         '<p class="count-line" style="margin-top:var(--sp-3)">Only properties that have sold'+
+         (showKinds.held ? ' (and the held ones Show adds)' : '')+' are counted, so a recent '+
+         'purchase year reflects the few that sold early rather than everything bought that year.</p></div>';
+    h += '<div><h3>By year sold</h3>' + yearChart(ysld, yext) + yearTable(ysld, 'Sold year') +
+         (showKinds.archived ? '' : '<p class="count-line" style="margin-top:var(--sp-3)">Sales outside our advice are left out. '+
+         'Tick <strong>Archived</strong> in Show on the Register to see every sale year.</p>') + '</div>';
+    h += '</div></div>';
 
     /* ── the grouped table, and the two tails ── */
     var rows = groupRows(data);
@@ -5882,13 +5878,10 @@ var MHP_FROM='1980-03', MHP={
          '<select id="ovGroup" aria-label="Group the breakdown by">';
     var gk = ovGroupKey();
     Object.keys(OV_GROUPS).forEach(function(k){
-      if (OV_GROUPS[k].firmOnly && !ovIsFirm()) return;
+      if (OV_GROUPS[k].chartOnly || (OV_GROUPS[k].firmOnly && !ovIsFirm())) return;
       h += '<option value="'+k+'"'+(k===gk?' selected':'')+'>'+esc(OV_GROUPS[k].label)+'</option>';
     });
     h += '</select></div>';
-    var isYr = (gk === 'soldYear' || gk === 'boughtYear');
-    if (isYr) h += yearChart(rows, OV_GROUPS[gk].label) +
-      '<details style="margin-top:var(--sp-3)"><summary>Show the numbers</summary><div class="body">';
     h += '<div class="tbl-scroll" style="max-height:340px"><table><thead><tr>'+
          '<th>'+esc(OV_GROUPS[gk].label)+'</th>'+(HIDE_TOTALS ? '' : '<th class="num">No.</th>')+
          '<th class="num">Median IRR</th><th class="num">Median return</th>'+
@@ -5905,14 +5898,6 @@ var MHP_FROM='1980-03', MHP={
              audShort(r.net)+'</span></td>')+'</tr>';
     });
     h += '</tbody></table></div>';
-    if (isYr) h += '</div></details>';
-    if (gk === 'boughtYear')
-      h += '<p class="count-line" style="margin-top:var(--sp-3)">Only properties that have sold'+
-           (showKinds.held ? ' (and the held ones Show adds)' : '')+' are counted, so a recent '+
-           'purchase year reflects the few that sold early rather than everything bought that year.</p>';
-    if (gk === 'soldYear' && !showKinds.archived)
-      h += '<p class="count-line" style="margin-top:var(--sp-3)">Sales outside our advice are left out. '+
-           'Tick <strong>Archived</strong> in Show on the Register to see every sale year.</p>';
     h += '</div>';
 
     var ranked = data.filter(function(d){ return d.irr!==null && isFinite(d.irr); })
@@ -10640,6 +10625,11 @@ var MHP_FROM='1980-03', MHP={
     L.push([]);
     L.push(['By ' + OV_GROUPS[ovGroupKey()].label, 'Properties', 'Median IRR', 'Median return', 'Median hold (yrs)', 'Average hold (yrs)', 'Net profit']);
     groupRows(data).forEach(function(r){ L.push([r.key, r.n, r.irr, r.ret, r.holdMed, r.holdAvg, r.net]); });
+    [['boughtYear', 'By bought year'], ['soldYear', 'By sold year']].forEach(function(g){
+      L.push([]);
+      L.push([g[1], 'Properties', 'Median IRR', 'Median return', 'Median hold (yrs)', 'Average hold (yrs)', 'Net profit']);
+      groupRows(data, g[0]).forEach(function(r){ L.push([r.key, r.n, r.irr, r.ret, r.holdMed, r.holdAvg, r.net]); });
+    });
     download(toCsvText(L), 'irr-overview.csv');
   }
   $('btnOvCsv').addEventListener('click', exportOverview);
