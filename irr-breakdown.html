@@ -788,24 +788,31 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .ov-col:hover .ov-tip{opacity:1}
 .ov-tip b{display:block;font-size:12.5px}
 /* By-year charts (Returns by year). Horizontal: the years run down the left,
-   bars run right from a zero line and a negative median runs left of it. */
+   bars run right from a zero line and a negative median runs left of it. The
+   value sits at the end of its bar; an x-axis with gridlines runs underneath. */
 .yr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
 .yr-head h3,.yr-two h3{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .yr-two h3{margin-bottom:var(--sp-3)}
 .yr-rows{display:flex;flex-direction:column}
-.yr-row{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 62px;align-items:center;
+.yr-row{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;
   column-gap:8px;padding:3px 0;border-radius:var(--r-sm)}
 .yr-row:focus-visible{outline:2px solid var(--accent-300);outline-offset:2px}
 .yr-axis{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
-.yr-row.is-gap .yr-axis{color:var(--faint)}
-.yr-track{position:relative;height:16px}
-/* the zero line runs through every row's padding too, so it reads as one line */
-.yr-track::before{content:'';position:absolute;top:-3px;bottom:-3px;left:var(--z);width:1px;background:var(--row-line-strong)}
+/* the plot is inset so a value at the end of the longest bar still has room */
+.yr-track{display:block;padding:0 var(--pr,52px) 0 var(--pl,0px)}
+.yr-plot{display:block;position:relative;height:16px}
+.yr-grid{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--row-line)}
+.yr-grid.is-zero{background:var(--row-line-strong)}
 .yr-bar{position:absolute;top:0;bottom:0;min-width:2px;background-color:var(--money-pos);border-radius:0 4px 4px 0}
 .yr-bar.is-neg{background-color:var(--money-neg);border-radius:4px 0 0 4px}
 .yr-bar.is-hold{background-color:var(--accent)}
 .yr-row:hover .yr-bar{filter:brightness(1.12)}
-.yr-val{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.yr-val{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;line-height:14px;color:var(--text);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.yr-xaxis{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;margin-top:4px}
+.yr-xaxis .yr-plot{height:14px}
+.yr-tick{position:absolute;top:0;transform:translateX(-50%);font-size:10px;line-height:13px;color:var(--faint);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
 .yr-tip{position:absolute;bottom:calc(100% + 2px);left:48px;
   min-width:150px;background:var(--panel-2);border:1px solid var(--border-strong);
   border-radius:var(--r-sm);padding:7px 10px;font-size:11.5px;line-height:1.45;color:var(--text);
@@ -5637,50 +5644,69 @@ var MHP_FROM='1980-03', MHP={
      sale is an empty slot, so the axis is time and not just the years that
      happened to have one). One measure at a time: IRR, return and hold are
      on different scales, so they take turns on one axis rather than share it. */
-  /* Both year charts share one scale, so a bar of a given height means the
-     same on either side and the zero lines sit level. */
+  /* Both year charts share one scale, so a bar of a given length means the
+     same on either side. The scale is rounded out to tidy tick values. */
   function yearVal(r){ return !r ? null : ovYrMetric === 'irr' ? r.irr : ovYrMetric === 'ret' ? r.ret : r.holdMed; }
   function yearExtent(sets){
     var v = [];
     sets.forEach(function(rows){ rows.forEach(function(r){
       if (/^\d{4}$/.test(r.key)) { var x = yearVal(r); if (x !== null && isFinite(x)) v.push(x); } }); });
-    return { hi: Math.max.apply(null, v.concat([0])), lo: Math.min.apply(null, v.concat([0])) };
+    var hi = Math.max.apply(null, v.concat([0])), lo = Math.min.apply(null, v.concat([0]));
+    var steps = ovYrMetric === 'hold' ? [1, 2, 5, 10] : [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2];
+    var step = steps[steps.length - 1];
+    for (var i = 0; i < steps.length; i++) { if ((hi - lo) / steps[i] <= 6) { step = steps[i]; break; } }
+    var dhi = Math.ceil(hi / step - 1e-9) * step, dlo = Math.floor(lo / step + 1e-9) * step;
+    if (dhi === dlo) dhi = dlo + step;
+    var ticks = [];
+    for (var t = dlo; t <= dhi + step / 2; t += step) ticks.push(Math.round(t / step) * step);
+    return { hi: dhi, lo: dlo, ticks: ticks };
   }
   function yearChart(rows, ext){
     var m = ovYrMetric;
-    var byYear = {};
-    rows.forEach(function(r){ if (/^\d{4}$/.test(r.key)) byYear[r.key] = r; });
-    var ys = Object.keys(byYear).map(Number).sort(function(a,b){ return a-b; });
-    if (!ys.length) return '<p class="count-line">No dated sales to chart.</p>';
+    var cols = rows.filter(function(r){ return /^\d{4}$/.test(r.key); })
+                   .sort(function(a,b){ return Number(a.key) - Number(b.key); })
+                   .map(function(r){ return { y:r.key, r:r }; });
+    if (!cols.length) return '<p class="count-line">No dated sales to chart.</p>';
     var val = yearVal;
     var fmt = function(v){ return v === null ? '—' : m === 'hold' ? v.toFixed(1) + ' yrs' : pct(v); };
-    var cols = [];
-    for (var y = ys[0]; y <= ys[ys.length-1]; y++) cols.push({ y:y, r:byYear[String(y)] || null });
-    var vals = cols.map(function(c){ return val(c.r); }).filter(function(v){ return v !== null && isFinite(v); });
-    var hi = ext ? ext.hi : Math.max(0, Math.max.apply(null, vals.concat([0])));
-    var lo = ext ? ext.lo : Math.min(0, Math.min.apply(null, vals.concat([0])));
-    var range = (hi - lo) || 1;
-    var z = (-lo / range) * 100;                 /* where zero sits, % across the track */
-    var h = '<div class="yr-rows" style="--z:' + z.toFixed(2) + '%">';
+    var tickFmt = function(v){
+      if (m === 'hold') return v + ' yrs';
+      var x = Math.round(v * 1000) / 10;
+      return (x === Math.round(x) ? String(Math.round(x)) : x.toFixed(1)) + '%';
+    };
+    var hi = ext.hi, lo = ext.lo, range = (hi - lo) || 1;
+    var at = function(v){ return ((v - lo) / range * 100).toFixed(2) + '%'; };
+    var z = at(0);
+    /* room for a value at the end of the longest bar, on whichever side it ends */
+    var pad = '--pr:' + (hi > 0 ? 56 : 8) + 'px;--pl:' + (lo < 0 ? 56 : 0) + 'px';
+    var grid = ext.ticks.map(function(t){
+      return '<span class="yr-grid' + (t === 0 ? ' is-zero' : '') + '" style="left:' + at(t) + '"></span>';
+    }).join('');
+    var h = '<div class="yr-rows" style="' + pad + '">';
     cols.forEach(function(c){
       var v = val(c.r), has = v !== null && isFinite(v);
-      var w = has ? Math.abs(v) / range * 100 : 0;
-      var cls = m === 'hold' ? ' is-hold' : (has && v < 0 ? ' is-neg' : '');
-      var pos = !has ? '' : v >= 0 ? 'left:' + z.toFixed(2) + '%;width:' + w.toFixed(2) + '%'
-                                   : 'right:' + (100 - z).toFixed(2) + '%;width:' + w.toFixed(2) + '%';
-      var tip = '<b>' + c.y + '</b>' + (!c.r ? 'No sales' :
+      var w = has ? (Math.abs(v) / range * 100).toFixed(2) + '%' : '0';
+      var neg = has && v < 0;
+      var cls = m === 'hold' ? ' is-hold' : (neg ? ' is-neg' : '');
+      var bar = !has ? '' : '<span class="yr-bar' + cls + '" style="' +
+        (neg ? 'right:calc(100% - ' + z + ');width:' + w : 'left:' + z + ';width:' + w) + '"></span>' +
+        '<span class="yr-val" style="' +
+        (neg ? 'right:calc(100% - ' + at(v) + ' + 5px)' : 'left:calc(' + at(v) + ' + 5px)') + '">' + fmt(v) + '</span>';
+      var tip = '<b>' + c.y + '</b>' +
         (HIDE_TOTALS ? '' : c.r.n + ' propert' + (c.r.n === 1 ? 'y' : 'ies') + '<br>') +
         'Median IRR ' + (c.r.irr === null ? '—' : pct(c.r.irr)) + '<br>' +
         'Median return ' + (c.r.ret === null ? '—' : pct(c.r.ret)) + '<br>' +
         'Median hold ' + (c.r.holdMed === null ? '—' : c.r.holdMed.toFixed(1) + ' yrs') + '<br>' +
-        'Average hold ' + (c.r.holdAvg === null ? '—' : c.r.holdAvg.toFixed(1) + ' yrs'));
-      h += '<div class="yr-row' + (c.r ? '' : ' is-gap') + '" tabindex="0" aria-label="' +
-             esc(c.y + ': ' + (has ? YR_METRICS[m] + ' ' + fmt(v) : 'no sales')) + '">' +
+        'Average hold ' + (c.r.holdAvg === null ? '—' : c.r.holdAvg.toFixed(1) + ' yrs');
+      h += '<div class="yr-row" tabindex="0" aria-label="' +
+             esc(c.y + ': ' + YR_METRICS[m] + ' ' + fmt(has ? v : null)) + '">' +
            '<span class="yr-tip" aria-hidden="true">' + tip + '</span>' +
            '<span class="yr-axis">' + c.y + '</span>' +
-           '<span class="yr-track">' + (has ? '<span class="yr-bar' + cls + '" style="' + pos + '"></span>' : '') + '</span>' +
-           '<span class="yr-val">' + (has ? fmt(v) : '') + '</span></div>';
+           '<span class="yr-track"><span class="yr-plot">' + grid + bar + '</span></span></div>';
     });
+    h += '<div class="yr-xaxis" aria-hidden="true"><span></span><span class="yr-track"><span class="yr-plot">' +
+         ext.ticks.map(function(t){ return '<span class="yr-tick" style="left:' + at(t) + '">' + tickFmt(t) + '</span>'; }).join('') +
+         '</span></span></div>';
     return h + '</div>';
   }
   /* The numbers behind a year chart, for anyone not using a pointer. */
