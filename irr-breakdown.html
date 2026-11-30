@@ -794,6 +794,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .yr-head h3,.yr-two h3{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .yr-two h3{margin:0 0 var(--sp-3)}
 .yr-two{align-items:stretch}
+.yr-ctls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--sp-3)}
 .yr-frame{display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--border);
   border-radius:12px;padding:var(--sp-4)}
 .yr-chart{display:flex;flex-direction:column;flex:1 1 auto}
@@ -6045,19 +6046,19 @@ var MHP_FROM='1980-03', MHP={
        Bought year answers "how good was our buying in a given year"; sold year
        "what did sales in a given year return". Same measure on both, picked
        once, so the two read side by side. */
+    /* both switches on the title row, side by side: which sales, then which measure */
     h += '<div class="ov-sec"><div class="yr-head"><h3 style="margin:0">Returns by year</h3>'+
-         '<div class="seg-btns" role="group" aria-label="Measure shown">';
+         '<div class="yr-ctls"><div class="seg-btns" role="group" aria-label="Which sales">' +
+         '<button type="button" data-yrout="1" aria-pressed="' + ovYrOutside + '">All sales</button>' +
+         '<button type="button" data-yrout="0" aria-pressed="' + !ovYrOutside + '">In advice only</button>' +
+         '</div><div class="seg-btns" role="group" aria-label="Measure shown">';
     Object.keys(YR_METRICS).forEach(function(k){
       h += '<button type="button" data-yrm="' + k + '" aria-pressed="' + (k === ovYrMetric) + '">' + esc(YR_METRICS[k]) + '</button>';
     });
-    h += '</div></div><div class="yr-head" style="margin:0 0 var(--sp-4)"><span class="count-line" style="margin:0">' +
+    h += '</div></div></div><p class="count-line" style="margin:0 0 var(--sp-4)">' +
          esc(YR_METRICS[ovYrMetric]) + ' for each year, ' +
          (ovYrOutside ? 'every sale: on our advice and outside it' : 'sales on our advice only') +
-         '. Hover a bar for every figure.</span>' +
-         '<div class="seg-btns" role="group" aria-label="Which sales">' +
-         '<button type="button" data-yrout="1" aria-pressed="' + ovYrOutside + '">All sales</button>' +
-         '<button type="button" data-yrout="0" aria-pressed="' + !ovYrOutside + '">In advice only</button>' +
-         '</div></div><div class="ov-two yr-two">';
+         '. Hover a bar for every figure.</p><div class="ov-two yr-two">';
     var ydata = ovYrData();
     var yb = groupRows(ydata, 'boughtYear'), ysld = groupRows(ydata, 'soldYear');
     var yext = yearExtent([yb, ysld]);
