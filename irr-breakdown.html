@@ -1506,6 +1506,13 @@ details .body strong{color:var(--text)}
                  control now, on the Register, and this tab says what it is
                  set to. Archived is still reachable: tick it in Show. -->
             <div class="btns" style="margin:0">
+              <!-- Firm-wide: the Overview alone can read every city at once.
+                   Hidden until there is a second city to add. The rest of the
+                   tool stays one city at a time. -->
+              <div class="seg-btns" id="ovScopeSeg" role="group" aria-label="Overview scope" hidden>
+                <button type="button" data-ovscope="city" aria-pressed="true">This city</button>
+                <button type="button" data-ovscope="firm" aria-pressed="false">All cities</button>
+              </div>
               <button type="button" class="btn-ghost btn-sm" id="btnOvCsv">Export CSV</button>
             </div>
           </div>
@@ -4835,6 +4842,14 @@ var MHP_FROM='1980-03', MHP={
       of:function(d){ return suburbOf(d.e) || '—'; } },
     soldYear: { label:'Sold year',   byCount:false,
       of:function(d){ return String(d.e.soldDate||'').slice(0,4) || '—'; } },
+    /* How each year's buying has turned out. Sold properties only (unless
+       Show adds held ones), so a recent year counts just the few that have
+       sold so far - the table says so under it. */
+    boughtYear: { label:'Bought year', byCount:false,
+      of:function(d){ return String(d.e.purchaseDate||'').slice(0,4) || '—'; } },
+    /* Offered only while the Overview is reading every city (ovIsFirm). */
+    city:     { label:'Capital city', byCount:true, firmOnly:true,
+      of:function(d){ return (d.e.category||'').trim() || 'Not set'; } },
     holdBand: { label:'Hold period', byCount:false, order:['under 2 yrs','2–4 yrs','4–6 yrs','6–8 yrs','8–10 yrs','10 yrs +','—'],
       of:function(d){
         var y = d.hold;
@@ -4845,8 +4860,26 @@ var MHP_FROM='1980-03', MHP={
   };
   var ovGroupBy = 'suburb';
 
+  /* ── Firm-wide ──
+     The Overview can read every city at once ("All cities"); nothing else
+     can. Remembered per browser only, as a viewing preference. With a single
+     city on the register there is nothing to combine, so it reads as off. */
+  var OV_FIRM_KEY = 'pp-irr-ov-firm-v1';
+  var ovFirmWide = false;
+  try { ovFirmWide = localStorage.getItem(OV_FIRM_KEY) === '1'; } catch (e) {}
+  function ovCities(){ return categoriesOf(reviewedProps()); }
+  function ovIsFirm(){ return ovFirmWide && ovCities().length > 1; }
+  function ovGroupKey(){
+    var g = OV_GROUPS[ovGroupBy];
+    return (!g || (g.firmOnly && !ovIsFirm())) ? 'suburb' : ovGroupBy;
+  }
+  function ovScopeName(){
+    var c = ovCities();
+    return 'firm-wide (' + (c.length > 2 ? c.slice(0, -1).join(', ') + ' and ' + c[c.length-1] : c.join(' and ')) + ')';
+  }
+
   function groupRows(data){
-    var g = OV_GROUPS[ovGroupBy], buckets = {};
+    var g = OV_GROUPS[ovGroupKey()], buckets = {};
     data.forEach(function(d){ var k = g.of(d); (buckets[k] = buckets[k] || []).push(d); });
     var keys = Object.keys(buckets);
     if (g.byCount) keys.sort(function(a,b){ return buckets[b].length - buckets[a].length; });
@@ -4854,14 +4887,17 @@ var MHP_FROM='1980-03', MHP={
     else keys.sort();
     return keys.map(function(k){
       var b = buckets[k];
-      var irrs = [], rets = [], net = 0;
+      var irrs = [], rets = [], holds = [], net = 0;
       b.forEach(function(d){
         if (d.irr !== null && isFinite(d.irr)) irrs.push(d.irr);
+        if (d.hold !== null && isFinite(d.hold)) holds.push(d.hold);
         if (isFinite(d.net)) net += d.net;
         var p = Number(d.e.purchasePrice), s = Number(d.e.soldPrice);
         if (isFinite(p) && p > 0 && isFinite(s) && s > 0) rets.push(s/p - 1);
       });
-      return { key:k, n:b.length, irr:median(irrs), ret:median(rets), net:net };
+      return { key:k, n:b.length, irr:median(irrs), ret:median(rets), net:net,
+               holdMed: median(holds),
+               holdAvg: holds.length ? holds.reduce(function(a,v){ return a+v; }, 0) / holds.length : null };
     });
   }
 
@@ -4914,11 +4950,12 @@ var MHP_FROM='1980-03', MHP={
     if (currentTab() === 'growth') drawGrowth();
   }
   function drawOverview(){
-    var all = cityProps(reviewedProps());
+    var all = ovIsFirm() ? reviewedProps() : cityProps(reviewedProps());
     if (!all.length) { ovStale = false; renderOverview([], [], 0); return; }
     /* No override on f.show any more: Show is the only answer to "which
        kinds", and this tab reads it like the Register does. */
     var f = readFilters();
+    if (ovIsFirm()) f.cat = '';     /* every city, not the one in the header */
     var opts = readOpts();
     var derived = filterEntries(all, f).map(function(e){ return deriveOne(e, opts); });
     var spread = derived.filter(function(d){ return passDerived(d, f, false); });
@@ -5517,9 +5554,10 @@ var MHP_FROM='1980-03', MHP={
      repeating them here only pushed the numbers down the page. The one thing
      kept from them is that flag, because a figure struck on something other
      than the defaults should say so wherever it is read. */
-  function ovLine(shown, totalSaved){
+  function ovLine(shown, totalSaved, data){
     var f = readFilters(), all = (shown === totalSaved);
-    var kind = showWordsCaps(), city = activeCity ? ' ' + cityLabel() : '';
+    var firm = ovIsFirm();
+    var kind = showWordsCaps(), city = firm ? '' : (activeCity ? ' ' + cityLabel() : '');
     /* ALL already carries the "every one of them" sense, so it stands in for
        the leading "all" rather than being said twice.
        "all 0 properties" is not a sentence either, so an empty scope says so
@@ -5533,7 +5571,7 @@ var MHP_FROM='1980-03', MHP={
     var head = kind === 'ALL' ? count : count + ' ' + kind;
     var s = totalSaved
       ? 'Overview for ' + head + city + ' propert' +
-        ((all && totalSaved === 1) ? 'y' : 'ies') + '.'
+        ((all && totalSaved === 1) ? 'y' : 'ies') + (firm ? ', ' + ovScopeName() : '') + '.'
       : 'No ' + (kind === 'ALL' ? '' : kind + ' ') + city.trim() +
         (city ? ' ' : '') + 'property to summarise.';
     if (f.soldFrom && f.soldTo) s += ' Sold from ' + dmy(f.soldFrom) + ' to ' + dmy(f.soldTo) + '.';
@@ -5546,15 +5584,33 @@ var MHP_FROM='1980-03', MHP={
     if (f.band !== null) s += ' IRR ' + IRR_BINS[f.band].full + '.';
     var q = $('fSearch').value.trim();
     if (q) s += ' Search “' + q + '”.';
-    /* Not "assumptions edited" — the Settings panel carries that flag on its
-       own summary, where the toggles that caused it are. */
+    /* What is in and what is out, in words a reader outside the tool can
+       follow: Show's kinds are sold (on our advice), archived (outside our
+       advice) and held. Then the sale dates the figures actually span, and
+       the basis they were struck on, so a screenshot carries all of it. */
+    if (totalSaved) {
+      var KIND_WORDS = { sold:'sales on our advice', archived:'sales outside our advice', held:'properties still held' };
+      var inK  = SHOW_KINDS.filter(function(k){ return showKinds[k]; }).map(function(k){ return KIND_WORDS[k]; });
+      var outK = SHOW_KINDS.filter(function(k){ return !showKinds[k] && k !== 'held'; }).map(function(k){ return KIND_WORDS[k]; });
+      if (inK.length) s += ' Includes ' + inK.join(', ').replace(/, ([^,]*)$/, ' and $1') +
+                           (outK.length ? '; ' + outK.join(' and ') + ' are left out' : '') + '.';
+      var sd = (data || []).map(function(d){ return dayStamp(d.e.soldDate); })
+                           .filter(function(t){ return t !== null; });
+      if (sd.length) {
+        var lo = mLabel(new Date(Math.min.apply(null, sd))), hi = mLabel(new Date(Math.max.apply(null, sd)));
+        s += ' Sales ' + (lo === hi ? 'in ' + lo : 'from ' + lo + ' to ' + hi) + '.';
+      }
+      var bt = basisText();
+      s += ' ' + bt.charAt(0).toUpperCase() + bt.slice(1) + '.';
+    }
     return s;
   }
   function renderOverview(data, spread, totalSaved){
     var scope = $('ovScope'), body = $('ovBody');
     /* Said whether or not there is anything to summarise — when a filter has
        emptied the tab, knowing which filter did it is the whole answer. */
-    scope.textContent = ovLine(data.length, totalSaved);
+    scope.textContent = ovLine(data.length, totalSaved, data);
+    syncOvScopeSeg();
     if (!data.length) {
       /* Three different silences. The filters emptied it; the city has
          properties but none of the kinds Show is set to; or the city is
@@ -5747,23 +5803,36 @@ var MHP_FROM='1980-03', MHP={
     var rows = groupRows(data);
     h += '<div class="ov-sec"><div class="ov-sec-head"><h3>Breakdown by</h3>'+
          '<select id="ovGroup" aria-label="Group the breakdown by">';
+    var gk = ovGroupKey();
     Object.keys(OV_GROUPS).forEach(function(k){
-      h += '<option value="'+k+'"'+(k===ovGroupBy?' selected':'')+'>'+esc(OV_GROUPS[k].label)+'</option>';
+      if (OV_GROUPS[k].firmOnly && !ovIsFirm()) return;
+      h += '<option value="'+k+'"'+(k===gk?' selected':'')+'>'+esc(OV_GROUPS[k].label)+'</option>';
     });
     h += '</select></div>';
     h += '<div class="tbl-scroll" style="max-height:340px"><table><thead><tr>'+
-         '<th>'+esc(OV_GROUPS[ovGroupBy].label)+'</th>'+(HIDE_TOTALS ? '' : '<th class="num">No.</th>')+
+         '<th>'+esc(OV_GROUPS[gk].label)+'</th>'+(HIDE_TOTALS ? '' : '<th class="num">No.</th>')+
          '<th class="num">Median IRR</th><th class="num">Median return</th>'+
+         '<th class="num">Median hold</th><th class="num">Average hold</th>'+
          (HIDE_TOTALS ? '' : '<th class="num">Net profit</th>')+
          '</tr></thead><tbody>';
     rows.forEach(function(r){
       h += '<tr><td class="name">'+esc(r.key)+'</td>'+(HIDE_TOTALS ? '' : '<td class="num">'+r.n+'</td>')+
            '<td class="num">'+(r.irr===null?'—':pct(r.irr))+'</td>'+
            '<td class="num">'+(r.ret===null?'—':pct(r.ret))+'</td>'+
+           '<td class="num">'+(r.holdMed===null?'—':r.holdMed.toFixed(1)+' yrs')+'</td>'+
+           '<td class="num">'+(r.holdAvg===null?'—':r.holdAvg.toFixed(1)+' yrs')+'</td>'+
            (HIDE_TOTALS ? '' : '<td class="num"><span class="'+(r.net<0?'neg':'pos')+'" title="'+esc(aud(r.net))+'">'+
              audShort(r.net)+'</span></td>')+'</tr>';
     });
-    h += '</tbody></table></div></div>';
+    h += '</tbody></table></div>';
+    if (gk === 'boughtYear')
+      h += '<p class="count-line" style="margin-top:var(--sp-3)">Only properties that have sold'+
+           (showKinds.held ? ' (and the held ones Show adds)' : '')+' are counted, so a recent '+
+           'purchase year reflects the few that sold early rather than everything bought that year.</p>';
+    if (gk === 'soldYear' && !showKinds.archived)
+      h += '<p class="count-line" style="margin-top:var(--sp-3)">Sales outside our advice are left out. '+
+           'Tick <strong>Archived</strong> in Show on the Register to see every sale year.</p>';
+    h += '</div>';
 
     var ranked = data.filter(function(d){ return d.irr!==null && isFinite(d.irr); })
                      .sort(function(a,b){ return b.irr - a.irr; });
@@ -10420,10 +10489,11 @@ var MHP_FROM='1980-03', MHP={
   /* The Overview is the part that goes into a report, and it was the one view
      with no way out of the tool. Writes what is on screen, filters and all. */
   function exportOverview(){
-    var all = cityProps(loadProps());
+    var all = ovIsFirm() ? loadProps() : cityProps(loadProps());
     if (!all.length) { $('messages').innerHTML = msg('warn', activeCity
       ? 'Nothing is filed under ' + cityLabel() + ' yet.' : 'There are no properties yet.'); return; }
     var f = readFilters(), opts = readOpts();
+    if (ovIsFirm()) f.cat = '';
     var derived = filterEntries(all, f).map(function(e){ return deriveOne(e, opts); });
     var spread = derived.filter(function(d){ return passDerived(d, f, false); });
     var data   = spread.filter(function(d){ return passDerived(d, f, true); });
@@ -10445,7 +10515,7 @@ var MHP_FROM='1980-03', MHP={
     var totalNet = nets.reduce(function(a,b){ return a+b; }, 0);
     var L = [['Performance Property — IRR Calculator, overview']];
     L.push(['Exported', new Date().toISOString().slice(0,10)]);
-    L.push(['Capital city', cityLabel()]);
+    L.push(['Capital city', ovIsFirm() ? ovScopeName() : cityLabel()]);
     /* Which kinds, in the file as well as on the tab: a median over sold and
        held is a different number from a median over sold, and a spreadsheet
        that does not say which it is cannot be checked. */
@@ -10481,11 +10551,28 @@ var MHP_FROM='1980-03', MHP={
       L.push([b.full, n, spreadIrrs.length ? n/spreadIrrs.length : 0]);
     });
     L.push([]);
-    L.push(['By ' + OV_GROUPS[ovGroupBy].label, 'Properties', 'Median IRR', 'Median return', 'Net profit']);
-    groupRows(data).forEach(function(r){ L.push([r.key, r.n, r.irr, r.ret, r.net]); });
+    L.push(['By ' + OV_GROUPS[ovGroupKey()].label, 'Properties', 'Median IRR', 'Median return', 'Median hold (yrs)', 'Average hold (yrs)', 'Net profit']);
+    groupRows(data).forEach(function(r){ L.push([r.key, r.n, r.irr, r.ret, r.holdMed, r.holdAvg, r.net]); });
     download(toCsvText(L), 'irr-overview.csv');
   }
   $('btnOvCsv').addEventListener('click', exportOverview);
+
+  function syncOvScopeSeg(){
+    var seg = $('ovScopeSeg');
+    if (!seg) return;
+    seg.hidden = ovCities().length < 2;
+    var firm = ovIsFirm();
+    Array.prototype.forEach.call(seg.querySelectorAll('button[data-ovscope]'), function(b){
+      b.setAttribute('aria-pressed', String((b.getAttribute('data-ovscope') === 'firm') === firm));
+    });
+  }
+  $('ovScopeSeg').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('button[data-ovscope]') : null;
+    if (!b) return;
+    ovFirmWide = b.getAttribute('data-ovscope') === 'firm';
+    try { localStorage.setItem(OV_FIRM_KEY, ovFirmWide ? '1' : '0'); } catch (e) {}
+    drawOverview();
+  });
 
   /* Clicking a bar sets the band; clicking the lit one clears it. */
   $('ovBody').addEventListener('click', function(ev){
