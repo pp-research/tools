@@ -787,35 +787,32 @@ button:disabled{opacity:.45;cursor:not-allowed}
   opacity:0;pointer-events:none;transition:opacity .12s ease;z-index:4}
 .ov-col:hover .ov-tip{opacity:1}
 .ov-tip b{display:block;font-size:12.5px}
-/* By-year chart (Breakdown by Bought year / Sold year). Bars grow up from a
-   zero line and down below it, so a negative median reads as one. */
+/* By-year charts (Returns by year). Horizontal: the years run down the left,
+   bars run right from a zero line and a negative median runs left of it. */
 .yr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
 .yr-head h3,.yr-two h3{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .yr-two h3{margin-bottom:var(--sp-3)}
-.yr-bars{display:grid;gap:0;align-items:stretch}
-.yr-col{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;text-align:center;border-radius:var(--r-sm)}
-.yr-col:focus-visible{outline:2px solid var(--accent-300);outline-offset:3px}
-.yr-val{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.yr-pos,.yr-neg{display:flex;width:100%;justify-content:center}
-.yr-pos{align-items:flex-end;border-bottom:1px solid var(--row-line-strong)}
-.yr-neg{align-items:flex-start}
-.yr-bar{width:58%;max-width:56px;min-height:2px;background-color:var(--money-pos)}
-.yr-pos .yr-bar{border-radius:4px 4px 0 0}
-.yr-neg .yr-bar{border-radius:0 0 4px 4px;background-color:var(--money-neg)}
+.yr-rows{display:flex;flex-direction:column}
+.yr-row{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 62px;align-items:center;
+  column-gap:8px;padding:3px 0;border-radius:var(--r-sm)}
+.yr-row:focus-visible{outline:2px solid var(--accent-300);outline-offset:2px}
+.yr-axis{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.yr-row.is-gap .yr-axis{color:var(--faint)}
+.yr-track{position:relative;height:16px}
+/* the zero line runs through every row's padding too, so it reads as one line */
+.yr-track::before{content:'';position:absolute;top:-3px;bottom:-3px;left:var(--z);width:1px;background:var(--row-line-strong)}
+.yr-bar{position:absolute;top:0;bottom:0;min-width:2px;background-color:var(--money-pos);border-radius:0 4px 4px 0}
+.yr-bar.is-neg{background-color:var(--money-neg);border-radius:4px 0 0 4px}
 .yr-bar.is-hold{background-color:var(--accent)}
-.yr-col:hover .yr-bar{filter:brightness(1.12)}
-.yr-axis{font-size:10px;line-height:13px;color:var(--faint)}
-.yr-col.is-gap .yr-axis{opacity:.6}
-.yr-tip{position:absolute;bottom:calc(100% - 14px);left:50%;transform:translateX(-50%);
+.yr-row:hover .yr-bar{filter:brightness(1.12)}
+.yr-val{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.yr-tip{position:absolute;bottom:calc(100% + 2px);left:48px;
   min-width:150px;background:var(--panel-2);border:1px solid var(--border-strong);
   border-radius:var(--r-sm);padding:7px 10px;font-size:11.5px;line-height:1.45;color:var(--text);
   text-align:left;box-shadow:0 6px 18px -8px rgba(0,0,0,.55);white-space:nowrap;
   opacity:0;pointer-events:none;transition:opacity .12s ease;z-index:4}
-.yr-col:hover .yr-tip,.yr-col:focus-visible .yr-tip{opacity:1}
+.yr-row:hover .yr-tip,.yr-row:focus-visible .yr-tip{opacity:1}
 .yr-tip b{display:block;font-size:12.5px}
-.yr-col:first-child .yr-tip{left:0;transform:none}
-.yr-col:last-child .yr-tip{left:auto;right:0;transform:none}
-@media (max-width:560px){.yr-val{font-size:9px;letter-spacing:-.02em}}
 .ov-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:var(--sp-6)}
 .ov-rank{display:flex;flex-direction:column;gap:0}
 .ov-rank div{display:flex;gap:var(--sp-3);justify-content:space-between;align-items:baseline;
@@ -5662,28 +5659,27 @@ var MHP_FROM='1980-03', MHP={
     var vals = cols.map(function(c){ return val(c.r); }).filter(function(v){ return v !== null && isFinite(v); });
     var hi = ext ? ext.hi : Math.max(0, Math.max.apply(null, vals.concat([0])));
     var lo = ext ? ext.lo : Math.min(0, Math.min.apply(null, vals.concat([0])));
-    var range = (hi - lo) || 1, H = 160;
-    var posH = Math.round(H * hi / range), negH = H - posH;
-    var h = '<div class="yr-bars" style="grid-template-columns:repeat(' + cols.length + ',minmax(0,1fr))">';
+    var range = (hi - lo) || 1;
+    var z = (-lo / range) * 100;                 /* where zero sits, % across the track */
+    var h = '<div class="yr-rows" style="--z:' + z.toFixed(2) + '%">';
     cols.forEach(function(c){
       var v = val(c.r), has = v !== null && isFinite(v);
-      var bh = has ? Math.max(2, Math.round(Math.abs(v) / range * H)) : 0;
-      var cls = m === 'hold' ? ' is-hold' : '';
+      var w = has ? Math.abs(v) / range * 100 : 0;
+      var cls = m === 'hold' ? ' is-hold' : (has && v < 0 ? ' is-neg' : '');
+      var pos = !has ? '' : v >= 0 ? 'left:' + z.toFixed(2) + '%;width:' + w.toFixed(2) + '%'
+                                   : 'right:' + (100 - z).toFixed(2) + '%;width:' + w.toFixed(2) + '%';
       var tip = '<b>' + c.y + '</b>' + (!c.r ? 'No sales' :
         (HIDE_TOTALS ? '' : c.r.n + ' propert' + (c.r.n === 1 ? 'y' : 'ies') + '<br>') +
         'Median IRR ' + (c.r.irr === null ? '—' : pct(c.r.irr)) + '<br>' +
         'Median return ' + (c.r.ret === null ? '—' : pct(c.r.ret)) + '<br>' +
         'Median hold ' + (c.r.holdMed === null ? '—' : c.r.holdMed.toFixed(1) + ' yrs') + '<br>' +
         'Average hold ' + (c.r.holdAvg === null ? '—' : c.r.holdAvg.toFixed(1) + ' yrs'));
-      h += '<div class="yr-col' + (c.r ? '' : ' is-gap') + '" tabindex="0" aria-label="' +
+      h += '<div class="yr-row' + (c.r ? '' : ' is-gap') + '" tabindex="0" aria-label="' +
              esc(c.y + ': ' + (has ? YR_METRICS[m] + ' ' + fmt(v) : 'no sales')) + '">' +
            '<span class="yr-tip" aria-hidden="true">' + tip + '</span>' +
-           '<span class="yr-val">' + (has ? fmt(v) : '') + '</span>' +
-           '<span class="yr-pos" style="height:' + posH + 'px">' +
-             (has && v >= 0 ? '<span class="yr-bar' + cls + '" style="height:' + bh + 'px"></span>' : '') + '</span>' +
-           (negH ? '<span class="yr-neg" style="height:' + negH + 'px">' +
-             (has && v < 0 ? '<span class="yr-bar' + cls + '" style="height:' + bh + 'px"></span>' : '') + '</span>' : '') +
-           '<span class="yr-axis">' + c.y + '</span></div>';
+           '<span class="yr-axis">' + c.y + '</span>' +
+           '<span class="yr-track">' + (has ? '<span class="yr-bar' + cls + '" style="' + pos + '"></span>' : '') + '</span>' +
+           '<span class="yr-val">' + (has ? fmt(v) : '') + '</span></div>';
     });
     return h + '</div>';
   }
