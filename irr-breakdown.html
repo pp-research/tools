@@ -4921,7 +4921,8 @@ var MHP_FROM='1980-03', MHP={
      can. Remembered per browser only, as a viewing preference. With a single
      city on the register there is nothing to combine, so it reads as off. */
   var ovYrMetric = 'irr';
-  var ovCmpMetric = 'irr';        /* the advice comparison chart: irr | ret | hold */          /* the by-year chart: irr | ret | hold */
+  var ovCmpMetric = 'irr';
+  var ovYrOutside = true;         /* Returns by year counts sales outside our advice too, unless switched off */        /* the advice comparison chart: irr | ret | hold */          /* the by-year chart: irr | ret | hold */
   var YR_METRICS = { irr:'Median IRR', ret:'Median return', hold:'Median hold' };
   var OV_FIRM_KEY = 'pp-irr-ov-firm-v1';
   var ovFirmWide = false;
@@ -5765,6 +5766,10 @@ var MHP_FROM='1980-03', MHP={
     return { inn: d.filter(function(x){ return !x.e.outside; }),
              out: d.filter(function(x){ return !!x.e.outside; }) };
   }
+  function ovYrData(){
+    var c = ovCompareData();
+    return ovYrOutside ? c.inn.concat(c.out) : c.inn;
+  }
   function cmpStats(list){
     var irrs = [], rets = [], cagrs = [], holds = [], sd = [], pd = [];
     list.forEach(function(d){
@@ -6045,19 +6050,25 @@ var MHP_FROM='1980-03', MHP={
     Object.keys(YR_METRICS).forEach(function(k){
       h += '<button type="button" data-yrm="' + k + '" aria-pressed="' + (k === ovYrMetric) + '">' + esc(YR_METRICS[k]) + '</button>';
     });
-    h += '</div></div><p class="count-line" style="margin:0 0 var(--sp-4)">' + esc(YR_METRICS[ovYrMetric]) +
-         ' for each year. Hover a bar for every figure.</p><div class="ov-two yr-two">';
-    var yb = groupRows(data, 'boughtYear'), ysld = groupRows(data, 'soldYear');
+    h += '</div></div><div class="yr-head" style="margin:0 0 var(--sp-4)"><span class="count-line" style="margin:0">' +
+         esc(YR_METRICS[ovYrMetric]) + ' for each year, ' +
+         (ovYrOutside ? 'every sale: on our advice and outside it' : 'sales on our advice only') +
+         '. Hover a bar for every figure.</span>' +
+         '<div class="seg-btns" role="group" aria-label="Which sales">' +
+         '<button type="button" data-yrout="1" aria-pressed="' + ovYrOutside + '">All sales</button>' +
+         '<button type="button" data-yrout="0" aria-pressed="' + !ovYrOutside + '">In advice only</button>' +
+         '</div></div><div class="ov-two yr-two">';
+    var ydata = ovYrData();
+    var yb = groupRows(ydata, 'boughtYear'), ysld = groupRows(ydata, 'soldYear');
     var yext = yearExtent([yb, ysld]);
     h += '<div class="yr-frame"><h3>By year bought</h3>' + yearChart(yb, yext) + yearTable(yb, 'Bought year') + '</div>';
     h += '<div class="yr-frame"><h3>By year sold</h3>' + yearChart(ysld, yext) + yearTable(ysld, 'Sold year') + '</div>';
     h += '</div>';
-    h += '<p class="count-line" style="margin-top:var(--sp-3)"><strong>By year bought:</strong> only properties that have sold'+
-         (showKinds.held ? ' (and the held ones Show adds)' : '')+' are counted, so a recent '+
-         'purchase year reflects the few that sold early rather than everything bought that year.</p>';
-    if (!showKinds.archived)
+    h += '<p class="count-line" style="margin-top:var(--sp-3)"><strong>By year bought:</strong> only properties that have sold '+
+         'are counted, so a recent purchase year reflects the few that sold early rather than everything bought that year.</p>';
+    if (!ovYrOutside)
       h += '<p class="count-line" style="margin-top:var(--sp-2)"><strong>By year sold:</strong> sales outside our advice are left out. '+
-           'Tick <strong>Archived</strong> in Show on the Register to see every sale year.</p>';
+           'Choose <strong>All sales</strong> to see every sale year.</p>';
     h += '</div>';
 
     h += cmpSection();
@@ -10742,6 +10753,8 @@ var MHP_FROM='1980-03', MHP={
     if (ev.target && ev.target.id === 'ovGroup') { ovGroupBy = ev.target.value; drawOverview(); }
   });
   $('ovBody').addEventListener('click', function(ev){
+    var ob = ev.target.closest ? ev.target.closest('[data-yrout]') : null;
+    if (ob) { ovYrOutside = ob.getAttribute('data-yrout') === '1'; drawOverview(); return; }
     var cb = ev.target.closest ? ev.target.closest('[data-cmpm]') : null;
     if (cb) { ovCmpMetric = cb.getAttribute('data-cmpm'); drawOverview(); return; }
     var b = ev.target.closest ? ev.target.closest('[data-yrm]') : null;
@@ -10842,8 +10855,8 @@ var MHP_FROM='1980-03', MHP={
     }
     [['boughtYear', 'By bought year'], ['soldYear', 'By sold year']].forEach(function(g){
       L.push([]);
-      L.push([g[1], 'Properties', 'Median IRR', 'Median return', 'Median hold (yrs)', 'Average hold (yrs)', 'Net profit']);
-      groupRows(data, g[0]).forEach(function(r){ L.push([r.key, r.n, r.irr, r.ret, r.holdMed, r.holdAvg, r.net]); });
+      L.push([g[1] + (ovYrOutside ? ' (all sales)' : ' (in advice only)'), 'Properties', 'Median IRR', 'Median return', 'Median hold (yrs)', 'Average hold (yrs)', 'Net profit']);
+      groupRows(ovYrData(), g[0]).forEach(function(r){ L.push([r.key, r.n, r.irr, r.ret, r.holdMed, r.holdAvg, r.net]); });
     });
     download(toCsvText(L), 'irr-overview.csv');
   }
