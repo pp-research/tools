@@ -829,6 +829,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
   opacity:0;pointer-events:none;transition:opacity .12s ease;z-index:4}
 .yr-row:hover .yr-tip,.yr-row:focus-visible .yr-tip{opacity:1}
 .yr-tip b{display:block;font-size:12.5px}
+/* A short note under each Overview heading saying what the chart or table
+   counts and what it tells you. */
+.ov-desc{margin:0 0 var(--sp-3);max-width:80ch}
+.yr-frame .ov-desc{margin:calc(-1 * var(--sp-2)) 0 var(--sp-3)}
 /* In advice vs outside advice. Colour is identity here (which group), not
    good/bad: teal for our advice, grey for outside it, a negative bar keeps its
    group's colour and simply runs left of zero. */
@@ -5818,7 +5822,11 @@ var MHP_FROM='1980-03', MHP={
     var gap = function(a, b, f){ return (a === null || b === null) ? '' : f(a - b); };
     var pp = function(d){ return (d >= 0 ? '+' : '−') + Math.abs(d * 100).toFixed(1) + ' pts'; };
     var yy = function(d){ return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + ' yrs'; };
-    var h = '<div class="ov-sec"><h3>In advice vs outside advice</h3>';
+    var h = '<div class="ov-sec"><h3>In advice vs outside advice</h3>' +
+            '<p class="count-line ov-desc">Properties sold on our advice set against those sold outside it (Archived), ' +
+            'with the same city and filters as above. Both groups are always counted, whatever Show is set to. ' +
+            'The table gives each group\u2019s medians; <strong>Difference</strong> is on our advice minus outside it, ' +
+            'so a plus means our advice did better.</p>';
 
     /* the table */
     var row = function(label, a, b, g){
@@ -5883,9 +5891,13 @@ var MHP_FROM='1980-03', MHP={
     Object.keys(YR_METRICS).forEach(function(k){
       h += '<button type="button" data-cmpm="' + k + '" aria-pressed="' + (k === m) + '">' + esc(YR_METRICS[k]) + '</button>';
     });
-    h += '</div></div></div>' + (ovCmpBy === 'soldYear'
-      ? '<p class="count-line" style="margin:0 0 var(--sp-3)">By year sold, the two groups seldom share a year: ' +
-        'each year mostly shows one group or the other.</p>' : '') + '<div class="cmp-key"><span><i class="cmp-in"></i>In our advice</span>' +
+    h += '</div></div></div><p class="count-line ov-desc">' +
+         (ovCmpBy === 'soldYear'
+           ? 'The two groups side by side for each year they sold. They seldom share a year, ' +
+             'so each year mostly shows one group or the other.'
+           : 'The two groups side by side for each year they were bought: the same market at the start, ' +
+             'so the gap is the closest read on what our advice added.') +
+         ' A year with only one bar had no sales in the other group.</p><div class="cmp-key"><span><i class="cmp-in"></i>In our advice</span>' +
          '<span><i class="cmp-out"></i>Outside our advice</span></div>';
     var pad = '--pr:' + (ext.hi > 0 ? 56 : 8) + 'px;--pl:' + (ext.lo < 0 ? 56 : 0) + 'px';
     h += '<div class="yr-chart" style="' + pad + '"><div class="yr-rows"><div class="yr-gridlayer">' +
@@ -6014,7 +6026,10 @@ var MHP_FROM='1980-03', MHP={
     var medBuy = gcMidSpan(dated, 'purchaseDate'), medSell = gcMidSpan(dated, 'soldDate');
     var buyLabel = midLabel(medBuy), sellLabel = midLabel(medSell);
     var isSpan = function(sp){ return !!(sp && sp.lo !== sp.hi && mLabel(new Date(sp.lo)) !== mLabel(new Date(sp.hi))); };
-    var h = '<div class="kpis">'+
+    var h = '<p class="count-line ov-desc">The headline for the properties in the line above. ' +
+            'Each card is the middle value across those properties, worked out on its own, ' +
+            'so the cards do not describe one single property.</p>' +
+      '<div class="kpis">'+
       card('Median IRR', irrs.length ? pct(median(irrs)) : '—',
            'half the book did better', 'lead')+
       (HIDE_TOTALS ? '' : card('Total net profit',
@@ -6063,15 +6078,18 @@ var MHP_FROM='1980-03', MHP={
     Object.keys(YR_METRICS).forEach(function(k){
       h += '<button type="button" data-yrm="' + k + '" aria-pressed="' + (k === ovYrMetric) + '">' + esc(YR_METRICS[k]) + '</button>';
     });
-    h += '</div></div></div><p class="count-line" style="margin:0 0 var(--sp-4)">' +
-         esc(YR_METRICS[ovYrMetric]) + ' for each year, ' +
-         (ovYrOutside ? 'every sale: on our advice and outside it' : 'sales on our advice only') +
-         '. Hover a bar for every figure.</p><div class="ov-two yr-two">';
+    h += '</div></div></div><p class="count-line ov-desc" style="margin-bottom:var(--sp-4)">' +
+         'How returns change with the year a property was bought and the year it sold. Each bar is the ' +
+         esc(YR_METRICS[ovYrMetric].replace('Median', 'median')) + ' for that year, counting ' +
+         (ovYrOutside ? 'every sale, on our advice and outside it' : 'sales on our advice only') +
+         '. Both charts share one scale. Hover a bar for every figure.</p><div class="ov-two yr-two">';
     var ydata = ovYrData();
     var yb = groupRows(ydata, 'boughtYear'), ysld = groupRows(ydata, 'soldYear');
     var yext = yearExtent([yb, ysld]);
-    h += '<div class="yr-frame"><h3>By year bought</h3>' + yearChart(yb, yext) + yearTable(yb, 'Bought year') + '</div>';
-    h += '<div class="yr-frame"><h3>By year sold</h3>' + yearChart(ysld, yext) + yearTable(ysld, 'Sold year') + '</div>';
+    h += '<div class="yr-frame"><h3>By year bought</h3><p class="count-line ov-desc">Properties grouped by the year we bought them. ' +
+         'Shows how well each year\u2019s purchases have done.</p>' + yearChart(yb, yext) + yearTable(yb, 'Bought year') + '</div>';
+    h += '<div class="yr-frame"><h3>By year sold</h3><p class="count-line ov-desc">Properties grouped by the year they sold, ' +
+         'whenever bought. Shows what selling into each year\u2019s market returned.</p>' + yearChart(ysld, yext) + yearTable(ysld, 'Sold year') + '</div>';
     h += '</div>';
     h += '<p class="count-line" style="margin-top:var(--sp-3)"><strong>By year bought:</strong> only properties that have sold '+
          'are counted, so a recent purchase year reflects the few that sold early rather than everything bought that year.</p>';
@@ -6092,6 +6110,9 @@ var MHP_FROM='1980-03', MHP={
       h += '<option value="'+k+'"'+(k===gk?' selected':'')+'>'+esc(OV_GROUPS[k].label)+'</option>';
     });
     h += '</select></div>';
+    h += '<p class="count-line ov-desc">The properties in the line above, split by the grouping you pick in the menu. ' +
+         'Each row gives that group\u2019s medians and its average hold' + (HIDE_TOTALS ? '' : ', plus how many properties are in it and their combined net profit') +
+         '.</p>';
     h += '<div class="tbl-scroll" style="max-height:340px"><table><thead><tr>'+
          '<th>'+esc(OV_GROUPS[gk].label)+'</th>'+(HIDE_TOTALS ? '' : '<th class="num">No.</th>')+
          '<th class="num">Median IRR</th><th class="num">Median return</th>'+
@@ -6122,10 +6143,12 @@ var MHP_FROM='1980-03', MHP={
     };
     if (ranked.length > 1) {
       var take = Math.min(5, Math.floor(ranked.length/2));
-      h += '<div class="ov-sec ov-two">'+
+      h += '<div class="ov-sec"><p class="count-line ov-desc" style="margin-bottom:0">The properties with the highest and lowest IRR ' +
+           'among those in the line above.</p>' +
+           '<div class="ov-two" style="margin-top:var(--sp-3)">'+
            rank('Strongest '+take, ranked.slice(0, take))+
            rank('Weakest '+take, ranked.slice(-take).reverse())+
-           '</div>';
+           '</div></div>';
     }
 
     body.innerHTML = h;
