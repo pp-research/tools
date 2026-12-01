@@ -831,8 +831,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .yr-tip b{display:block;font-size:12.5px}
 /* A short note under each Overview heading saying what the chart or table
    counts and what it tells you. */
-.ov-desc{margin:0 0 var(--sp-3);max-width:80ch}
-.yr-frame .ov-desc{margin:calc(-1 * var(--sp-2)) 0 var(--sp-3)}
+/* full width on a faded tint, so it reads as a note and is not lost among the captions */
+.ov-desc{display:block;width:100%;box-sizing:border-box;margin:0 0 var(--sp-3);padding:8px 12px;
+  border-radius:var(--r-sm);background:rgba(var(--accent-rgb),.06);color:var(--muted)}
+:root[data-theme="light"] .ov-desc{background:rgba(var(--accent-rgb),.05)}
+.yr-frame .ov-desc{margin:0 0 var(--sp-3)}
 /* In advice vs outside advice. Colour is identity here (which group), not
    good/bad: teal for our advice, grey for outside it, a negative bar keeps its
    group's colour and simply runs left of zero. */
