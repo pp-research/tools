@@ -222,9 +222,9 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     <ul>
       <li>Clerical and administrative work is the most exposed, which means AI could do the most of it. It scores 0.62 on a scale of 0 to 1, against 0.37 for all jobs.</li>
       <li>Office jobs are 28.7% of jobs in Sydney and 24.1% in Melbourne, against 20.9% across Australia.</li>
+      <li>Hiring is slowing. Jobs in the 28 most exposed occupations are up 2.8% since 2022, against 8.1% for the rest. New job ads for them are down 37.1%, against 24.4%.</li>
       <li>Unemployment shows no clear effect. The regions with the most office jobs have the lowest unemployment, 3.8%, and faster jobs growth than the regions with the fewest.</li>
       <li>Unemployment has risen in six of the seven capital cities with a figure since 2022, but not by more where there are more office jobs.</li>
-      <li>Hiring is slowing. Jobs in the 28 most exposed occupations are up 2.8% since 2022, against 8.1% for the rest. New job ads for them are down 37.1%, against 24.4%.</li>
       <li>For property, this is not yet a reason to change a view on any market.</li>
     </ul>
     <h2>Which markets have a high share of office jobs?</h2>
@@ -245,63 +245,9 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
 
   <article class="sheet">
     <img class="dlogo" alt="" src="../pp-logo-standard.png">
-    <h2>Does that raise the risk of unemployment?</h2>
-    <p>Not so far. Office jobs are more exposed to AI, but the markets with more of them have had almost the same rise in unemployment as the rest.</p>
-    <p>Jobs and Skills Australia scored every occupation from 0 to 1 on how much of its work generative AI could do. Clerical and administrative workers score 0.62, against 0.37 for all jobs. For managers and professionals, AI is more likely to help with the work than to do it.</p>
-    <div class="fig">
-      <div class="chart">
-        <div class="chart-title">How exposed each type of job is to generative AI</div>
-        <div class="chart-sub">Score from 0 to 1, averaged across the people in each type of job</div>
-        <div class="axes one"><span><i class="key" style="border-color:var(--c-auto)"></i><span>AI could do the task (automation)</span></span><span><i class="key" style="border-color:var(--c-aug)"></i><span>AI could help with the task (augmentation)</span></span></div>
-        <div class="host" id="gr-bars"></div>
-      </div>
-      <div class="notes">
-        <p class="note">The scores are from Jobs and Skills Australia's 2025 study. They measure what generative AI could do if it were fully adopted, not what has happened. Sources: Jobs and Skills Australia; ABS Labour Force, Detailed.</p>
-      </div>
-    </div>
-    <p>We put 86 regions into four groups by share of office jobs. The group with the most has the lowest unemployment, 3.8%. Its rate is up 0.4 percentage points since 2022, against 0.3 in the group with the fewest, and its jobs grew 8.7%, against 4.6%.</p>
-    <div class="tw"><table class="dt">
-      <colgroup><col style="width:30%"><col style="width:19%"><col style="width:19%"><col style="width:16%"><col style="width:16%"></colgroup>
-      <thead><tr><th>Regions grouped by office jobs</th><th>Office jobs, share of all jobs</th><th>Unemployment rate, year to March 2026</th><th>Change since 2022</th><th>Growth in jobs since 2022</th></tr></thead>
-      <tbody>
-        <tr><td>Most office jobs (22 regions)</td><td>22.1% to 40.0%</td><td>3.8%</td><td>+0.4 pts</td><td>+8.7%</td></tr>
-        <tr><td>Second group (21 regions)</td><td>17.8% to 21.6%</td><td>4.2%</td><td>+0.4 pts</td><td>+8.8%</td></tr>
-        <tr><td>Third group (21 regions)</td><td>13.3% to 17.1%</td><td>4.3%</td><td>+0.3 pts</td><td>+6.5%</td></tr>
-        <tr><td>Fewest office jobs (22 regions)</td><td>9.8% to 13.2%</td><td>4.1%</td><td>+0.3 pts</td><td>+4.6%</td></tr>
-      </tbody>
-    </table></div>
-    <p class="cap">How to read it: each row is the average of the regions in that group. "Since 2022" compares the year to March 2026 with the year to November 2022, the month ChatGPT was released. Two outback regions in Western Australia have no separate unemployment estimate. Sources: ABS Census 2021; ABS Labour Force, Detailed.</p>
-    <p>The Reserve Bank reached a similar view in November 2026: little evidence that AI has disrupted the job market so far, with early signs of weakness in the most exposed occupations. A rise could still come later: the scores measure what AI could do, not what employers have done.</p>
-    <div class="pgno"></div>
-  </article>
-
-  <article class="sheet">
-    <img class="dlogo" alt="" src="../pp-logo-standard.png">
-    <h2>How do the capital cities compare?</h2>
-    <p>Unemployment has risen in six of the seven capital cities with a figure, and not by more where there are more office jobs.</p>
-    <p>Sydney has the most office jobs, and its unemployment rate went from 3.6% in 2022 to 4.3%. Hobart has the fewest of the seven, and its rate went from 4.3% to 5.1%. Melbourne had the largest rise, from 4.0% to 5.1%, and now has the highest rate. Adelaide is the only city where the rate fell.</p>
-    <div class="fig">
-      <div class="chart">
-        <div class="chart-title">Unemployment rate in each capital city</div>
-        <div class="chart-sub">Average of the 12 months to each date, %</div>
-        <div class="axes one ticks" id="ct-key" role="group" aria-label="Cities shown in the chart" style="gap:4px 12px"><label><input type="checkbox" checked style="accent-color:#00A0B4"><i class="key" style="border-color:#00A0B4"></i><span>Sydney</span></label><label><input type="checkbox" checked style="accent-color:#171B24"><i class="key" style="border-color:#171B24"></i><span>Melbourne</span></label><label><input type="checkbox" checked style="accent-color:#E72347"><i class="key" style="border-color:#E72347"></i><span>Brisbane</span></label><label><input type="checkbox" checked style="accent-color:#E08A00"><i class="key" style="border-color:#E08A00"></i><span>Adelaide</span></label><label><input type="checkbox" checked style="accent-color:#233AE7"><i class="key" style="border-color:#233AE7"></i><span>Perth</span></label><label><input type="checkbox" checked style="accent-color:#5E9B46"><i class="key" style="border-color:#5E9B46"></i><span>Canberra (ACT)</span></label><label><input type="checkbox" checked style="accent-color:#C445C4"><i class="key" style="border-color:#C445C4"></i><span>Hobart</span></label></div>
-        <div class="host" id="ct-line"></div>
-      </div>
-      <div class="notes">
-        <p class="note">The key lists the cities in order of their share of office jobs, most first. Canberra is the whole ACT. The ABS gives one rate for the Northern Territory (4.4% in 2022 and 4.6% now) and none for Darwin, so Darwin is not shown. Source: ABS Labour Force, October 2026.</p>
-      </div>
-    </div>
-    <p>Jobs grew in all seven cities over the same period, from 1.4% in Hobart to 13.9% in Perth.</p>
-    <p>The biggest difference between Sydney and Melbourne is finance, which employs 7.0% of Sydney's workers and 4.7% of Melbourne's. Inside Sydney the share of office jobs runs from 19.6% in the Outer South West to 40.0% in North Sydney and Hornsby.</p>
-    <p>Melbourne has the weaker job market, and that was true before AI: its unemployment rate, averaged over 12 months, has been above Sydney's since at least 2018. Melbourne has also added jobs faster since 2022, 10.9% against 9.0%, so its higher rate comes from more people looking for work.</p>
-    <div class="pgno"></div>
-  </article>
-
-  <article class="sheet">
-    <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <h2>How can AI displace jobs?</h2>
     <p>So far, by slowing growth in the most exposed jobs. Falls in the number of jobs are limited to a few occupations.</p>
-    <p>There are 28 occupations that score 0.60 or more. They hold about 1.6 million jobs, 11% of the total. Since 2022 the number of people in them has grown 2.8%, against 8.1% for all other occupations. It peaked in the year to August 2024 and has fallen 2.1% since. Part of this started before AI: these occupations grew 0.5% from 2019 to 2022, against 6.1% for the rest.</p>
+    <p>Jobs and Skills Australia scored every occupation from 0 to 1 on how much of its work generative AI could do. There are 28 occupations that score 0.60 or more. They hold about 1.6 million jobs, 11% of the total. Since 2022 the number of people in them has grown 2.8%, against 8.1% for all other occupations. It peaked in the year to August 2024 and has fallen 2.1% since. Part of this started before AI: these occupations grew 0.5% from 2019 to 2022, against 6.1% for the rest.</p>
     <div class="fig">
       <div class="chart">
         <div class="chart-title">Jobs in the occupations most exposed to AI</div>
@@ -367,6 +313,60 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
       </tbody>
     </table></div>
     <p class="cap">Of the 28 most exposed occupations, 20 are clerical. These are the other eight. The smaller ones move a lot from year to year. Sources: ABS Labour Force, Detailed; Jobs and Skills Australia.</p>
+    <h2>Does a high share of office jobs raise the risk of unemployment?</h2>
+    <p>Not so far. Office jobs are more exposed to AI, but the markets with more of them have had almost the same rise in unemployment as the rest.</p>
+    <p>On those scores, clerical and administrative workers are at 0.62, against 0.37 for all jobs. For managers and professionals, AI is more likely to help with the work than to do it.</p>
+    <div class="fig">
+      <div class="chart">
+        <div class="chart-title">How exposed each type of job is to generative AI</div>
+        <div class="chart-sub">Score from 0 to 1, averaged across the people in each type of job</div>
+        <div class="axes one"><span><i class="key" style="border-color:var(--c-auto)"></i><span>AI could do the task (automation)</span></span><span><i class="key" style="border-color:var(--c-aug)"></i><span>AI could help with the task (augmentation)</span></span></div>
+        <div class="host" id="gr-bars"></div>
+      </div>
+      <div class="notes">
+        <p class="note">The scores are from Jobs and Skills Australia's 2025 study. They measure what generative AI could do if it were fully adopted, not what has happened. Sources: Jobs and Skills Australia; ABS Labour Force, Detailed.</p>
+      </div>
+    </div>
+    <div class="pgno"></div>
+  </article>
+
+  <article class="sheet">
+    <img class="dlogo" alt="" src="../pp-logo-standard.png">
+    <p>We put 86 regions into four groups by share of office jobs. The group with the most has the lowest unemployment, 3.8%. Its rate is up 0.4 percentage points since 2022, against 0.3 in the group with the fewest, and its jobs grew 8.7%, against 4.6%.</p>
+    <div class="tw"><table class="dt">
+      <colgroup><col style="width:30%"><col style="width:19%"><col style="width:19%"><col style="width:16%"><col style="width:16%"></colgroup>
+      <thead><tr><th>Regions grouped by office jobs</th><th>Office jobs, share of all jobs</th><th>Unemployment rate, year to March 2026</th><th>Change since 2022</th><th>Growth in jobs since 2022</th></tr></thead>
+      <tbody>
+        <tr><td>Most office jobs (22 regions)</td><td>22.1% to 40.0%</td><td>3.8%</td><td>+0.4 pts</td><td>+8.7%</td></tr>
+        <tr><td>Second group (21 regions)</td><td>17.8% to 21.6%</td><td>4.2%</td><td>+0.4 pts</td><td>+8.8%</td></tr>
+        <tr><td>Third group (21 regions)</td><td>13.3% to 17.1%</td><td>4.3%</td><td>+0.3 pts</td><td>+6.5%</td></tr>
+        <tr><td>Fewest office jobs (22 regions)</td><td>9.8% to 13.2%</td><td>4.1%</td><td>+0.3 pts</td><td>+4.6%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">How to read it: each row is the average of the regions in that group. "Since 2022" compares the year to March 2026 with the year to November 2022, the month ChatGPT was released. Two outback regions in Western Australia have no separate unemployment estimate. Sources: ABS Census 2021; ABS Labour Force, Detailed.</p>
+    <h2>How do the capital cities compare?</h2>
+    <p>Unemployment has risen in six of the seven capital cities with a figure, and not by more where there are more office jobs.</p>
+    <p>Sydney has the most office jobs, and its unemployment rate went from 3.6% in 2022 to 4.3%. Hobart has the fewest of the seven, and its rate went from 4.3% to 5.1%. Melbourne had the largest rise, from 4.0% to 5.1%, and now has the highest rate. Adelaide is the only city where the rate fell.</p>
+    <div class="fig">
+      <div class="chart">
+        <div class="chart-title">Unemployment rate in each capital city</div>
+        <div class="chart-sub">Average of the 12 months to each date, %</div>
+        <div class="axes one ticks" id="ct-key" role="group" aria-label="Cities shown in the chart" style="gap:4px 12px"><label><input type="checkbox" checked style="accent-color:#00A0B4"><i class="key" style="border-color:#00A0B4"></i><span>Sydney</span></label><label><input type="checkbox" checked style="accent-color:#171B24"><i class="key" style="border-color:#171B24"></i><span>Melbourne</span></label><label><input type="checkbox" checked style="accent-color:#E72347"><i class="key" style="border-color:#E72347"></i><span>Brisbane</span></label><label><input type="checkbox" checked style="accent-color:#E08A00"><i class="key" style="border-color:#E08A00"></i><span>Adelaide</span></label><label><input type="checkbox" checked style="accent-color:#233AE7"><i class="key" style="border-color:#233AE7"></i><span>Perth</span></label><label><input type="checkbox" checked style="accent-color:#5E9B46"><i class="key" style="border-color:#5E9B46"></i><span>Canberra (ACT)</span></label><label><input type="checkbox" checked style="accent-color:#C445C4"><i class="key" style="border-color:#C445C4"></i><span>Hobart</span></label></div>
+        <div class="host" id="ct-line"></div>
+      </div>
+      <div class="notes">
+        <p class="note">The key lists the cities in order of their share of office jobs, most first. Canberra is the whole ACT. The ABS gives one rate for the Northern Territory (4.4% in 2022 and 4.6% now) and none for Darwin, so Darwin is not shown. Source: ABS Labour Force, October 2026.</p>
+      </div>
+    </div>
+    <div class="pgno"></div>
+  </article>
+
+  <article class="sheet">
+    <img class="dlogo" alt="" src="../pp-logo-standard.png">
+    <p>Jobs grew in all seven cities over the same period, from 1.4% in Hobart to 13.9% in Perth.</p>
+    <p>The biggest difference between Sydney and Melbourne is finance, which employs 7.0% of Sydney's workers and 4.7% of Melbourne's. Inside Sydney the share of office jobs runs from 19.6% in the Outer South West to 40.0% in North Sydney and Hornsby.</p>
+    <p>Melbourne has the weaker job market, and that was true before AI: its unemployment rate, averaged over 12 months, has been above Sydney's since at least 2018. Melbourne has also added jobs faster since 2022, 10.9% against 9.0%, so its higher rate comes from more people looking for work.</p>
+    <p>The Reserve Bank reached a similar view in November 2026: little evidence that AI has disrupted the job market so far, with early signs of weakness in the most exposed occupations. A rise could still come later: the scores measure what AI could do, not what employers have done.</p>
     <h2>Which regions have more job security?</h2>
     <p>Regional areas, if AI is the only risk counted. The regional Northern Territory (11.2%), regional South Australia (11.4%) and regional Western Australia (11.8%) have the lowest shares of office jobs, and Darwin is the lowest capital city at 15.3%.</p>
     <p>Among the larger regional cities, Townsville (13.6%) and Cairns (14.1%) are well below the national share of 20.9%. The Gold Coast (19.4%), Newcastle (18.3%) and Geelong (17.1%) are closer to it.</p>
