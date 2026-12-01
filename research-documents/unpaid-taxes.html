@@ -81,11 +81,12 @@ body.editing [contenteditable]:empty { min-height: 1.4em; }
 .desk { padding: 24px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
 .sheet { position: relative; width: min(794px, 100%); min-height: 1123px; padding: 68px 76px 76px; background: var(--paper); color: var(--ink);
   box-shadow: var(--sheet-shadow); font-family: var(--doc); font-size: 14.67px; line-height: 1.4; min-width: 0; }
-.sheet .dlogo { display: block; height: 40px; width: auto; margin: 0 0 20px; }
+/* the logo is a header on every page: it sits in the top margin, so it takes no room from the text */
+.sheet .dlogo { position: absolute; top: 17px; left: 76px; display: block; height: 35px; width: auto; margin: 0; }
 .sheet .kick { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--eyebrow); margin: 0 0 4px; }
 .sheet h1 { font-size: 29px; line-height: 1.2; font-weight: 700; margin: 0 0 4px; text-wrap: balance; color: var(--teal); }
 .sheet h2 { font-size: 18.67px; line-height: 1.3; font-weight: 700; margin: 22px 0 8px; }
-.sheet > h2:first-child { margin-top: 0; }
+.sheet > h2:first-child, .sheet > .dlogo + h2 { margin-top: 0; }
 .sheet h3 { font-size: 14.67px; line-height: 1.3; font-weight: 700; margin: 16px 0 6px; }
 .sheet p { margin: 0 0 10px; }
 .sheet p.cap { font-size: 11.5px; color: var(--muted); margin: 0 0 12px; }
@@ -156,6 +157,10 @@ svg .band { fill: #EFF1F3; }
   .sheet h1 { font-size: 24px; }
   .sheet table.dt { table-layout: auto; min-width: 460px; }
 }
+@media screen and (max-width: 860px) {   /* narrow window: no page margins, so the logo sits in the text, on the first page only */
+  .sheet .dlogo { position: static; height: 35px; margin: 0 0 16px; }
+  .sheet + .sheet .dlogo { display: none; }
+}
 
 /* Export PDF: each sheet becomes one A4 page */
 @page { size: A4; margin: 0; }
@@ -168,6 +173,7 @@ svg .band { fill: #EFF1F3; }
     break-after: page; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sheet:last-child { break-after: auto; page-break-after: auto; }
   .sheet .pgno { display: block; left: 20mm; right: 20mm; bottom: 9mm; }
+  .sheet .dlogo { top: 4.5mm; left: 20mm; height: 9.26mm; }
   .sheet .tw { overflow: visible; }
   .controls, #tip { display: none !important; }
   .host svg { max-width: 100%; height: auto; }
@@ -191,7 +197,7 @@ svg .band { fill: #EFF1F3; }
 <nav class="toc" id="toc" aria-label="Contents"><div class="toc-h">Contents</div><ol id="toc-list"></ol></nav>
 
 <main class="desk" id="desk">
-  <!-- Each article is one A4 page. Add content inside a sheet; add another <article class="sheet"> for a new page.
+  <!-- Each article is one A4 page. Add content inside a sheet; add another <article class="sheet"> for a new page, starting with the same <img class="dlogo" alt=""> line (the logo header).
        Blocks: <h2>, <h3>, <p>, <p class="cap"> (small grey caption), <ul>, <div class="tw"><table class="dt">, <div class="fig"> for a chart. -->
   <article class="sheet">
     <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
@@ -219,6 +225,7 @@ svg .band { fill: #EFF1F3; }
   </article>
 
   <article class="sheet">
+    <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <div class="fig">
       <div class="chart">
         <div class="chart-title">Tax owed to the ATO and the unemployment rate</div>
@@ -250,6 +257,7 @@ svg .band { fill: #EFF1F3; }
   </article>
 
   <article class="sheet">
+    <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <p>Victoria is the only state with a hint of a pattern, and it is too weak to count as a link. Its unpaid state tax moved the same way as unemployment in 11 of the 15 years to 2025, and both rose sharply in 2021.</p>
     <p>Council rates in NSW are the one place a pattern shows, and it is about timing. More rates go overdue the year after unemployment falls and the year before it rises. So overdue rates rise before unemployment does, not because of it. Queensland and Tasmania have shorter records and do not show the same pattern.</p>
     <div class="fig">
@@ -293,6 +301,7 @@ svg .band { fill: #EFF1F3; }
   </article>
 
   <article class="sheet">
+    <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <div class="fig">
       <div class="chart">
         <div class="chart-title">Growth in tax owed to the ATO and in property prices</div>
@@ -324,6 +333,7 @@ svg .band { fill: #EFF1F3; }
   </article>
 
   <article class="sheet">
+    <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <p>Council rates in NSW are again the one place a pattern shows. Overdue rates rose in all 4 years Sydney house prices fell and in 6 of the 18 years they rose. Tasmania leans the same way on a much shorter record, and Queensland does not show it.</p>
     <div class="tw"><table class="dt">
       <colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
@@ -357,6 +367,7 @@ svg .band { fill: #EFF1F3; }
   </article>
 
   <article class="sheet">
+    <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <h2>Does it move with construction?</h2>
     <p>It is the closest match. Of the 75 indicators tested, construction comes closest to moving with tax owed to the ATO.</p>
     <p>Tax owed grew by an average of 15.5% a year in the 9 years construction business profits grew fastest and 5.6% a year in the 9 years they grew slowest.</p>
@@ -379,6 +390,7 @@ svg .band { fill: #EFF1F3; }
   </article>
 
   <article class="sheet">
+    <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <h2>Does it rise when interest rates rise?</h2>
     <p>Not for tax owed to the ATO. It grew 10.9% a year in the 7 years mortgage rates rose and 10.4% a year in the 11 years they fell.</p>
     <p>Council rates do respond, a year later. In NSW, overdue rates rose in 7 of the 11 years after mortgage rates rose and in 3 of the 11 years after they fell. Tasmania shows the same on a much shorter record, and Queensland does not.</p>
