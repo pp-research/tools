@@ -283,18 +283,14 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
       </div>
     </div>
     <p>Inside the group the results are mixed. Secretaries (down 28%), credit and loans officers (down 19%) and call centre workers (down 12%) have fallen since 2022. Software programmers (up 26%) and accounting clerks (up 12%) have grown.</p>
-    <h2>Are younger workers affected more?</h2>
-    <p>There are early signs, but a normal slowdown would look the same.</p>
-    <p>Unemployment for people aged 15 to 24 is 10.4%, up 2.1 percentage points since 2022, against 0.3 for those aged 25 and over. It is still below its 2019 level, and young workers are hit first in any slowdown. The sign most likely to be AI is in clerical work: the number of people aged 15 to 24 in clerical and administrative jobs is up 0.4% since 2022, while young people's employment overall grew 8.7%.</p>
-    <p class="cap">Unemployment is the average of the year to October 2026. Employment compares the year to November 2022 with the year to February 2026. Sources: ABS Labour Force, October 2026; ABS Labour Force, Detailed.</p>
+    <h2>Do job ads show it earlier?</h2>
+    <p>Yes. Job ads are the clearest sign so far, although they cannot separate AI from the wider slowdown in hiring.</p>
+    <p>New online job ads for the 28 most exposed occupations are down 37.1% since 2022, against 24.4% for the rest. They are now 13.9% of all job ads, down from 16.2% in 2022 and 18.6% in 2019, so the share was already falling before ChatGPT.</p>
     <div class="pgno"></div>
   </article>
 
   <article class="sheet">
     <img class="dlogo" alt="" src="../pp-logo-standard.png">
-    <h2>Do job ads show it earlier?</h2>
-    <p>Yes. Job ads are the clearest sign so far, although they cannot separate AI from the wider slowdown in hiring.</p>
-    <p>New online job ads for the 28 most exposed occupations are down 37.1% since 2022, against 24.4% for the rest. They are now 13.9% of all job ads, down from 16.2% in 2022 and 18.6% in 2019, so the share was already falling before ChatGPT.</p>
     <div class="fig">
       <div class="chart">
         <div class="chart-title">New job ads in the occupations most exposed to AI</div>
@@ -610,13 +606,13 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     /* jobs in the most exposed occupations */
     var tr = D.trend, idx = function (v) { return f(v, 1); };
     draw('tr-line', lineChart, { aria: 'Line chart of the number of people employed in the most exposed occupations and in all other occupations, 2015 to 2026, as an index',
-      n: tr.length, h: 210, dom: { lo: 80, hi: 110, ticks: [80, 90, 100, 110] }, tick: String, xticks: yearTicks(tr, 'q', '11'), head: function (i) { return yearTo(tr[i].q); },
+      n: tr.length, h: 250, dom: { lo: 80, hi: 110, ticks: [80, 90, 100, 110] }, tick: String, xticks: yearTicks(tr, 'q', '11'), head: function (i) { return yearTo(tr[i].q); },
       mark: { i: at(tr, 'q', '2022-11'), label: 'ChatGPT released' },
       series: [{ name: 'all other occupations', color: 'var(--c-other)', get: function (i) { return tr[i].o; }, fmt: idx }, { name: 'most exposed occupations', color: 'var(--c-auto)', get: function (i) { return tr[i].h; }, fmt: idx }] });
     /* new job ads for the most exposed occupations */
     var ads = D.ads;
     draw('ad-line', lineChart, { aria: 'Line chart of new online job ads for the most exposed occupations and for all other occupations, 2015 to 2026, as an index',
-      n: ads.length, h: 210, dom: { lo: 40, hi: 110, ticks: [40, 60, 80, 100] }, tick: String, xticks: yearTicks(ads, 'm', '11'), head: function (i) { return yearTo(ads[i].m); },
+      n: ads.length, h: 250, dom: { lo: 40, hi: 110, ticks: [40, 60, 80, 100] }, tick: String, xticks: yearTicks(ads, 'm', '11'), head: function (i) { return yearTo(ads[i].m); },
       mark: { i: at(ads, 'm', '2022-11'), label: 'ChatGPT released' },
       series: [{ name: 'all other occupations', color: 'var(--c-other)', get: function (i) { return ads[i].o; }, fmt: idx }, { name: 'most exposed occupations', color: 'var(--c-auto)', get: function (i) { return ads[i].h; }, fmt: idx }] });
     /* unemployment by age */
