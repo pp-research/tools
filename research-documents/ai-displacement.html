@@ -122,6 +122,12 @@ body.editing [contenteditable]:empty { min-height: 1.4em; }
 .axes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; font-size: 12px; color: var(--ink-2); margin: 14px 0 4px; }
 .axes > span { display: inline-flex; align-items: center; gap: 7px; }
 .axes.one { justify-content: flex-start; gap: 4px 22px; }   /* both lines on one axis: the keys sit together */
+/* a key made of tick boxes (the capital cities chart): unticking a city hides its line. Print leaves out the boxes and the unticked cities */
+.axes > label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.axes > label input { flex: none; margin: 0; width: 13px; height: 13px; cursor: pointer; }   /* each box is ticked in its city's colour, so on screen it is the key */
+.axes > label .key { display: none; }
+.axes > label.off { color: var(--muted); }
+.axes > label.off .key { border-color: var(--line) !important; }
 /* a figure with two views (chart or table): one is shown at a time, and the one on screen is the one that prints */
 .sheet .fig .view { min-width: 0; }
 .sheet .fig #cr-chart { display: flex; flex-direction: column; gap: 10px; }
@@ -181,6 +187,8 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
   .sheet .dlogo { top: 4.5mm; left: 20mm; height: 9.26mm; }
   .sheet .tw { overflow: visible; }
   .controls, #tip { display: none !important; }
+  .axes > label input, .axes > label.off { display: none; }
+  .axes > label .key { display: inline-block; }
   .host svg { max-width: 100%; height: auto; }
   .sheet table.dt { table-layout: fixed; min-width: 0; }
 }
@@ -274,7 +282,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
       <div class="chart">
         <div class="chart-title">Unemployment rate in each capital city</div>
         <div class="chart-sub">Average of the 12 months to each date, %</div>
-        <div class="axes one" style="gap:4px 13px"><span><i class="key" style="border-color:#00A0B4"></i><span>Sydney</span></span><span><i class="key" style="border-color:#171B24"></i><span>Melbourne</span></span><span><i class="key" style="border-color:#E72347"></i><span>Brisbane</span></span><span><i class="key" style="border-color:#E08A00"></i><span>Adelaide</span></span><span><i class="key" style="border-color:#233AE7"></i><span>Perth</span></span><span><i class="key" style="border-color:#5E9B46"></i><span>Canberra (ACT)</span></span><span><i class="key" style="border-color:#C445C4"></i><span>Hobart</span></span></div>
+        <div class="axes one ticks" id="ct-key" role="group" aria-label="Cities shown in the chart" style="gap:4px 12px"><label><input type="checkbox" checked style="accent-color:#00A0B4"><i class="key" style="border-color:#00A0B4"></i><span>Sydney</span></label><label><input type="checkbox" checked style="accent-color:#171B24"><i class="key" style="border-color:#171B24"></i><span>Melbourne</span></label><label><input type="checkbox" checked style="accent-color:#E72347"><i class="key" style="border-color:#E72347"></i><span>Brisbane</span></label><label><input type="checkbox" checked style="accent-color:#E08A00"><i class="key" style="border-color:#E08A00"></i><span>Adelaide</span></label><label><input type="checkbox" checked style="accent-color:#233AE7"><i class="key" style="border-color:#233AE7"></i><span>Perth</span></label><label><input type="checkbox" checked style="accent-color:#5E9B46"><i class="key" style="border-color:#5E9B46"></i><span>Canberra (ACT)</span></label><label><input type="checkbox" checked style="accent-color:#C445C4"><i class="key" style="border-color:#C445C4"></i><span>Hobart</span></label></div>
         <div class="host" id="ct-line"></div>
       </div>
       <div class="notes">
@@ -388,7 +396,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
      Five charts are on the page (two bar charts, three line charts). render() can draw eight: a chart is drawn only when its
      .host element is in the text, so the three cut on 30 Nov 2026 (pa-bars, in-bars, yu-line) come back if their hosts do. The data is
      D (derived/doc_data.json, put in by build.py). render() runs again after Cancel and when the window changes width.
-     syncViews() is where chart buttons would be put back in step; there are none yet. */
+     syncViews() puts chart controls back in step after Cancel: the tick boxes in the capital cities chart's key. */
   var tip = document.getElementById('tip');
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function hideTip() { tip.hidden = true; }
@@ -576,11 +584,13 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
       series: [{ name: 'aged 15 to 24', color: 'var(--c-young)', get: function (i) { return yo[i].y; }, fmt: pct }, { name: 'aged 25 and over', color: 'var(--c-other)', get: function (i) { return yo[i].o; }, fmt: pct }] });
     /* unemployment in each capital city since November 2022: seven lines, cities in order of office jobs (1 Dec 2026).
        Brand colours, in the same order as the key in the page: Teal, Dark Teal, Red, Yellow 700, Cobalt Blue, Green 600, Purple. */
+    var boxes = desk.querySelectorAll('#ct-key input');   /* the key's tick boxes are the state: an unticked city is not drawn */
+    each(boxes, function (b) { b.parentNode.classList.toggle('off', !b.checked); });
     var cl = D.city_lines, CCOL = ['#00A0B4', '#171B24', '#E72347', '#E08A00', '#233AE7', '#5E9B46', '#C445C4'];
     draw('ct-line', lineChart, { aria: 'Line chart of the unemployment rate in seven capital cities, 2018 to 2026', noEnds: true,
       n: cl.length, h: 300, dom: { lo: 3, hi: 8, ticks: [3, 4, 5, 6, 7, 8] }, tick: String, xticks: yearTicks(cl, 'm', '12'), head: function (i) { return yearTo(cl[i].m); },
       mark: { i: at(cl, 'm', '2022-11'), label: 'ChatGPT released' },
-      series: D.cities.map(function (c, j) { return { name: c.n, color: CCOL[j], get: function (i) { return cl[i].v[j]; }, fmt: pct }; }) });
+      series: D.cities.map(function (c, j) { return { name: c.n, color: CCOL[j], get: function (i) { return cl[i].v[j]; }, fmt: pct }; }).filter(function (s, j) { return !boxes[j] || boxes[j].checked; }) });
     /* unemployment in Sydney and Melbourne (not on the page since 1 Dec 2026) */
     var un = D.unemp;
     draw('un-line', lineChart, { aria: 'Line chart of the unemployment rate in Sydney and Melbourne, 2018 to 2026',
@@ -588,7 +598,13 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
       mark: { i: at(un, 'm', '2022-11'), label: 'ChatGPT released' },
       series: [{ name: 'Melbourne', color: 'var(--c-mel)', get: function (i) { return un[i].v; }, fmt: pct }, { name: 'Sydney', color: 'var(--c-syd)', get: function (i) { return un[i].s; }, fmt: pct }] });
   }
-  function syncViews() {}
+  function syncViews() { each(desk.querySelectorAll('#ct-key input'), function (b) { b.checked = true; }); }   /* after Cancel: every city ticked again */
+  desk.addEventListener('change', function (e) {   /* a city ticked or unticked in the capital cities chart */
+    var b = e.target, any = false; if (!b || !b.matches || !b.matches('#ct-key input')) return;
+    each(desk.querySelectorAll('#ct-key input'), function (x) { if (x.checked) any = true; });
+    if (!any) b.checked = true;   /* the last city stays */
+    hideTip(); render();
+  });
   render();
   /* a sheet taller than A4 would be cut off in the PDF: mark it, and return the page numbers */
   function overLong() {
@@ -702,7 +718,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     each(live.querySelectorAll('.host, .pgno'), function (e) { e.textContent = ''; });
     each(live.querySelectorAll('[id]'), function (e) {
       var o = srcDesk.querySelector('#' + e.id);
-      if (o && (e.classList.contains('note') || e.classList.contains('chart-sub') || e.classList.contains('seg'))) e.innerHTML = o.innerHTML;
+      if (o && (e.classList.contains('note') || e.classList.contains('chart-sub') || e.classList.contains('seg') || e.classList.contains('ticks'))) e.innerHTML = o.innerHTML;
       if (o) { if (o.hasAttribute('hidden')) e.setAttribute('hidden', ''); else e.removeAttribute('hidden'); }   /* the file opens on the view it was written with */
     });
     each(live.querySelectorAll('h1, h2, h3, p, li, th, td'), function (e) { var b = e.lastChild; if (b && b.nodeName === 'BR') e.removeChild(b); });
