@@ -85,6 +85,8 @@ body.editing [contenteditable]:empty { min-height: 1.4em; }
 .sheet .dlogo { position: absolute; top: 17px; left: 76px; display: block; height: 35px; width: auto; margin: 0; }
 .sheet .kick { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--eyebrow); margin: 0 0 4px; }
 .sheet h1 { font-size: 29px; line-height: 1.2; font-weight: 700; margin: 0 0 4px; text-wrap: balance; color: var(--teal); }
+/* the document's point, in one or two sentences under the title */
+.sheet p.point { font-size: 15.5px; line-height: 1.45; font-weight: 700; margin: 8px 0 16px; padding: 2px 0 2px 12px; border-left: 3px solid var(--teal); }
 .sheet h2 { font-size: 18.67px; line-height: 1.3; font-weight: 700; margin: 22px 0 8px; }
 .sheet > h2:first-child, .sheet > .dlogo + h2 { margin-top: 0; }
 .sheet h3 { font-size: 14.67px; line-height: 1.3; font-weight: 700; margin: 16px 0 6px; }
@@ -207,26 +209,17 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
     <p class="kick">RESEARCH DOCUMENT, NOVEMBER 2026</p>
     <h1>AI displacement</h1>
-    <p>Generative AI, such as ChatGPT, can do more of the work in office jobs than in any other kind of job. Sydney and Melbourne have the largest shares of office jobs. So far that has not led to higher unemployment in those markets.</p>
-
+    <p class="point">AI mostly affects office jobs, and Sydney and Melbourne have the most of them. So far it shows up as slower hiring, not as higher unemployment, so population expectations should change only slightly.</p>
     <h2>Summary</h2>
     <ul>
-      <li>AI mostly affects office jobs. Clerical and administrative work is the most exposed, which means AI could do the most of it. It scores 0.62 on a scale of 0 to 1, against 0.37 for all jobs. For managers and professionals, AI is more likely to change the job than to remove it.</li>
-      <li>Office jobs are mostly in the big capital cities. They are 28.7% of jobs in Sydney and 24.1% in Melbourne, against 20.9% across Australia. Regional areas have the fewest.</li>
-      <li>So far there is no clear effect on unemployment. The regions with the most office jobs have the lowest unemployment, 3.8%, and faster jobs growth than the regions with the fewest.</li>
-      <li>The effect that does show is slower hiring. Jobs in the 28 most exposed occupations are up 2.8% since 2022, against 8.1% for the rest. New job ads for them are down 37.1%, against 24.4%. Clerical jobs held by workers under 25 have barely grown.</li>
-      <li>For property, the effect is small so far. Population expectations should change only slightly. The most exposed markets have the highest housing costs, but the most exposed workers earn about the same as the typical worker.</li>
-      <li>What to watch: whether the fall in jobs and job ads in the most exposed occupations continues, and whether unemployment starts rising faster in the markets with the most office jobs.</li>
+      <li>Clerical and administrative work is the most exposed, which means AI could do the most of it. It scores 0.62 on a scale of 0 to 1, against 0.37 for all jobs.</li>
+      <li>Office jobs are 28.7% of jobs in Sydney and 24.1% in Melbourne, against 20.9% across Australia.</li>
+      <li>Unemployment shows no clear effect. The regions with the most office jobs have the lowest unemployment, 3.8%, and faster jobs growth than the regions with the fewest.</li>
+      <li>Hiring is slowing. Jobs in the 28 most exposed occupations are up 2.8% since 2022, against 8.1% for the rest. New job ads for them are down 37.1%, against 24.4%.</li>
+      <li>For property, the effect is small so far. Even if one in four of the most exposed jobs were lost, the gap between the most and the least exposed market would be about one percentage point of jobs.</li>
     </ul>
-    <div class="pgno"></div>
-  </article>
-
-  <article class="sheet">
-    <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <h2>Which markets have a high share of office jobs?</h2>
-    <p>The big capital cities, led by Sydney and Melbourne. Office jobs are 28.7% of the jobs held by people who live in Sydney and 24.1% in Melbourne, against 20.9% across Australia.</p>
-    <p>Brisbane is third at 21.5%. Adelaide (19.4%), Perth (19.2%) and Canberra (18.9%) are just under the national figure, and Hobart (16.9%) and Darwin (15.3%) are well under it.</p>
-    <p>Regional areas are lower, from 11.2% in the regional Northern Territory to 15.5% in regional Queensland, which is just above Darwin.</p>
+    <p>The big capital cities. Office jobs are 28.7% of jobs in Sydney, 24.1% in Melbourne and 21.5% in Brisbane, against 20.9% across Australia. Everywhere else is below the national figure.</p>
     <div class="fig">
       <div class="chart">
         <div class="chart-title">Office jobs as a share of all jobs</div>
@@ -235,12 +228,9 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
         <div class="host" id="mk-bars"></div>
       </div>
       <div class="notes">
-        <p class="note">An office job here is a clerical or administrative worker in any industry except public administration, or a manager or professional in finance, professional services, information media, real estate or administrative services. The grouping is ours. Source: ABS Census 2021.</p>
-        <p class="note">The Census counts people where they live, not where their office is. It was taken in August 2021, during the Sydney and Melbourne lockdowns.</p>
+        <p class="note">An office job here is a clerical or administrative worker in any industry except public administration, or a manager or professional in finance, professional services, information media, real estate or administrative services. With government jobs counted, Canberra would rank first at 44.9% and Darwin fourth at 26.9%. People are counted where they live. Source: ABS Census 2021.</p>
       </div>
     </div>
-    <p>Government jobs (public administration) are left out of these figures. They are 26.0% of all jobs in Canberra and 11.6% in Darwin, against 4.2% across Australia. With them, Canberra would rank first at 44.9% and Darwin fourth at 26.9%.</p>
-    <p>Inside a city the share varies more. In Sydney it runs from 19.6% in the Outer South West to 40.0% in North Sydney and Hornsby.</p>
     <div class="pgno"></div>
   </article>
 
@@ -248,8 +238,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <h2>Does that raise the risk of unemployment?</h2>
     <p>Not so far. Office jobs are more exposed to AI, but the markets with more of them have had almost the same rise in unemployment as the rest.</p>
-    <p>Jobs and Skills Australia, a federal agency, scored every occupation from 0 to 1 on how much of its work generative AI could do. Clerical and administrative workers score 0.62, against 0.37 for all jobs. Of them, 65% are in an occupation that scores 0.60 or more, against 11% of all workers.</p>
-    <p>Managers and professionals are in a different position. They score about 0.40 on AI doing the task and about 0.70 on AI helping with it, so AI is more likely to change their work than to replace it.</p>
+    <p>Jobs and Skills Australia scored every occupation from 0 to 1 on how much of its work generative AI could do. Clerical and administrative workers score 0.62, against 0.37 for all jobs. For managers and professionals, AI is more likely to help with the work than to do it.</p>
     <div class="fig">
       <div class="chart">
         <div class="chart-title">How exposed each type of job is to generative AI</div>
@@ -261,7 +250,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
         <p class="note">The scores are from Jobs and Skills Australia's 2025 study. They measure what generative AI could do if it were fully adopted, not what has happened. Sources: Jobs and Skills Australia; ABS Labour Force, Detailed.</p>
       </div>
     </div>
-    <p>Unemployment shows no effect yet. We put 86 regions into four groups by share of office jobs. The group with the most has the lowest unemployment, 3.8%. Its rate is up 0.4 percentage points since 2022, against 0.3 in the group with the fewest, and its jobs grew 8.7%, against 4.6%.</p>
+    <p>We put 86 regions into four groups by share of office jobs. The group with the most has the lowest unemployment, 3.8%. Its rate is up 0.4 percentage points since 2022, against 0.3 in the group with the fewest, and its jobs grew 8.7%, against 4.6%.</p>
     <div class="tw"><table class="dt">
       <colgroup><col style="width:30%"><col style="width:19%"><col style="width:19%"><col style="width:16%"><col style="width:16%"></colgroup>
       <thead><tr><th>Regions grouped by office jobs</th><th>Office jobs, share of all jobs</th><th>Unemployment rate, year to March 2026</th><th>Change since 2022</th><th>Growth in jobs since 2022</th></tr></thead>
@@ -273,18 +262,15 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
       </tbody>
     </table></div>
     <p class="cap">How to read it: each row is the average of the regions in that group. "Since 2022" compares the year to March 2026 with the year to November 2022, the month ChatGPT was released. Two outback regions in Western Australia have no separate unemployment estimate. Sources: ABS Census 2021; ABS Labour Force, Detailed.</p>
+    <p>The Reserve Bank reached a similar view in November 2026: little evidence that AI has disrupted the job market so far, with early signs of weakness in the most exposed occupations. A rise could still come later: the scores measure what AI could do, not what employers have done.</p>
     <div class="pgno"></div>
   </article>
 
   <article class="sheet">
     <img class="dlogo" alt="" src="../pp-logo-standard.png">
-    <p>The Reserve Bank reached a similar view in November 2026. It found little evidence that AI has disrupted the Australian job market so far. It did find early signs of weaker results in the most exposed occupations, mainly for younger workers.</p>
-    <p>A rise could still come later. The scores measure what AI could do, not what employers have done, and the regional job mix comes from the 2021 Census.</p>
-
     <h2>How can AI displace jobs?</h2>
     <p>So far, by slowing growth in the most exposed jobs. Falls in the number of jobs are limited to a few occupations.</p>
-    <p>There are 28 occupations that score 0.60 or more. They hold about 1.6 million jobs, 11% of the total. Since 2022 the number of people in them has grown 2.8%, against 8.1% for all other occupations. It peaked in the year to August 2024 and has fallen 2.1% since.</p>
-    <p>Part of this started before AI. These occupations were already growing more slowly before ChatGPT: 0.5% from 2019 to 2022, against 6.1% for the rest.</p>
+    <p>There are 28 occupations that score 0.60 or more. They hold about 1.6 million jobs, 11% of the total. Since 2022 the number of people in them has grown 2.8%, against 8.1% for all other occupations. It peaked in the year to August 2024 and has fallen 2.1% since. Part of this started before AI: these occupations grew 0.5% from 2019 to 2022, against 6.1% for the rest.</p>
     <div class="fig">
       <div class="chart">
         <div class="chart-title">Jobs in the occupations most exposed to AI</div>
@@ -296,9 +282,11 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
         <p class="note">Each point is the average of the four quarters to that date. A value of 108 means 8% more people than in the year to November 2022. The detailed occupation figures end at February 2026, when the ABS changed how it classifies occupations. Sources: ABS Labour Force, Detailed; Jobs and Skills Australia.</p>
       </div>
     </div>
-    <p>Inside the group the results are mixed. Secretaries (down 28%), credit and loans officers (down 19%) and call centre workers (down 12%) have fallen since 2022. Software programmers (up 26%) and accounting clerks (up 12%) have grown, although both have high scores.</p>
-    <p>Most of the new jobs are in other kinds of work. Of the 1.0 million jobs added since 2022, 459,000 were professionals and 246,000 were community and personal service workers, such as aged care and child care workers. Clerical and administrative jobs added 60,000.</p>
-    <p>Jobs and Skills Australia found that generative AI is more likely to change jobs than to remove them. In every type of job, the score for AI helping with a task is higher than the score for AI doing it.</p>
+    <p>Inside the group the results are mixed. Secretaries (down 28%), credit and loans officers (down 19%) and call centre workers (down 12%) have fallen since 2022. Software programmers (up 26%) and accounting clerks (up 12%) have grown.</p>
+    <h2>Are younger workers affected more?</h2>
+    <p>There are early signs, but a normal slowdown would look the same.</p>
+    <p>Unemployment for people aged 15 to 24 is 10.4%, up 2.1 percentage points since 2022, against 0.3 for those aged 25 and over. It is still below its 2019 level, and young workers are hit first in any slowdown. The sign most likely to be AI is in clerical work: the number of people aged 15 to 24 in clerical and administrative jobs is up 0.4% since 2022, while young people's employment overall grew 8.7%.</p>
+    <p class="cap">Unemployment is the average of the year to October 2026. Employment compares the year to November 2022 with the year to February 2026. Sources: ABS Labour Force, October 2026; ABS Labour Force, Detailed.</p>
     <div class="pgno"></div>
   </article>
 
@@ -306,7 +294,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <h2>Do job ads show it earlier?</h2>
     <p>Yes. Job ads are the clearest sign so far, although they cannot separate AI from the wider slowdown in hiring.</p>
-    <p>New online job ads for the 28 most exposed occupations are down 37.1% since 2022, against 24.4% for the rest. They are now 13.9% of all job ads, down from 16.2% in 2022. The largest falls are in ads for general clerks, software programmers and receptionists.</p>
+    <p>New online job ads for the 28 most exposed occupations are down 37.1% since 2022, against 24.4% for the rest. They are now 13.9% of all job ads, down from 16.2% in 2022 and 18.6% in 2019, so the share was already falling before ChatGPT.</p>
     <div class="fig">
       <div class="chart">
         <div class="chart-title">New job ads in the occupations most exposed to AI</div>
@@ -318,21 +306,19 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
         <p class="note">Job ads are new ads on the main online job boards each month. An ad is a plan to hire and may not lead to a job. Sources: Jobs and Skills Australia, Internet Vacancy Index, October 2026, and its 2025 study of generative AI.</p>
       </div>
     </div>
-    <p>But the share was already falling before ChatGPT, from 18.6% in 2019. Ads were also unusually high in 2022, so hiring has cooled everywhere since. Against 2019, ads for the most exposed occupations are down 10.6% while ads for the rest are up 26.6%.</p>
-
-    <h2>Are younger workers affected more?</h2>
-    <p>There are early signs, but a normal slowdown would look the same.</p>
-    <p>Unemployment for people aged 15 to 24 is 10.4%, up 2.1 percentage points since 2022, against 0.3 for those aged 25 and over, whose rate is 3.2%. Youth unemployment is about three times the rate for older workers, as it was in 2019, and it is still below its 2019 level.</p>
-    <p>The sign most likely to be AI is in clerical work. The number of people aged 15 to 24 in clerical and administrative jobs has barely changed since 2022, up 0.4%, while young people's employment overall grew 8.7%. For workers aged 25 and over, clerical jobs grew 3.8%.</p>
-    <p>Youth unemployment is 13.0% in Melbourne and 10.2% in Sydney. Young workers are hit first in any slowdown, as in 2020, so this is not yet clear evidence of AI.</p>
-    <p class="cap">Unemployment is the average of the year to October 2026. Employment compares the year to November 2022 with the year to February 2026; the figures for young workers come from a smaller sample. Sources: ABS Labour Force, October 2026; ABS Labour Force, Detailed.</p>
+    <p>Ads were unusually high in 2022, so hiring has cooled everywhere since. Against 2019, ads for the most exposed occupations are down 10.6% while ads for the rest are up 26.6%.</p>
+    <h2>Which regions have more job security?</h2>
+    <p>Regional areas, if AI is the only risk counted. The regional Northern Territory (11.2%), regional South Australia (11.4%) and regional Western Australia (11.8%) have the lowest shares of office jobs, and Darwin is the lowest capital city at 15.3%.</p>
+    <p>Among the larger regional cities, Townsville (13.6%) and Cairns (14.1%) are well below the national share of 20.9%. The Gold Coast (19.4%), Newcastle (18.3%) and Geelong (17.1%) are closer to it.</p>
+    <p>Few office jobs does not mean a safe job market. Outback Queensland has the fewest office jobs of any region with an unemployment estimate (9.8%), and its unemployment is 6.6%.</p>
+    <p class="cap">Regions are the ABS's 88 labour market regions (SA4). Unemployment is the year to March 2026. Sources: ABS Census 2021; ABS Labour Force, Detailed.</p>
     <div class="pgno"></div>
   </article>
 
   <article class="sheet">
     <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <h2>Are other sectors affected?</h2>
-    <p>Yes. Finance, professional services, real estate, media, wholesale and retail all score above the 0.37 for all jobs, led by finance at 0.54. They do not change which markets are most exposed.</p>
+    <p>Yes. Finance, professional services, real estate, media, wholesale and retail all score above the 0.37 for all jobs, led by finance at 0.54. They do not change which markets are most exposed: retail, for example, is between 8.3% and 9.8% of jobs in every market outside the ACT and the Northern Territory.</p>
     <div class="fig">
       <div class="chart">
         <div class="chart-title">How exposed each industry is to generative AI</div>
@@ -344,7 +330,6 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
         <p class="note">Office-based industries are the five used in our definition of an office job. The scores cover generative AI only, not robotics or driverless vehicles, which would reach transport, warehousing, mining and farming. Source: Jobs and Skills Australia.</p>
       </div>
     </div>
-    <p>Retail and sales are exposed but evenly spread. Retail is between 8.3% and 9.8% of jobs in every market outside the ACT and the Northern Territory.</p>
     <div class="tw"><table class="dt">
       <colgroup><col style="width:35%"><col style="width:27%"><col style="width:12%"><col style="width:12%"><col style="width:14%"></colgroup>
       <thead><tr><th>Most exposed occupations that are not clerical</th><th>Type of job</th><th>Automation score</th><th>People employed</th><th>Change since 2022</th></tr></thead>
@@ -365,16 +350,9 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
 
   <article class="sheet">
     <img class="dlogo" alt="" src="../pp-logo-standard.png">
-    <h2>Which regions have more job security?</h2>
-    <p>Regional areas, if AI is the only risk counted. They have the fewest office jobs, so the smallest share of work that AI could do.</p>
-    <p>The regional Northern Territory (11.2%), regional South Australia (11.4%) and regional Western Australia (11.8%) have the lowest shares of office jobs. Among the capital cities Darwin is the lowest at 15.3%.</p>
-    <p>Among the larger regional cities, Townsville (13.6%) and Cairns (14.1%) are well below the national share of 20.9%. The Gold Coast (19.4%), Newcastle (18.3%) and Geelong (17.1%) are closer to it.</p>
-    <p>Few office jobs does not mean a safe job market. Outback Queensland has the fewest office jobs of any region with an unemployment estimate (9.8%), and its unemployment is 6.6%.</p>
-    <p class="cap">Regions are the ABS's 88 labour market regions (SA4). Unemployment is the year to March 2026. Sources: ABS Census 2021; ABS Labour Force, Detailed.</p>
-
     <h2>How do Melbourne and Sydney compare?</h2>
     <p>Sydney has more office jobs. Melbourne has the weaker job market, and that was true before AI.</p>
-    <p>Office jobs are 28.7% of jobs in Sydney and 24.1% in Melbourne. The biggest difference is finance, which employs 7.0% of Sydney's workers and 4.7% of Melbourne's.</p>
+    <p>Office jobs are 28.7% of jobs in Sydney and 24.1% in Melbourne. The biggest difference is finance, which employs 7.0% of Sydney's workers and 4.7% of Melbourne's. Inside Sydney the share runs from 19.6% in the Outer South West to 40.0% in North Sydney and Hornsby.</p>
     <div class="fig">
       <div class="chart">
         <div class="chart-title">Unemployment rate in Sydney and Melbourne</div>
@@ -386,7 +364,21 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
         <p class="note">Greater Sydney and Greater Melbourne. Source: ABS Labour Force, October 2026.</p>
       </div>
     </div>
-    <p>Melbourne's unemployment rate has been above Sydney's for the whole period shown, and the gap is now the widest in that period (5.1% against 4.3%). AI does not explain it, because Sydney is the more exposed city. Melbourne has also added jobs faster since 2022, 10.9% against 9.0%, so its higher rate comes from more people looking for work, not from fewer jobs.</p>
+    <p>Melbourne's unemployment rate has been above Sydney's for the whole period shown, and the gap is now the widest in that period (5.1% against 4.3%). AI does not explain it, because Sydney is the more exposed city. Melbourne has also added jobs faster since 2022, 10.9% against 9.0%, so its higher rate comes from more people looking for work.</p>
+    <h2>What does this mean for housing?</h2>
+    <p>The most exposed markets have the highest incomes and housing costs, but the most exposed workers are not the highest paid. Clerical and administrative workers earn $41.40 an hour, just under the $42.90 for all employees (ABS, August 2025). If AI does reduce office work, the households affected first would be on middle incomes in the highest-cost markets.</p>
+    <div class="tw"><table class="dt">
+      <colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>
+      <thead><tr><th>Regions grouped by office jobs</th><th>Household income, a week</th><th>Mortgage repayment, a month</th><th>Rent, a week</th></tr></thead>
+      <tbody>
+        <tr><td>Most office jobs (22 regions)</td><td>$2,162</td><td>$2,438</td><td>$459</td></tr>
+        <tr><td>Second group (21 regions)</td><td>$1,785</td><td>$1,957</td><td>$384</td></tr>
+        <tr><td>Third group (21 regions)</td><td>$1,468</td><td>$1,587</td><td>$324</td></tr>
+        <tr><td>Fewest office jobs (22 regions)</td><td>$1,371</td><td>$1,377</td><td>$251</td></tr>
+        <tr><td class="b">Australia</td><td class="b">$1,746</td><td class="b">$1,863</td><td class="b">$375</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">How to read it: each row is the average of the regions' medians at the 2021 Census, for the same four groups as the unemployment table. Today's levels are higher. The Australia row is the national median. Source: ABS Census 2021.</p>
     <div class="pgno"></div>
   </article>
 
@@ -394,8 +386,8 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     <img class="dlogo" alt="" src="../pp-logo-standard.png">
     <h2>How should population expectations change?</h2>
     <p>Only slightly, on the evidence so far. Markets differ much less in their exposure to AI than in their share of office jobs.</p>
-    <p>Leaving out government jobs, the 28 most exposed occupations are an estimated 11.0% of jobs in Sydney, the highest of any market. The lowest are Canberra (7.3%), the regional Northern Territory (7.4%) and regional South Australia (7.6%). Canberra is low because most of its office work is in government. With government jobs counted it would be the highest, at 12.5%.</p>
-    <p>One way to set a modifier is to assume some of those jobs are lost and not replaced. A market with more of those jobs then loses more. If one in ten went, Sydney would lose 1.1% of its jobs and regional South Australia 0.8%. If one in four went, the figures are 2.8% and 1.9%. Even then the gap between the most and the least exposed market is about one percentage point of jobs.</p>
+    <p>Leaving out government jobs, the 28 most exposed occupations are an estimated 11.0% of jobs in Sydney, the highest of any market, and 7.3% in Canberra, the lowest. With government jobs counted, Canberra would be the highest at 12.5%.</p>
+    <p>One way to set a modifier is to assume some of those jobs are lost and not replaced. If one in ten went, Sydney would lose 1.1% of its jobs and regional South Australia 0.8%. If one in four went, the figures are 2.8% and 1.9%. Even then the gap between the most and the least exposed market is about one percentage point of jobs.</p>
     <div class="tw"><table class="dt">
       <colgroup><col style="width:30%"><col style="width:19%"><col style="width:19%"><col style="width:16%"><col style="width:16%"></colgroup>
       <thead><tr><th>Market</th><th>Jobs in the most exposed occupations</th><th>Compared with Australia (1.00)</th><th>Jobs lost if 1 in 10 go</th><th>Jobs lost if 1 in 4 go</th></tr></thead>
@@ -418,33 +410,9 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
         <tr><td class="b">Australia</td><td class="b">9.8%</td><td class="b">1.00</td><td class="b">1.0%</td><td class="b">2.5%</td></tr>
       </tbody>
     </table></div>
-    <p class="cap">How to read it: the two right-hand columns are scenarios, not forecasts. They show the share of all jobs in the market that would go if that fraction of the most exposed jobs were lost and nothing replaced them. In the third column, 1.12 means a share 12% higher than Australia's. Government jobs (public administration) are left out. Shares are estimated from each market's mix of the eight broad types of job in the 2021 Census. Sources: ABS Census 2021; ABS Labour Force, Detailed; Jobs and Skills Australia; ABS Regional population, 2024-25.</p>
-    <p>In people, the most a market could lose is the same share of its population. For Sydney that is up to 62,000 people in the smaller scenario and 160,000 in the larger, out of 5.6 million at June 2025. To use it on a forecast, reduce the forecast population by no more than the share in the table. Not everyone who loses a job moves away, so the realistic adjustment is smaller.</p>
-    <div class="pgno"></div>
-  </article>
-
-  <article class="sheet">
-    <img class="dlogo" alt="" src="../pp-logo-standard.png">
-    <h2>What does this mean for housing?</h2>
-    <p>The most exposed markets have the highest incomes and the highest housing costs. But the most exposed workers are not the highest paid.</p>
-    <p>In the quarter of regions with the most office jobs, the typical household earned $2,162 a week at the 2021 Census. The typical mortgage repayment was $2,438 a month and the typical rent $459 a week. In the quarter with the fewest office jobs the figures were $1,371, $1,377 and $251.</p>
-    <div class="tw"><table class="dt">
-      <colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>
-      <thead><tr><th>Regions grouped by office jobs</th><th>Household income, a week</th><th>Mortgage repayment, a month</th><th>Rent, a week</th></tr></thead>
-      <tbody>
-        <tr><td>Most office jobs (22 regions)</td><td>$2,162</td><td>$2,438</td><td>$459</td></tr>
-        <tr><td>Second group (21 regions)</td><td>$1,785</td><td>$1,957</td><td>$384</td></tr>
-        <tr><td>Third group (21 regions)</td><td>$1,468</td><td>$1,587</td><td>$324</td></tr>
-        <tr><td>Fewest office jobs (22 regions)</td><td>$1,371</td><td>$1,377</td><td>$251</td></tr>
-        <tr><td class="b">Australia</td><td class="b">$1,746</td><td class="b">$1,863</td><td class="b">$375</td></tr>
-      </tbody>
-    </table></div>
-    <p class="cap">How to read it: each row is the average of the regions' medians, for the same four groups as the unemployment table. Figures are from August 2021, so today's levels are higher. The Australia row is the national median. Source: ABS Census 2021.</p>
-    <p>That does not mean the buyers of the most expensive homes are the most exposed. The work AI could most easily do is clerical, and clerical and administrative workers earn $41.40 an hour, just under the $42.90 for all employees (ABS, August 2025). Managers and professionals earn about $59 an hour, and their jobs are less likely to be replaced.</p>
-    <p>If AI does reduce office work, the households affected first would be on middle incomes in the highest-cost markets. Nothing in the figures shows that happening yet.</p>
-
-    <h2>What would change this view?</h2>
-    <p>Two things would change it. The first is if jobs and job ads in the most exposed occupations keep falling. The second is if unemployment starts rising faster in the regions with the most office jobs. That has not happened so far.</p>
+    <p class="cap">How to read it: the two right-hand columns are scenarios, not forecasts. They show the share of all jobs in the market that would go if that fraction of the most exposed jobs were lost and nothing replaced them. In the third column, 1.12 means a share 12% higher than Australia's. Government jobs are left out. Shares are estimated from each market's mix of the eight broad types of job in the 2021 Census. Sources: ABS Census 2021; ABS Labour Force, Detailed; Jobs and Skills Australia; ABS Regional population, 2024-25.</p>
+    <p>To use it on a forecast, reduce the forecast population by no more than the share in the table. For Sydney that is up to 62,000 people in the smaller scenario and 160,000 in the larger, out of 5.6 million at June 2025. Not everyone who loses a job moves away, so the realistic adjustment is smaller.</p>
+    <p>Two things would change this view: jobs and job ads in the most exposed occupations continuing to fall, and unemployment rising faster in the markets with the most office jobs.</p>
     <div class="pgno"></div>
   </article>
 </main>
@@ -625,7 +593,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     /* office jobs by market */
     draw('mk-bars', barChart, { aria: 'Bar chart of office jobs as a share of all jobs, for each capital city and regional area',
       rows: D.markets.map(function (d) { return { name: d.n, bars: [{ v: d.v, color: d.cap ? 'var(--c-cap)' : 'var(--c-reg)', name: 'of jobs are office jobs' }] }; }),
-      max: 30, ticks: [0, 10, 20, 30], tick: function (t) { return t + '%'; }, fmt: pct, labelW: 176, barH: 12, gap: 8, ref: { v: D.aus_office, label: 'Australia ' + pct(D.aus_office) } });
+      max: 30, ticks: [0, 10, 20, 30], tick: function (t) { return t + '%'; }, fmt: pct, labelW: 176, barH: 9, gap: 4, ref: { v: D.aus_office, label: 'Australia ' + pct(D.aus_office) } });
     /* exposure by type of job: the eight groups from most to least exposed to automation, then all jobs */
     var gs = D.groups.filter(function (d) { return d.n !== 'All occupations'; }).sort(function (a, b) { return b.auto - a.auto; }).concat(D.groups.filter(function (d) { return d.n === 'All occupations'; }));
     draw('gr-bars', barChart, { aria: 'Bar chart of the automation and augmentation exposure score for each type of job',
@@ -634,7 +602,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     /* the automation score for each industry, with the six office-based industries marked */
     draw('in-bars', barChart, { aria: 'Bar chart of the automation exposure score for each of the 19 industries',
       rows: D.ind.map(function (d) { return { name: d.n, bars: [{ v: d.v, color: d.off ? 'var(--c-cap)' : 'var(--c-reg)', name: 'automation score' }] }; }),
-      max: 0.6, ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], tick: function (t) { return f(t, 1); }, fmt: function (v) { return f(v, 2); }, labelW: 186, barH: 10, gap: 5, ref: { v: D.all_auto, label: 'All jobs ' + f(D.all_auto, 2) } });
+      max: 0.6, ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], tick: function (t) { return f(t, 1); }, fmt: function (v) { return f(v, 2); }, labelW: 186, barH: 9, gap: 4, ref: { v: D.all_auto, label: 'All jobs ' + f(D.all_auto, 2) } });
     /* office jobs split into public administration and the rest: capital cities, then Australia */
     draw('pa-bars', barChart, { aria: 'Stacked bar chart of office jobs in each capital city, split into public administration and all other office jobs', stacked: true,
       rows: D.pub.map(function (d) { return { name: d.n, total: d.t, bars: [{ v: d.o, color: 'var(--c-cap)', name: 'other office jobs' }, { v: d.p, color: 'var(--c-gov)', name: 'office jobs in public administration' }] }; }),
@@ -642,13 +610,13 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     /* jobs in the most exposed occupations */
     var tr = D.trend, idx = function (v) { return f(v, 1); };
     draw('tr-line', lineChart, { aria: 'Line chart of the number of people employed in the most exposed occupations and in all other occupations, 2015 to 2026, as an index',
-      n: tr.length, h: 230, dom: { lo: 80, hi: 110, ticks: [80, 90, 100, 110] }, tick: String, xticks: yearTicks(tr, 'q', '11'), head: function (i) { return yearTo(tr[i].q); },
+      n: tr.length, h: 210, dom: { lo: 80, hi: 110, ticks: [80, 90, 100, 110] }, tick: String, xticks: yearTicks(tr, 'q', '11'), head: function (i) { return yearTo(tr[i].q); },
       mark: { i: at(tr, 'q', '2022-11'), label: 'ChatGPT released' },
       series: [{ name: 'all other occupations', color: 'var(--c-other)', get: function (i) { return tr[i].o; }, fmt: idx }, { name: 'most exposed occupations', color: 'var(--c-auto)', get: function (i) { return tr[i].h; }, fmt: idx }] });
     /* new job ads for the most exposed occupations */
     var ads = D.ads;
     draw('ad-line', lineChart, { aria: 'Line chart of new online job ads for the most exposed occupations and for all other occupations, 2015 to 2026, as an index',
-      n: ads.length, h: 230, dom: { lo: 40, hi: 110, ticks: [40, 60, 80, 100] }, tick: String, xticks: yearTicks(ads, 'm', '11'), head: function (i) { return yearTo(ads[i].m); },
+      n: ads.length, h: 210, dom: { lo: 40, hi: 110, ticks: [40, 60, 80, 100] }, tick: String, xticks: yearTicks(ads, 'm', '11'), head: function (i) { return yearTo(ads[i].m); },
       mark: { i: at(ads, 'm', '2022-11'), label: 'ChatGPT released' },
       series: [{ name: 'all other occupations', color: 'var(--c-other)', get: function (i) { return ads[i].o; }, fmt: idx }, { name: 'most exposed occupations', color: 'var(--c-auto)', get: function (i) { return ads[i].h; }, fmt: idx }] });
     /* unemployment by age */
@@ -660,7 +628,7 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
     /* unemployment in Sydney and Melbourne */
     var un = D.unemp;
     draw('un-line', lineChart, { aria: 'Line chart of the unemployment rate in Sydney and Melbourne, 2018 to 2026',
-      n: un.length, h: 230, dom: { lo: 3, hi: 8, ticks: [3, 4, 5, 6, 7, 8] }, tick: String, xticks: yearTicks(un, 'm', '12'), head: function (i) { return yearTo(un[i].m); },
+      n: un.length, h: 210, dom: { lo: 3, hi: 8, ticks: [3, 4, 5, 6, 7, 8] }, tick: String, xticks: yearTicks(un, 'm', '12'), head: function (i) { return yearTo(un[i].m); },
       mark: { i: at(un, 'm', '2022-11'), label: 'ChatGPT released' },
       series: [{ name: 'Melbourne', color: 'var(--c-mel)', get: function (i) { return un[i].v; }, fmt: pct }, { name: 'Sydney', color: 'var(--c-syd)', get: function (i) { return un[i].s; }, fmt: pct }] });
   }
