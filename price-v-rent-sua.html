@@ -847,8 +847,6 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
   <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">&#9788;</button>
 </div>
 <div class="wrap">
-  <h1>TRAFFIC <span class="p2">LIGHTS</span></h1>
-  <p class="subtitle">Australia&rsquo;s 102 urban areas &mdash; <b>Price v Rent</b>, Cotality data to <span id="asOf"></span>.</p>
   <div class="pane" id="pane-pvr">
     <div class="pvr">
       <div class="pvr-top">
@@ -1552,6 +1550,5 @@ tb.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dark
 setTheme('light');
 renderGrowthAll();
 pvrDdInput.placeholder=pvrNm(pvrLGA());
-document.getElementById('asOf').textContent=META.mon;
 </script>
 </body></html>
