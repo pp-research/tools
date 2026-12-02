@@ -764,7 +764,9 @@ svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart 
       saved('Downloaded ' + FILE);
     }
   });
-  desk.addEventListener('input', function (e) { dirty = true; lengthNote(); if (e.target.closest && e.target.closest('h1, h2, h3')) buildToc(); });
+  desk.addEventListener('input', function (e) {
+    if (e.target.matches && e.target.matches('input[type=checkbox]')) return;   /* a chart's tick box is a view, not a change to the text */
+    dirty = true; lengthNote(); if (e.target.closest && e.target.closest('h1, h2, h3')) buildToc(); });
   /* Enter starts a new paragraph or list item; in headings and table cells it does nothing */
   desk.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || !document.body.classList.contains('editing')) return;
