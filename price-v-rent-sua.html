@@ -932,6 +932,9 @@ const METRO=new Set(LGAS.filter(l=>REGIONS[l].cap));
 const DRIVE={}, SEG={};
 let GSEG='house', GRANGE=0, STMORE=false, current='Sydney';
 function renderStag(){}
+// four equal quadrants: each axis runs the same distance either side of zero, a whole number of steps
+function pvrSym(d){ const hx=Math.max(d.xs,Math.ceil(Math.max(-d.x0,d.x1)/d.xs)*d.xs), hy=Math.max(d.ys,Math.ceil(Math.max(-d.y0,d.y1)/d.ys)*d.ys);
+  return Object.assign({},d,{x0:-hx,x1:hx,y0:-hy,y1:hy}); }
 const PVRMETHOD='Nominal. <b>Price</b>: December 12-month median sale price, the current year on the latest 3-month median ('+META.mon+'). '+
   '<b>Rent</b>: median asking rent (3 months), averaged over each calendar year; the latest point is the 12 months to '+META.mon+'. Rent from '+META.rules.rentFrom+'. '+
   'The eight capitals use Cotality&rsquo;s own capital-city series. Every other urban area combines the councils it covers: each year&rsquo;s change is the '+
@@ -1367,7 +1370,7 @@ function renderPVR(){
     //  Per year: price and rent growth a year over the window (since the peak: over the years stalled), -10..+15 / -5..+15.
     //  Total: total change over the window, on one frame fitted once per segment to every window (pvrTotDom).
     // The diagonal is equal growth/change; readings beyond the frame sit on its edge, dashed.
-    const TOT=PVRSCALE==='total', dom=TOT?(PVRWIN?pvrTotDom(seg):pvrPeakDom(pts.some(r=>r.q)?pts.filter(r=>r.q||r.bench):pts)):{x0:-10,x1:15,y0:-5,y1:15,xs:5,ys:5};
+    const TOT=PVRSCALE==='total'; let dom=TOT?(PVRWIN?pvrTotDom(seg):pvrPeakDom(pts.some(r=>r.q)?pts.filter(r=>r.q||r.bench):pts)):{x0:-10,x1:15,y0:-5,y1:15,xs:5,ys:5}; dom=pvrSym(dom);
     const W=Math.max(640,Math.round(mapEl.clientWidth||1180)),H=Math.round(W*0.52),X0=80,X1=W-62,YT=40,YB=H-60, XMIN=dom.x0,XMAX=dom.x1,YMIN=dom.y0,YMAX=dom.y1;
     const ann=(v,n)=>(Math.pow(1+v/100,1/n)-1)*100, clampX=v=>Math.max(XMIN,Math.min(XMAX,v)), clampY=v=>Math.max(YMIN,Math.min(YMAX,v));
     const X=v=>X0+(X1-X0)*(clampX(v)-XMIN)/(XMAX-XMIN), Y=v=>YB-(YB-YT)*(clampY(v)-YMIN)/(YMAX-YMIN);
@@ -1379,7 +1382,7 @@ function renderPVR(){
     const allDown=false, shW=allDown?(X((XMIN+XMAX)/2)-X0):(X(0)-X0), shY=allDown?YT:Y(YMAX), shH=allDown?(Y((YMIN+YMAX)/2)-YT):(Y(0)-Y(YMAX));
     pts.forEach(r=>{ r.shade=allDown?(r.ap<(XMIN+XMAX)/2&&r.ar>(YMIN+YMAX)/2):(r.ap<0&&r.ar>0); });   // the ranking highlights the same markets
     s+='<rect x="'+X0+'" y="'+shY+'" width="'+shW+'" height="'+shH+'" style="fill:var(--teal);opacity:.07"></rect>';
-    s+='<text x="'+(X0+12)+'" y="'+(YT+22)+'" style="fill:var(--teal);font-size:12px;font-weight:800">'+(allDown?'Price down most, rent up most':'Price down, rent up')+'</text>';
+    s+='<text x="'+(X0+12)+'" y="'+(Y(0)-10)+'" style="fill:var(--teal);font-size:12px;font-weight:800">'+(allDown?'Price down most, rent up most':'Price down, rent up')+'</text>'+[[X1-12,Y(0)-10,'end','Price up, rent up'],[X0+12,Y(0)+22,'start','Price down, rent down'],[X1-12,Y(0)+22,'end','Price up, rent down']].map(([x,y,a,t])=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" style="fill:var(--text-faint);font-size:12px;font-weight:800">'+t+'</text>').join('');
     for(let v=Math.ceil(XMIN/dom.xs)*dom.xs; v<=XMAX; v+=dom.xs) s+='<line x1="'+X(v)+'" y1="'+YT+'" x2="'+X(v)+'" y2="'+YB+'" style="stroke:'+(v===0?'var(--text-faint)':'var(--border)')+'"></line><text x="'+X(v)+'" y="'+(YB+22)+'" text-anchor="middle" style="fill:var(--text-faint);font-size:12px">'+(v>0?'+':'')+(v<0?'−'+(-v):v)+'%</text>';
     for(let v=Math.ceil(YMIN/dom.ys)*dom.ys; v<=YMAX; v+=dom.ys) s+='<line x1="'+X0+'" y1="'+Y(v)+'" x2="'+X1+'" y2="'+Y(v)+'" style="stroke:'+(v===0?'var(--text-faint)':'var(--border)')+'"></line><text x="'+(X1+10)+'" y="'+(Y(v)+4)+'" style="fill:var(--text-faint);font-size:12px">'+(v>0?'+':'')+(v<0?'−'+(-v):v)+'%</text>';
     s+='<text x="'+((X0+X1)/2)+'" y="'+(H-10)+'" text-anchor="middle" style="fill:var(--text);font-size:12.5px;font-weight:800">Price '+(TOT?'change ':'growth ')+WL+'</text>';
