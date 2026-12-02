@@ -857,6 +857,31 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .pvr-controls .pvr-winruler .pvr-winticks{height:22px}
 .pvr-controls .pvr-winruler .pvr-winticks button{min-height:20px;padding:1px 2px}
 @media(max-width:760px){.pvr-controls .pvr-winrow{flex-wrap:wrap}#pvrScale{margin-left:0}}
+/* layout A (Shaene 2026-12-02): answer first */
+.pvr-controls [hidden]{display:none!important}
+.pvr-top{align-items:flex-end}
+.pvr-top .pvr-hero-txt{flex:1 1 520px;flex-direction:column;align-items:flex-start;gap:4px}
+.pvr-top .pvr-h1{font-size:28px;white-space:normal}
+.pvr-top .pvr-lede{flex:none;font-size:14px}
+.pvr-howlink{font-size:13px;font-weight:700;color:var(--text);text-decoration:underline;text-decoration-color:var(--teal);text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 0}
+#pvrSeg{order:0}#pvrWinSeg{order:1}.pvr-controls .pvr-sel{order:2}
+.pvr-sel{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text-dim)}
+.pvr-sel select{font:inherit;font-weight:600;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;min-height:36px;padding:0 10px;cursor:pointer}
+#pane-pvr .pvr-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){#pane-pvr .pvr-kpis{grid-template-columns:1fr}}
+#pane-pvr .pvr-kpi{padding:14px 18px;border-radius:14px;gap:2px;min-width:0}
+#pane-pvr .pvr-kpi .v{font-size:28px;line-height:1.2}
+#pane-pvr .pvr-kpi .v span{font-size:15px;font-weight:600;color:var(--text-dim)}
+#pane-pvr .pvr-kpi .v .g{color:var(--text);font-weight:800}
+#pane-pvr .pvr-kpi .s{font-size:12.5px}
+.pvr-explore{grid-template-columns:minmax(0,1fr) minmax(380px,460px)}
+.pvr-explore{align-items:stretch}.pvr-listcard{position:static}
+.pvr-listscroll{flex:1 1 0;max-height:none;min-height:320px}
+@media(max-width:1100px){.pvr-listscroll{flex:none;max-height:560px}}
+.pvr-mapnote{margin:0;font-size:12.5px;color:var(--text-dim)}
+.pvr-method{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px;border-top:1px solid var(--border);padding-top:18px;font-size:13px;line-height:1.6;color:var(--text-dim);scroll-margin-top:160px}
+.pvr-method h4{margin:0 0 4px;font-size:13px;font-weight:800;color:var(--text)}
+.pvr-method p{margin:0}
 </style></head>
 <body>
 <div class="topbar">
@@ -869,17 +894,29 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
   <div class="pane" id="pane-pvr">
     <div class="pvr">
       <div class="pvr-top">
-        <div class="pvr-hero-txt"><h2 class="pvr-h1">Price vs. Rent</h2><p class="pvr-lede">Every Australian urban area (the ABS&rsquo;s 102 Significant Urban Areas) measured from its own price peak, so markets with different histories compare fairly.</p></div>
+        <div class="pvr-hero-txt"><h2 class="pvr-h1">Where prices have stalled but rents keep rising</h2><p class="pvr-lede">Australia&rsquo;s 102 urban areas, each measured from its own price peak. Cotality data to <span id="pvrMon"></span>.</p></div><a class="pvr-howlink" href="#pvrMethod">How it&rsquo;s calculated</a>
       </div>
       <section class="pvr-card pvr-controls" aria-label="Controls">
         <div class="pvr-seg" id="pvrSeg" role="group" aria-label="Segment"><button data-s="house" aria-pressed="true">Houses</button><button data-s="unit" aria-pressed="false">Units</button></div>
-        <div class="pvr-chips" id="pvrFilt" role="group" aria-label="Area"><button data-f="all" aria-pressed="true">All areas</button><button data-f="metro" aria-pressed="false">Capital cities</button><button data-f="near" aria-pressed="false">Regional 50k+</button><button data-f="far" aria-pressed="false">Regional under 50k</button></div>
-        <div class="pvr-chips" id="pvrState" role="group" aria-label="State"><button data-st="all" aria-pressed="true">All states</button><button data-st="NSW" aria-pressed="false">NSW</button><button data-st="VIC" aria-pressed="false">VIC</button><button data-st="QLD" aria-pressed="false">QLD</button><button data-st="SA" aria-pressed="false">SA</button><button data-st="WA" aria-pressed="false">WA</button><button data-st="TAS" aria-pressed="false">TAS</button><button data-st="NT" aria-pressed="false">NT</button><button data-st="ACT" aria-pressed="false">ACT</button></div>
+        <div class="pvr-seg" id="pvrWinSeg" role="group" aria-label="Window"><button type="button" data-w="0" aria-pressed="true">Since peak</button><button type="button" data-w="3" aria-pressed="false">3 yrs</button><button type="button" data-w="5" aria-pressed="false">5 yrs</button><button type="button" data-w="10" aria-pressed="false">10 yrs</button></div>
+        <label class="pvr-sel">Area <select id="pvrFiltSel"><option value="all">All areas</option><option value="metro">Capital cities</option><option value="near">Regional 50k+</option><option value="far">Regional under 50k</option></select></label>
+        <label class="pvr-sel">State <select id="pvrStSel"><option value="all">All states</option><option value="NSW">NSW</option><option value="VIC">VIC</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="NT">NT</option><option value="ACT">ACT</option></select></label>
+        <div class="pvr-chips" id="pvrFilt" role="group" aria-label="Area" hidden><button data-f="all" aria-pressed="true">All areas</button><button data-f="metro" aria-pressed="false">Capital cities</button><button data-f="near" aria-pressed="false">Regional 50k+</button><button data-f="far" aria-pressed="false">Regional under 50k</button></div>
+        <div class="pvr-chips" id="pvrState" role="group" aria-label="State" hidden><button data-st="all" aria-pressed="true">All states</button><button data-st="NSW" aria-pressed="false">NSW</button><button data-st="VIC" aria-pressed="false">VIC</button><button data-st="QLD" aria-pressed="false">QLD</button><button data-st="SA" aria-pressed="false">SA</button><button data-st="WA" aria-pressed="false">WA</button><button data-st="TAS" aria-pressed="false">TAS</button><button data-st="NT" aria-pressed="false">NT</button><button data-st="ACT" aria-pressed="false">ACT</button></div>
         <div class="pvr-seg" id="pvrSet" role="group" aria-label="Show" hidden><button data-v="all" aria-pressed="true">All areas</button><button data-v="q" aria-pressed="false">Qualifying only</button></div>
-        <div class="pvr-winrow"><div class="pvr-winhead"><label for="pvrWin">Window</label><b id="pvrWinLbl">Since each market&rsquo;s own price peak</b><span class="pvr-winnote">also sets the ranking</span></div><div class="pvr-winruler"><input type="range" id="pvrWin" min="0" max="8" step="1" value="0" aria-describedby="pvrWinLbl"><div class="pvr-winticks" id="pvrWinTicks"></div></div></div>
+        <div class="pvr-winrow" hidden><div class="pvr-winhead"><label for="pvrWin">Window</label><b id="pvrWinLbl">Since each market&rsquo;s own price peak</b><span class="pvr-winnote">also sets the ranking</span></div><div class="pvr-winruler"><input type="range" id="pvrWin" min="0" max="8" step="1" value="0" aria-describedby="pvrWinLbl"><div class="pvr-winticks" id="pvrWinTicks"></div></div></div>
         <div class="pvr-seg pvr-seg-sm" id="pvrScale" role="group" aria-label="Chart scale"><button type="button" data-v="year" aria-pressed="false">Per year</button><button type="button" data-v="total" aria-pressed="true">Total</button></div>
       </section>
+      <div class="pvr-kpis" id="pvrKpis" aria-live="polite"></div>
       <div class="pvr-explore">
+        <div class="pvr-right">
+          <section class="pvr-card pvr-scattercard" aria-label="Where every market sits">
+            <div class="pvr-cardhead"><h3>Where every area sits</h3><details class="pvr-info"><summary>How to read this &#9432;</summary><div class="pvr-mapside" id="pvrMapSide"></div></details></div>
+            <div class="pvr-legend pvr-maplegend"><span><i class="dot m"></i>Capital city</span><span><i class="dot n"></i>Regional, 50,000+ people</span><span><i class="dot f"></i>Regional, under 50,000</span></div>
+            <div id="pvrMap"></div>
+            <p class="pvr-mapnote" id="pvrMapNote"></p>
+          </section>
+        </div>
         <section class="pvr-card pvr-tablecard pvr-listcard" aria-label="Ranking">
           <div class="pvr-cardhead"><h3>Ranking</h3><span class="pvr-hint" id="pvrShowing"></span></div>
           <div class="pvr-sortchips" id="pvrSortChips" role="group" aria-label="Sort by"></div>
@@ -887,25 +924,18 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
           <div class="scroll pvr-listscroll" id="pvrTable"></div>
           <div class="pvr-foot"><button class="pvr-btn" id="pvrMore" type="button"></button></div>
         </section>
-        <div class="pvr-right">
-          <section class="pvr-card pvr-scattercard" aria-label="Where every market sits">
-            <div class="pvr-cardhead"><h3>Where every market sits</h3><details class="pvr-info"><summary>How to read this &#9432;</summary><div class="pvr-mapside" id="pvrMapSide"></div></details></div>
-            <div class="pvr-legend pvr-maplegend"><span><i class="dot m"></i>Capital city</span><span><i class="dot n"></i>Regional, 50,000+ people</span><span><i class="dot f"></i>Regional, under 50,000</span></div>
-            <div id="pvrMap"></div>
-          </section>
-          <section class="pvr-card pvr-chartcard" id="pvrChartCard" aria-label="Selected market">
-            <div class="region-select pvr-select"><label for="pvrDdInput">Selected area</label><div class="dd" id="pvrDd">
-          <div class="dd-trigger" id="pvrDdTrigger">
-            <span class="cur"><span class="pin"></span><input type="text" id="pvrDdInput" placeholder="Find an urban area&hellip;" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pvrDdPanel"></span>
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>
-          </div>
-          <div class="dd-panel" id="pvrDdPanel" role="listbox"></div>
-        </div></div>
-            <div id="pvrIdx"></div>
-            <div class="pvr-selcard" id="pvrSel"></div>
-          </section>
-        </div>
       </div>
+      <section class="pvr-card pvr-chartcard" id="pvrChartCard" aria-label="Selected market">
+        <div class="region-select pvr-select"><label for="pvrDdInput">Selected area</label><div class="dd" id="pvrDd">
+      <div class="dd-trigger" id="pvrDdTrigger">
+        <span class="cur"><span class="pin"></span><input type="text" id="pvrDdInput" placeholder="Find an urban area&hellip;" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pvrDdPanel"></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="dd-panel" id="pvrDdPanel" role="listbox"></div>
+        </div></div>
+        <div id="pvrIdx"></div>
+        <div class="pvr-selcard" id="pvrSel"></div>
+      </section>
       <section class="pvr-card" hidden aria-hidden="true"><!-- year-on-year growth chart: hidden 2026-09-28, redundant with the chart above -->
         <div class="card-title pvr-title" id="pvrTitle">&nbsp;</div>
         <div class="gwrap" id="gwInline">
@@ -916,6 +946,11 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
           <div class="gwplot"><div data-role="body"></div><div class="gwtip" data-role="tip"></div></div>
           <div class="gwnote" data-role="note"></div>
         </div>
+      </section>
+      <section class="pvr-method" id="pvrMethod" aria-label="How it is calculated">
+        <div><h4>Prices and rents</h4><p>The eight capitals use Cotality&rsquo;s capital-city series. Every other urban area combines the councils it covers. Price is the median sale price; rent is the median asking rent, from 2006.</p></div>
+        <div><h4>Weighting</h4><p>Each council counts by its number of houses (or units), times the share of its people who live inside the urban area.</p></div>
+        <div><h4>Who qualifies</h4><p>Since peak: price below its peak for 3+ years while rent rose. Fixed windows: rent grew faster than price. Areas with under 50 sales a year are too thin to rank.</p></div>
       </section>
     </div>
   </div>
@@ -1265,6 +1300,10 @@ function pvrWinWire(){
 }
 function renderPVR(){
   pvrWinWire();
+  document.querySelectorAll('#pvrWinSeg button').forEach(b=>{ b.setAttribute('aria-pressed',String(+b.dataset.w===PVRWIN)); b.onclick=()=>{ PVRWIN=+b.dataset.w; PVRALL=false; renderPVR(); }; });
+  { const fs=document.getElementById('pvrFiltSel'), ss=document.getElementById('pvrStSel');
+    if(fs){ fs.value=PVRF; fs.onchange=()=>{ PVRF=fs.value; PVRALL=false; renderPVR(); }; }
+    if(ss){ ss.value=PVRST; ss.onchange=()=>{ PVRST=ss.value; PVRALL=false; renderPVR(); }; } }
   { const dl=document.getElementById('pvrDotLeg'); if(dl) dl.hidden=!!PVRWIN; }
   const cur=pvrLGA();   // Price v Rent keeps its OWN selection, independent of the Dashboard's
   const seg=GSEG, segW=seg==='house'?'house':'unit', {out,skip}=pvrRows(seg);
@@ -1501,6 +1540,16 @@ function renderPVR(){
     ?('<table class="calc pvr"><thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody></table>')
     :'<div class="pvr-empty">No '+segW+' market '+FILT+(PVRSET==='q'?' meets the test.':'.')+'</div>';
   const nq=list.filter(r=>r.q).length;
+  { const K=document.getElementById('pvrKpis'); if(K){
+      const nq=list.filter(r=>r.q).length, top=list.filter(r=>r.q&&r.gap!=null).sort((a,b)=>b.gap-a.gap)[0];
+      const t=(lab,big,unit,s)=>'<div class="pvr-kpi"><div class="k">'+lab+'</div><div class="v">'+big+(unit?' <span>'+unit+'</span>':'')+'</div><div class="s">'+s+'</div></div>';
+      let h=t(PVRWIN?'Rent outgrew price':'Price down, rent up', nq, 'of '+list.length+' areas', PVRWIN?('Over the last '+PVRWIN+' years, '+(GROWTH_CY-PVRWIN)+' to '+GROWTH_CY):'Below the price peak for 3+ years while rents rose');
+      h+=top?t('Widest gap', pvrNm(top.l), '<b class="g">+'+top.gap.toFixed(1)+' pts</b>', 'Price '+pvrPC(top.price).replace('-','&minus;')+', rent '+pvrPC(top.rent).replace('-','&minus;')+(PVRWIN?' over '+PVRWIN+' years':' since the '+top.pk+' peak')):t('Widest gap','&ndash;','','No area qualifies here');
+      if(PVRWIN){ const nf=list.filter(r=>r.q&&r.fell&&r.rent>0).length; h+=t('Price fell, rent rose', nf, nf===1?'area':'areas', 'Price lower now than '+PVRWIN+' years ago'); }
+      else { const np=list.filter(r=>r.why==='At its price peak').length; h+=t('Still at their price peak', np, np===1?'area':'areas', 'Nothing to measure from yet, so they have no dot'); }
+      K.innerHTML=h; } }
+  { const mn=document.getElementById('pvrMapNote'); if(mn){ const miss=list.filter(r=>!(r.price!=null&&r.rent!=null)), np=miss.filter(r=>r.why==='At its price peak').length, other=miss.length-np;
+      mn.textContent='Shaded corner: price down, rent up.'+(np?' '+np+' area'+(np===1?' is':'s are')+' still at the price peak, so not plotted.':'')+(other?' '+other+' more lack the rent history.':''); } }
   document.getElementById('pvrShowing').innerHTML=list.length?('<b class="pvr-qcount">'+rows.length+' of '+tot+' '+segW+' markets '+(PVRWIN?('had rent outgrow price over '+PVRWIN+' years'):'qualify')+(PVRF==='all'?'':' '+FILT)+'</b> &middot; showing '+Math.min(shown.length,list.length)+' of '+list.length+(PVRSET==='all'?' areas':' qualifying')+' &middot; sort by any column'):'';
   document.getElementById('pvrSub').innerHTML='Ranked by the <b>gap</b>: rent growth minus price change '+(PVRWIN?('over the last '+PVRWIN+' years ('+(GROWTH_CY-PVRWIN)+' to '+GROWTH_CY+')'):'since each market&rsquo;s last price peak')+', in percentage points. '+
     (PVRWIN?'<b>Price fell</b> marks markets whose price is lower now than at the start of the window. ':'')+
@@ -1570,6 +1619,7 @@ const root=document.documentElement,tb=document.getElementById('themeToggle');
 function setTheme(t){root.setAttribute('data-theme',t);tb.innerHTML=t==='dark'?'&#9728;':'&#9790;';}
 tb.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
 setTheme('light');
+document.getElementById('pvrMon').textContent=META.mon;
 renderGrowthAll();
 pvrDdInput.placeholder=pvrNm(pvrLGA());
 </script>
