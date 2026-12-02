@@ -887,7 +887,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .pvr-ylede{margin:0;font-size:13.5px;line-height:1.55;color:var(--text-dim)}
 .pvr-ylede b{color:var(--text)}
 .pvr-ywrap{position:relative}
-.pvr-yfloat{position:absolute;top:40px;right:12px;width:min(440px,42%);max-height:calc(100% - 52px);display:flex;flex-direction:column;gap:10px;background:linear-gradient(var(--surface),var(--surface)),var(--bg-2);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(23,27,36,.18);padding:0 14px 12px;z-index:5;min-width:0;box-sizing:border-box}
+.pvr-yfloat{position:absolute;top:40px;right:12px;width:min(640px,60%);max-height:calc(100% - 52px);display:flex;flex-direction:column;gap:10px;background:linear-gradient(var(--surface),var(--surface)),var(--bg-2);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(23,27,36,.18);padding:0 14px 12px;z-index:5;min-width:0;box-sizing:border-box}
 .pvr-yfhead{display:flex;align-items:center;gap:10px;padding:10px 0 2px;cursor:move;user-select:none;touch-action:none}
 .pvr-yfhead b{font-size:14px;color:var(--text)}
 .pvr-yfhint{font-size:11.5px;color:var(--text-faint)}
@@ -929,7 +929,8 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .pvr-ytable td.up b{color:var(--text)}.pvr-ytable td.dn b{color:var(--text-dim);font-weight:600}
 .pvr-yieldcard .pvr-btn{align-self:flex-start}
 .pvr-ynote{margin:0;font-size:12.5px;line-height:1.5;color:var(--text-dim)}
-.pvr-yrule{align-items:flex-start;margin-top:5px}
+.pvr-yrule{margin-top:1px}
+#pane-pvr .pvr-ytable th.rl,#pane-pvr .pvr-ytable td.rl{text-align:center;width:130px}
 .pvr-ykey{font-size:11.5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .pvr-ykey span{display:inline-block;width:14px;height:8px;border-radius:4px}
 .pvr-ykey .kl{background:var(--red);opacity:.75}.pvr-ykey .kr{background:var(--teal);margin-left:6px}.pvr-ykey .kg{background:var(--teal);box-shadow:inset 0 0 0 8px rgba(23,27,36,.4);margin-left:6px}
@@ -1714,11 +1715,11 @@ function renderPVRYield(){
     '<div class="pvr-div"><span class="l"><i style="width:'+bw(Math.max(0,-r.pc))+'px"></i></span><span class="z"></span><span class="r">'+
     (r.rc>0?'<i style="width:'+bw(r.rc)+'px">'+(r.pc>0?'<b style="width:'+bw(Math.min(r.pc,r.rc))+'px"></b>':'')+'</i>':'')+'</span></div></div>';
   const tr=r=>'<tr class="pvr-yrow'+(r.l===cur?' active':'')+(r.bench?' bench':'')+(!r.bench&&(NM?(r.vsn>0):(r.chg>0))&&r.y1>=mid?' both':'')+'" data-l="'+r.l+'" tabindex="0"><td>'+(r.bench?'&#9670;':(sorted.indexOf(r)+1))+'</td>'+
-    '<td class="nm">'+pvrNm(r.l)+'<span class="sub">'+(r.bench?'Benchmark: all 102 together':pvrWhere(r.l))+'</span>'+ruler(r)+'</td>'+
+    '<td class="nm">'+pvrNm(r.l)+'<span class="sub">'+(r.bench?'Benchmark: all 102 together':pvrWhere(r.l))+'</span></td><td class="rl">'+ruler(r)+'</td>'+
     (NM?('<td>'+(r.norm!=null?pc(r.norm):'&ndash;')+'</td><td><b>'+pc(r.y1)+'</b></td><td class="'+(r.vsn>0?'up':'dn')+'"><b>'+(r.vsn!=null?pts(r.vsn).replace(' pts',''):'&ndash;')+'</b></td></tr>'):('<td>'+pc(r.y0)+(PVRWIN?'':'<span class="sub">'+r.yr0+'</span>')+'</td><td><b>'+pc(r.y1)+'</b></td><td class="'+(r.chg>0?'up':'dn')+'"><b>'+pts(r.chg).replace(' pts','')+'</b></td></tr>'));
   const t='<div class="pvr-seg pvr-seg-sm" id="pvrYSort" role="group" aria-label="Sort yields by"><button type="button" data-v="chg" aria-pressed="'+(PVRYS==='chg')+'">Biggest yield rise</button><button type="button" data-v="now" aria-pressed="'+(PVRYS==='now')+'">Highest yield now</button><button type="button" data-v="norm" aria-pressed="'+NM+'">Yield now v its normal</button></div>'+(NM?'<p class="pvr-ynote">Normal = the area&rsquo;s average yield over '+PVRN0+'&ndash;'+PVRN1+', before the boom. Above normal means the yield is genuinely better than usual, not just back from a bubble low. The time buttons don&rsquo;t change this view.</p>':'')+
     '<p class="pvr-ynote pvr-ykey"><span class="kl"></span>Price fell <span class="kr"></span>Rent rose <span class="kg"></span>Rent rise matched by price, '+(PVRWIN?'over '+PVRWIN+' years':'since the price peak')+'</p>'+
-    '<div class="scroll pvr-yscroll"><table class="calc pvr-ytable"><thead><tr><th>#</th><th>Area</th>'+(NM?'<th>Normal '+PVRN0+'&ndash;'+(PVRN1%100)+'</th><th>Now</th><th>v normal, pts</th>':'<th>Yield '+thY+'</th><th>Now</th><th>Change, pts</th>')+'</tr></thead><tbody>'+(bm?tr(bm):'')+shown.map(tr).join('')+'</tbody></table></div>'+
+    '<div class="scroll pvr-yscroll"><table class="calc pvr-ytable"><thead><tr><th>#</th><th>Area</th><th class="rl">Price v rent</th>'+(NM?'<th>Normal '+PVRN0+'&ndash;'+(PVRN1%100)+'</th><th>Now</th><th>v normal, pts</th>':'<th>Yield '+thY+'</th><th>Now</th><th>Change, pts</th>')+'</tr></thead><tbody>'+(bm?tr(bm):'')+shown.map(tr).join('')+'</tbody></table></div>'+
     (sorted.length>12?'<button class="pvr-btn" id="pvrYMore" type="button">'+(PVRYALL?'Show top 12':'Show all '+sorted.length)+'</button>':'');
   box.innerHTML=h+'<div class="pvr-ywrap"><div class="pvr-yplot">'+leg+s+'<p class="pvr-mapnote">Above the dashed line rent grew faster than price, so the yield rose: the further above, the bigger the rise. Shaded: price fell while rent rose. Darker dots yield more now. Hover a dot for its figures; click to select it.'+(PVRWIN?'':' Areas still at their price peak have nothing to compare, so are left out.')+'</p></div>'+(PVRYHIDE?'<button type="button" class="pvr-yshow" id="pvrYShow">Show ranking</button>':('<aside class="pvr-yfloat" id="pvrYFloat" aria-label="Ranking"'+(PVRYPOS?' style="left:'+PVRYPOS.x+'px;top:'+PVRYPOS.y+'px;right:auto"':'')+'><div class="pvr-yfhead" id="pvrYDrag"><b>Ranking</b><span class="pvr-yfhint">drag to move</span><button type="button" class="pvr-yhide" id="pvrYHide">Hide</button></div>'+t+'</aside>'))+'</div>';
   box.querySelectorAll('#pvrYSort button').forEach(b=>b.onclick=()=>{ PVRYS=b.dataset.v; renderPVRYield(); });
