@@ -838,6 +838,25 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .leg i{width:9px;height:9px;border-radius:50%;display:inline-block}
 
 .pvr-chips#pvrState button{padding:8px 12px;min-height:40px;font-size:12.5px}
+
+/* compact top (Shaene 2026-12-02): title and lede on one full-width line; toggles in one row, the window slider under them */
+.wrap{padding-top:14px}
+#pane-pvr > .pvr{gap:14px}
+.pvr-top .pvr-hero-txt{flex:1 1 100%;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:2px 16px}
+.pvr-top .pvr-h1{font-size:26px;white-space:nowrap}
+.pvr-top .pvr-lede{max-width:none;flex:1 1 300px;font-size:13.5px}
+.pvr-controls{padding:8px 14px;gap:8px 10px}
+.pvr-controls .pvr-seg{padding:3px}
+.pvr-controls .pvr-chips button,.pvr-controls .pvr-seg button,.pvr-chips#pvrState button{min-height:32px;padding-top:5px;padding-bottom:5px}
+#pvrSeg{order:0}#pvrFilt{order:1}#pvrState{order:2}#pvrScale{order:3;margin-left:auto}
+.pvr-controls .pvr-winrow{order:4;flex:1 1 100%;gap:4px 14px;flex-wrap:nowrap}
+.pvr-controls .pvr-winrow .pvr-winhead{flex-direction:row;align-items:baseline;gap:8px;min-width:0;flex:0 0 auto}
+.pvr-controls .pvr-winhead b{font-size:14px}
+.pvr-controls .pvr-winruler{flex:1 1 auto}
+.pvr-controls .pvr-winruler #pvrWin{height:18px}
+.pvr-controls .pvr-winruler .pvr-winticks{height:22px}
+.pvr-controls .pvr-winruler .pvr-winticks button{min-height:20px;padding:1px 2px}
+@media(max-width:760px){.pvr-controls .pvr-winrow{flex-wrap:wrap}#pvrScale{margin-left:0}}
 </style></head>
 <body>
 <div class="topbar">
