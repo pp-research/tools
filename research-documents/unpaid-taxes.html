@@ -122,6 +122,11 @@ body.editing [contenteditable]:empty { min-height: 1.4em; }
 .axes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; font-size: 12px; color: var(--ink-2); margin: 14px 0 4px; }
 .axes > span { display: inline-flex; align-items: center; gap: 7px; }
 .axes.one { justify-content: flex-start; gap: 4px 22px; }   /* both lines on one axis: the keys sit together */
+/* a key made of tick boxes (the construction chart): unticking a line hides it. Print leaves out the boxes and the unticked lines */
+.axes > label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.axes > label input { flex: none; margin: 0; width: 13px; height: 13px; cursor: pointer; }
+.axes > label.off { color: var(--muted); }
+.axes > label.off .key { opacity: .35; }
 /* a figure with two views (chart or table): one is shown at a time, and the one on screen is the one that prints */
 .sheet .fig .view { min-width: 0; }
 .sheet .fig #cr-chart { display: flex; flex-direction: column; gap: 10px; }
@@ -178,6 +183,7 @@ svg .band { fill: #EFF1F3; }
   .sheet .dlogo { top: 4.5mm; left: 20mm; height: 9.26mm; }
   .sheet .tw { overflow: visible; }
   .controls, #tip { display: none !important; }
+  .axes > label input, .axes > label.off { display: none; }
   .host svg { max-width: 100%; height: auto; }
   .sheet table.dt { table-layout: fixed; min-width: 0; }
 }
@@ -328,11 +334,11 @@ svg .band { fill: #EFF1F3; }
       <div class="chart">
         <div class="chart-title">Growth in tax owed to the ATO, construction profits and home building</div>
         <div class="chart-sub">Australia, years to June, % change from the year before</div>
-        <div class="axes one"><span><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO</span></span><span><i class="key" style="border-color:var(--c-build)"></i><span>Construction business profits</span></span><span><i class="key dash" style="color:var(--c-build)"></i><span>Home building</span></span></div>
+        <div class="axes one ticks" id="cn-key" role="group" aria-label="Lines shown in the chart"><label><input type="checkbox" checked data-s="tax" style="accent-color:var(--c-debt)"><i class="key" style="border-color:var(--c-debt)"></i><span>Tax owed to the ATO</span></label><label><input type="checkbox" checked data-s="profits" style="accent-color:var(--c-build)"><i class="key" style="border-color:var(--c-build)"></i><span>Construction business profits</span></label><label><input type="checkbox" checked data-s="building" style="accent-color:var(--c-build)"><i class="key dash" style="color:var(--c-build)"></i><span>Home building</span></label></div>
         <div class="host" id="cn-big"></div>
       </div>
       <div class="notes">
-        <p class="note">Construction profits are company gross operating profits in construction. Home building is dwelling investment after inflation. Gaps are years with no ATO figure. All three lines share one axis. Sources: ATO, Inspector-General of Taxation, ABS.</p>
+        <p class="note">Construction profits are company gross operating profits in construction. Home building is dwelling investment after inflation. Gaps are years with no ATO figure. The lines share one axis. Sources: ATO, Inspector-General of Taxation, ABS.</p>
       </div>
     </div>
     <div class="pgno"></div>
@@ -622,11 +628,20 @@ svg .band { fill: #EFF1F3; }
   }
   function renderConstruction() {
     var col = function (i) { return function (yr) { return KR[yr] && KR[yr][i] != null ? KR[yr][i] : null; }; };
+    var on = {};   /* the key's tick boxes are the state: an unticked line is not drawn */
+    each(desk.querySelectorAll('#cn-key input'), function (b) { on[b.getAttribute('data-s')] = b.checked; b.parentNode.classList.toggle('off', !b.checked); });
     chart('cn-big', 'Line chart of yearly growth in tax owed to the ATO, construction business profits and home building, 2004 to 2026', [
-      { name: 'home building, growth', color: 'var(--c-build)', dash: true, get: col(2), fmt: gr, noEnd: true },
-      { name: 'construction business profits, growth', color: 'var(--c-build)', get: col(1), fmt: gr, noEnd: true },
-      { name: 'tax owed to the ATO, growth', color: 'var(--c-debt)', get: function (yr) { return by[yr] && by[yr].dd != null ? by[yr].dd : null; }, points: true, fmt: gr, none: 'no figure' }], KAX);
+      { key: 'building', name: 'home building, growth', color: 'var(--c-build)', dash: true, get: col(2), fmt: gr, noEnd: true },
+      { key: 'profits', name: 'construction business profits, growth', color: 'var(--c-build)', get: col(1), fmt: gr, noEnd: true },
+      { key: 'tax', name: 'tax owed to the ATO, growth', color: 'var(--c-debt)', get: function (yr) { return by[yr] && by[yr].dd != null ? by[yr].dd : null; }, points: true, fmt: gr, none: 'no figure' }
+    ].filter(function (s) { return on[s.key] !== false; }), KAX);
   }
+  desk.addEventListener('change', function (e) {   /* a line ticked or unticked in the construction chart */
+    var b = e.target, any = false; if (!b || !b.matches || !b.matches('#cn-key input')) return;
+    each(desk.querySelectorAll('#cn-key input'), function (x) { if (x.checked) any = true; });
+    if (!any) b.checked = true;   /* the last line stays */
+    hideTip(); renderConstruction();
+  });
   function renderRates() {
     var k = MSEL, R = CR[k], name = CNAME[k], pts = function (v) { return sg(v, 2) + ' pts'; };
     var od = function (yr) { return R[yr] && R[yr][1] != null ? R[yr][1] : null; }, mb = function (yr) { var v = D.M[yr - 1]; return v == null ? null : v; };
@@ -760,7 +775,7 @@ svg .band { fill: #EFF1F3; }
     each(live.querySelectorAll('.host, .pgno'), function (e) { e.textContent = ''; });
     each(live.querySelectorAll('[id]'), function (e) {
       var o = srcDesk.querySelector('#' + e.id);
-      if (o && (e.classList.contains('note') || e.classList.contains('chart-sub') || e.classList.contains('seg'))) e.innerHTML = o.innerHTML;
+      if (o && (e.classList.contains('note') || e.classList.contains('chart-sub') || e.classList.contains('seg') || e.classList.contains('ticks'))) e.innerHTML = o.innerHTML;
       if (o) { if (o.hasAttribute('hidden')) e.setAttribute('hidden', ''); else e.removeAttribute('hidden'); }   /* the file opens on the view it was written with */
     });
     each(live.querySelectorAll('h1, h2, h3, p, li, th, td'), function (e) { var b = e.lastChild; if (b && b.nodeName === 'BR') e.removeChild(b); });
@@ -796,7 +811,9 @@ svg .band { fill: #EFF1F3; }
       saved('Downloaded ' + FILE);
     }
   });
-  desk.addEventListener('input', function (e) { dirty = true; lengthNote(); if (e.target.closest && e.target.closest('h1, h2, h3')) buildToc(); });
+  desk.addEventListener('input', function (e) {
+    if (e.target.matches && e.target.matches('input[type=checkbox]')) return;   /* a chart's tick box is a view, not a change to the text */
+    dirty = true; lengthNote(); if (e.target.closest && e.target.closest('h1, h2, h3')) buildToc(); });
   /* Enter starts a new paragraph or list item; in headings and table cells it does nothing */
   desk.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || !document.body.classList.contains('editing')) return;
