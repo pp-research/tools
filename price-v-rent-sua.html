@@ -917,6 +917,8 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .pvr-ytable tr.bench td{color:var(--text-dim)}
 .pvr-ytable td.up b{color:var(--text)}.pvr-ytable td.dn b{color:var(--text-dim);font-weight:600}
 .pvr-yieldcard .pvr-btn{align-self:flex-start}
+.pvr-ynote{margin:0;font-size:12.5px;line-height:1.5;color:var(--text-dim)}
+#pvrYSort{flex-wrap:wrap;border-radius:18px}
 </style></head>
 <body>
 <div class="topbar">
@@ -985,7 +987,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
         </div>
       </section>
       <section class="pvr-method" id="pvrMethod" aria-label="How it is calculated">
-        <div><h4>Gross yield</h4><p>Weekly asking rent &times; 52 &divide; median price. Past years use that year&rsquo;s median price and average asking rent; now uses the latest 3-month median price and 12-month rent. Change is in percentage points. Higher or lower yield = above or below the middle (median) area shown.</p></div>
+        <div><h4>Gross yield</h4><p>Weekly asking rent &times; 52 &divide; median price. Past years use that year&rsquo;s median price and average asking rent; now uses the latest 3-month median price and 12-month rent. Change is in percentage points. Higher or lower yield = above or below the middle (median) area shown. Normal yield = the area&rsquo;s average over 2011&ndash;2020, the decade before the boom.</p></div>
         <div><h4>Prices and rents</h4><p>The eight capitals use Cotality&rsquo;s capital-city series. Every other urban area combines the councils it covers. Price is the median sale price; rent is the median asking rent, from 2006.</p></div>
         <div><h4>Weighting</h4><p>Each council counts by its number of houses (or units), times the share of its people who live inside the urban area.</p></div>
         <div><h4>Price v rent ranking</h4><p>Since peak: price below its peak for 3+ years while rent rose. Fixed windows: rent grew faster than price. Areas with under 50 sales a year are too thin to rank.</p></div>
@@ -1629,6 +1631,7 @@ function renderPVR(){
 }
 /* ---- Gross yield then and now ---- */
 let PVRYS='chg', PVRYALL=false;
+const PVRN0=2011, PVRN1=2020;   // the 'normal' yield years: the decade before the 2021-22 boom (Shaene, 3 Dec 2026)
 // one row per area: gross yield at the start of the window (or in its peak year) and now, from the dollar levels in PVRD
 function pvrYieldRows(seg){
   const out=[];
@@ -1637,7 +1640,9 @@ function pvrYieldRows(seg){
     if(k<0||k>=n) return;
     const p0=d.p[k], r0=d.r[k], p1=d.p[n], r1=d.r[n]; if(!(p0&&r0&&p1&&r1)) return;
     const y0=r0*52/p0*100, y1=r1*52/p1*100;
-    out.push({l,bench,thin:!!g.thin,area:bench?'metro':pvrArea(l),yr0:PVRWIN?GROWTH_CY-PVRWIN:g.pk,y0,y1,chg:y1-y0,pc:(p1/p0-1)*100,rc:(r1/r0-1)*100}); });
+    const NY=[]; for(let yr=PVRN0; yr<=PVRN1; yr++){ const j=yr-g.y0-d.o; if(j>=0&&j<=n&&d.p[j]&&d.r[j]) NY.push(d.r[j]*52/d.p[j]*100); }
+    const norm=NY.length>=8?NY.reduce((a,b)=>a+b,0)/NY.length:null;
+    out.push({l,bench,thin:!!g.thin,area:bench?'metro':pvrArea(l),yr0:PVRWIN?GROWTH_CY-PVRWIN:g.pk,y0,y1,chg:y1-y0,pc:(p1/p0-1)*100,rc:(r1/r0-1)*100,norm,vsn:norm==null?null:y1-norm}); });
   return out;
 }
 // the rows the page's filters keep (type, window, area, state); thin markets and the benchmark set aside
@@ -1657,7 +1662,7 @@ function renderPVRYield(){
   const quad=r=>(r.chg>0?'rising':'falling')+', '+(r.y1>=mid?'higher':'lower')+' yield';
   const up=rows.filter(r=>r.chg>0), both=up.filter(r=>r.y1>=mid).sort((a,b)=>b.chg-a.chg);
   h+='<p class="pvr-ylede">Yields rose in <b>'+up.length+' of '+rows.length+'</b> areas'+(PVRWIN?'':' that have passed a price peak')+'. <b>'+both.length+'</b> of those also yield more than the middle area ('+pc(mid)+')'+
-     (both.length?(': '+both.slice(0,6).map(r=>pvrNm(r.l)).join(', ')+(both.length>6?' and '+(both.length-6)+' more':'')):'')+'.'+(()=>{ const pd=rows.filter(r=>r.pc<0&&r.rc>0); return ' Price fell while rent rose in <b>'+pd.length+'</b>'+(pd.length?(': '+pd.slice().sort((a,b)=>(b.rc-b.pc)-(a.rc-a.pc)).slice(0,5).map(r=>pvrNm(r.l)).join(', ')):'')+'.'; })()+(thin?' '+thin+' too thin to rank.':'')+'</p>';
+     (both.length?(': '+both.slice(0,6).map(r=>pvrNm(r.l)).join(', ')+(both.length>6?' and '+(both.length-6)+' more':'')):'')+'.'+(()=>{ const pd=rows.filter(r=>r.pc<0&&r.rc>0); return ' Price fell while rent rose in <b>'+pd.length+'</b>'+(pd.length?(': '+pd.slice().sort((a,b)=>(b.rc-b.pc)-(a.rc-a.pc)).slice(0,5).map(r=>pvrNm(r.l)).join(', ')):'')+'.'; })()+(()=>{ const an=rows.filter(r=>r.vsn!=null&&r.vsn>0).sort((a,b)=>b.vsn-a.vsn); return ' <b>'+an.length+'</b> yield more now than their '+PVRN0+'&ndash;'+(PVRN1%100)+' normal'+(an.length?(': '+an.slice(0,5).map(r=>pvrNm(r.l)).join(', ')+(an.length>5?' and '+(an.length-5)+' more':'')):'')+'.'; })()+(thin?' '+thin+' too thin to rank.':'')+'</p>';
   // scatter (Shaene 2 Dec): price change across, rent change up, over the same years. On the diagonal rent and price grew
   // alike, so the yield is unchanged; above it the yield rose (the further above, the bigger the rise); left of zero the
   // price fell. Dot colour = yield now, in five bands of these areas (darker = higher).
@@ -1686,14 +1691,14 @@ function renderPVRYield(){
   const bands=[ys1[0]].concat(cuts).concat([ys1[n1-1]]);
   const leg='<div class="pvr-legend pvr-yband"><b>Yield now</b>'+PAL.map((c,i)=>'<span><i class="dot" style="background:'+c+';box-shadow:inset 0 0 0 1px #00505C"></i>'+bands[i].toFixed(1)+'&ndash;'+bands[i+1].toFixed(1)+'%</span>').join('')+'</div>';
   // table: rank by the rise in yield, or by yield now; price and rent change under each name show what moved it
-  const sorted=rows.slice().sort((a,b)=>PVRYS==='now'?(b.y1-a.y1):(b.chg-a.chg)), shown=PVRYALL?sorted:sorted.slice(0,12);
+  const NM=PVRYS==='norm', sorted=rows.slice().sort((a,b)=>NM?((b.vsn??-1e9)-(a.vsn??-1e9)):PVRYS==='now'?(b.y1-a.y1):(b.chg-a.chg)), shown=PVRYALL?sorted:sorted.slice(0,12);
   if(!PVRYALL){ const c=sorted.find(r=>r.l===cur); if(c&&!shown.includes(c)) shown.push(c); }
   const thY=PVRWIN?(GROWTH_CY-PVRWIN):'Peak';
-  const tr=r=>'<tr class="pvr-yrow'+(r.l===cur?' active':'')+(r.bench?' bench':'')+(!r.bench&&r.chg>0&&r.y1>=mid?' both':'')+'" data-l="'+r.l+'" tabindex="0"><td>'+(r.bench?'&#9670;':(sorted.indexOf(r)+1))+'</td>'+
+  const tr=r=>'<tr class="pvr-yrow'+(r.l===cur?' active':'')+(r.bench?' bench':'')+(!r.bench&&(NM?(r.vsn>0):(r.chg>0))&&r.y1>=mid?' both':'')+'" data-l="'+r.l+'" tabindex="0"><td>'+(r.bench?'&#9670;':(sorted.indexOf(r)+1))+'</td>'+
     '<td class="nm">'+pvrNm(r.l)+'<span class="sub">'+(r.bench?'Benchmark: all 102 together':pvrWhere(r.l))+'</span><span class="sub">Price '+sg(r.pc)+' &middot; rent '+sg(r.rc)+(r.bench?'':' &middot; '+quad(r))+'</span></td>'+
-    '<td>'+pc(r.y0)+(PVRWIN?'':'<span class="sub">'+r.yr0+'</span>')+'</td><td><b>'+pc(r.y1)+'</b></td><td class="'+(r.chg>0?'up':'dn')+'"><b>'+pts(r.chg).replace(' pts','')+'</b></td></tr>';
-  const t='<div class="pvr-seg pvr-seg-sm" id="pvrYSort" role="group" aria-label="Sort yields by"><button type="button" data-v="chg" aria-pressed="'+(PVRYS==='chg')+'">Biggest yield rise</button><button type="button" data-v="now" aria-pressed="'+(PVRYS==='now')+'">Highest yield now</button></div>'+
-    '<div class="scroll pvr-yscroll"><table class="calc pvr-ytable"><thead><tr><th>#</th><th>Area</th><th>Yield '+thY+'</th><th>Now</th><th>Change, pts</th></tr></thead><tbody>'+(bm?tr(bm):'')+shown.map(tr).join('')+'</tbody></table></div>'+
+    (NM?('<td>'+(r.norm!=null?pc(r.norm):'&ndash;')+'</td><td><b>'+pc(r.y1)+'</b></td><td class="'+(r.vsn>0?'up':'dn')+'"><b>'+(r.vsn!=null?pts(r.vsn).replace(' pts',''):'&ndash;')+'</b></td></tr>'):('<td>'+pc(r.y0)+(PVRWIN?'':'<span class="sub">'+r.yr0+'</span>')+'</td><td><b>'+pc(r.y1)+'</b></td><td class="'+(r.chg>0?'up':'dn')+'"><b>'+pts(r.chg).replace(' pts','')+'</b></td></tr>'));
+  const t='<div class="pvr-seg pvr-seg-sm" id="pvrYSort" role="group" aria-label="Sort yields by"><button type="button" data-v="chg" aria-pressed="'+(PVRYS==='chg')+'">Biggest yield rise</button><button type="button" data-v="now" aria-pressed="'+(PVRYS==='now')+'">Highest yield now</button><button type="button" data-v="norm" aria-pressed="'+NM+'">Yield now v its normal</button></div>'+(NM?'<p class="pvr-ynote">Normal = the area&rsquo;s average yield over '+PVRN0+'&ndash;'+PVRN1+', before the boom. Above normal means the yield is genuinely better than usual, not just back from a bubble low. The time buttons don&rsquo;t change this view.</p>':'')+
+    '<div class="scroll pvr-yscroll"><table class="calc pvr-ytable"><thead><tr><th>#</th><th>Area</th>'+(NM?'<th>Normal '+PVRN0+'&ndash;'+(PVRN1%100)+'</th><th>Now</th><th>v normal, pts</th>':'<th>Yield '+thY+'</th><th>Now</th><th>Change, pts</th>')+'</tr></thead><tbody>'+(bm?tr(bm):'')+shown.map(tr).join('')+'</tbody></table></div>'+
     (sorted.length>12?'<button class="pvr-btn" id="pvrYMore" type="button">'+(PVRYALL?'Show top 12':'Show all '+sorted.length)+'</button>':'');
   box.innerHTML=h+'<div class="pvr-ygrid"><div class="pvr-yplot">'+leg+s+'<p class="pvr-mapnote">Above the dashed line rent grew faster than price, so the yield rose: the further above, the bigger the rise. Shaded: price fell while rent rose. Darker dots yield more now. Hover a dot for its figures; click to select it.'+(PVRWIN?'':' Areas still at their price peak have nothing to compare, so are left out.')+'</p></div><div class="pvr-ylist">'+t+'</div></div>';
   box.querySelectorAll('#pvrYSort button').forEach(b=>b.onclick=()=>{ PVRYS=b.dataset.v; renderPVRYield(); });
