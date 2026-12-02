@@ -864,7 +864,10 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .pvr-top .pvr-h1{font-size:28px;white-space:normal}
 .pvr-top .pvr-lede{flex:none;font-size:14px}
 .pvr-howlink{font-size:13px;font-weight:700;color:var(--text);text-decoration:underline;text-decoration-color:var(--teal);text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 0}
-#pvrSeg{order:0}#pvrWinSeg{order:1}.pvr-controls .pvr-sel{order:2}
+#pvrSeg{order:0}#pvrWinSeg{order:1}.pvr-controls .pvr-wincust{order:1}.pvr-controls .pvr-sel{order:2}
+.pvr-wincust{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--text-dim);margin-left:-4px}
+.pvr-wincust input{font:inherit;font-weight:700;font-size:13px;width:58px;min-height:36px;padding:0 8px;color:var(--text);background:var(--surface);border:1px solid var(--teal);border-radius:10px;text-align:center}
+.pvr-wincust input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .pvr-sel{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text-dim)}
 .pvr-sel select{font:inherit;font-weight:600;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;min-height:36px;padding:0 10px;cursor:pointer}
 #pane-pvr .pvr-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -947,11 +950,12 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
   <div class="pane" id="pane-pvr">
     <div class="pvr">
       <div class="pvr-top">
-        <div class="pvr-hero-txt"><h2 class="pvr-h1">Where yields have improved the most</h2><p class="pvr-lede">Gross yield (rent &divide; price) across Australia&rsquo;s 102 urban areas: how much it has changed over 5, 7, 10 or 15 years, and where it is highest now. Cotality data to <span id="pvrMon"></span>.</p></div><a class="pvr-howlink" href="#pvrMethod">How it&rsquo;s calculated</a>
+        <div class="pvr-hero-txt"><h2 class="pvr-h1">Where yields have improved the most</h2><p class="pvr-lede">Gross yield (rent &divide; price) across Australia&rsquo;s 102 urban areas: how much it has changed since each area&rsquo;s price peak or over a span of years you pick, and where it is highest now. Cotality data to <span id="pvrMon"></span>.</p></div><a class="pvr-howlink" href="#pvrMethod">How it&rsquo;s calculated</a>
       </div>
       <section class="pvr-card pvr-controls" aria-label="Controls">
         <div class="pvr-seg" id="pvrSeg" role="group" aria-label="Segment"><button data-s="house" aria-pressed="true">Houses</button><button data-s="unit" aria-pressed="false">Units</button></div>
-        <div class="pvr-seg" id="pvrWinSeg" role="group" aria-label="Window"><button type="button" data-w="5" aria-pressed="true">5 yrs</button><button type="button" data-w="7" aria-pressed="false">7 yrs</button><button type="button" data-w="10" aria-pressed="false">10 yrs</button><button type="button" data-w="15" aria-pressed="false">15 yrs</button><button type="button" data-w="0" aria-pressed="false">Since peak</button></div>
+        <div class="pvr-seg" id="pvrWinSeg" role="group" aria-label="Window"><button type="button" data-w="0" aria-pressed="true">Since peak</button><button type="button" data-w="3" aria-pressed="false">3 yrs</button><button type="button" data-w="5" aria-pressed="false">5 yrs</button><button type="button" data-w="7" aria-pressed="false">7 yrs</button><button type="button" data-w="10" aria-pressed="false">10 yrs</button><button type="button" data-w="15" aria-pressed="false">15 yrs</button><button type="button" data-w="c" aria-pressed="false" aria-controls="pvrWinCust">Custom</button></div>
+        <label class="pvr-wincust" id="pvrWinCustBox" hidden><input type="number" id="pvrWinCust" min="1" max="20" step="1" value="20" inputmode="numeric" aria-label="Custom window in years"> yrs</label>
         <label class="pvr-sel">Area <select id="pvrFiltSel"><option value="all">All areas</option><option value="metro">Capital cities</option><option value="near">Regional 50k+</option><option value="far">Regional under 50k</option></select></label>
         <label class="pvr-sel">State <select id="pvrStSel"><option value="all">All states</option><option value="NSW">NSW</option><option value="VIC">VIC</option><option value="QLD">QLD</option><option value="SA">SA</option><option value="WA">WA</option><option value="TAS">TAS</option><option value="NT">NT</option><option value="ACT">ACT</option></select></label>
         <div class="pvr-chips" id="pvrFilt" role="group" aria-label="Area" hidden><button data-f="all" aria-pressed="true">All areas</button><button data-f="metro" aria-pressed="false">Capital cities</button><button data-f="near" aria-pressed="false">Regional 50k+</button><button data-f="far" aria-pressed="false">Regional under 50k</button></div>
@@ -1225,7 +1229,7 @@ let PVRST='all';   // state filter (national page)
 const pvrPop=p=>p>=995000?(p/1e6).toFixed(1)+'M':p>=1000?Math.round(p/1000)+'k':String(p);
 function pvrWhere(l){ const R=REGIONS[l]; if(!R) return 'Benchmark'; return (R.cap?'Capital city':'Regional')+' &middot; '+R.st+' &middot; '+pvrPop(R.pop)+' people'; }
 // the window the scatter and ranking measure: 0 = since each market's own price peak, else the last N years
-const PVRWINS=[0,5,7,10,15]; let PVRWIN=5, PVRSCALE='total';   // default Total + Peak (Shaene 2026-10-06); windows up to 10 years (Shaene 2026-10-06); scatter scale: 'year' (fixed axes, growth a year) or 'total'
+const PVRWINS=[0,3,5,7,10,15]; let PVRWCUST=false, PVRWIN=0, PVRSCALE='total';   // default Total + Peak (Shaene 2026-10-06); windows up to 10 years (Shaene 2026-10-06); scatter scale: 'year' (fixed axes, growth a year) or 'total'
 const GROWTH_CY=(()=>{ for(const l in GROWTH){ for(const s in GROWTH[l]){ const g=GROWTH[l][s]; if(g&&g.p) return g.y0+g.p.length-1; } } return 2026; })();
 // price and rent change over the last N annual readings (to the current year); null when either series has a gap
 function pvrWin(g,N){ const n=g.p.length; if(n-N<1) return null; let p=1,r=1;
@@ -1357,7 +1361,15 @@ function pvrWinWire(){
 }
 function renderPVR(){
   pvrWinWire();
-  document.querySelectorAll('#pvrWinSeg button').forEach(b=>{ b.setAttribute('aria-pressed',String(+b.dataset.w===PVRWIN)); b.onclick=()=>{ PVRWIN=+b.dataset.w; PVRALL=false; renderPVR(); }; });
+  { const ci=document.getElementById('pvrWinCust'), cb=document.getElementById('pvrWinCustBox');
+    // the longest custom window = years of rent in the all-areas benchmark (2006 on)
+    const bd=PVRD[PVRBM]&&PVRD[PVRBM][GSEG], mx=bd?bd.p.length-1-bd.r.findIndex(x=>x):20;
+    if(ci){ ci.max=String(mx); cb.hidden=!PVRWCUST; if(PVRWCUST) ci.value=String(PVRWIN);
+      ci.onchange=()=>{ const v=Math.max(1,Math.min(mx,Math.round(+ci.value)||1)); ci.value=String(v); PVRWIN=v; PVRALL=false; renderPVR(); }; }
+    document.querySelectorAll('#pvrWinSeg button').forEach(b=>{ const c=b.dataset.w==='c';
+      b.setAttribute('aria-pressed',String(c?PVRWCUST:(!PVRWCUST&&+b.dataset.w===PVRWIN)));
+      b.onclick=()=>{ if(c){ PVRWCUST=true; PVRWIN=Math.max(1,Math.min(mx,Math.round(+(ci&&ci.value))||mx)); } else { PVRWCUST=false; PVRWIN=+b.dataset.w; }
+        PVRALL=false; renderPVR(); if(c&&ci) ci.focus(); }; }); }
   { const fs=document.getElementById('pvrFiltSel'), ss=document.getElementById('pvrStSel');
     if(fs){ fs.value=PVRF; fs.onchange=()=>{ PVRF=fs.value; PVRALL=false; renderPVR(); }; }
     if(ss){ ss.value=PVRST; ss.onchange=()=>{ PVRST=ss.value; PVRALL=false; renderPVR(); }; } }
@@ -1673,7 +1685,7 @@ function renderPVRYield(){
   const span=PVRWIN?('over the last '+PVRWIN+' years ('+(GROWTH_CY-PVRWIN)+' to '+GROWTH_CY+')'):'since each area&rsquo;s last price peak';
   const pc=v=>v.toFixed(1)+'%', pts=v=>(v>0?'+':v<0?'&minus;':'')+Math.abs(v).toFixed(1)+' pts', sg=v=>(v>0?'+':v<0?'&minus;':'')+Math.abs(v).toFixed(0)+'%';
   let h='<div class="pvr-cardhead"><h3>Gross yield, then and now</h3><span class="pvr-hint">'+segW+'s, '+span+'</span></div>';
-  if(!rows.length){ box.innerHTML=h+'<div class="pvr-empty">'+(PVRWIN?'No area here has a full price and rent record for the window.':'No area here has passed a price peak yet, so there is no earlier yield to compare. Pick 5, 7, 10 or 15 years.')+'</div>'; return; }
+  if(!rows.length){ box.innerHTML=h+'<div class="pvr-empty">'+(PVRWIN?'No area here has a full price and rent record for the window.':'No area here has passed a price peak yet, so there is no earlier yield to compare. Pick a number of years instead.')+'</div>'; return; }
   const ys1=rows.map(r=>r.y1).sort((a,b)=>a-b), n1=ys1.length, mid=n1%2?ys1[(n1-1)/2]:(ys1[n1/2-1]+ys1[n1/2])/2;   // the middle area's yield now
   const quad=r=>(r.chg>0?'rising':'falling')+', '+(r.y1>=mid?'higher':'lower')+' yield';
   const up=rows.filter(r=>r.chg>0), both=up.filter(r=>r.y1>=mid).sort((a,b)=>b.chg-a.chg);
