@@ -1367,7 +1367,7 @@ function renderPVR(){
     //  Per year: price and rent growth a year over the window (since the peak: over the years stalled), -10..+15 / -5..+15.
     //  Total: total change over the window, on one frame fitted once per segment to every window (pvrTotDom).
     // The diagonal is equal growth/change; readings beyond the frame sit on its edge, dashed.
-    const TOT=PVRSCALE==='total', dom=TOT?(PVRWIN?pvrTotDom(seg):pvrPeakDom(pts)):{x0:-10,x1:15,y0:-5,y1:15,xs:5,ys:5};
+    const TOT=PVRSCALE==='total', dom=TOT?(PVRWIN?pvrTotDom(seg):pvrPeakDom(pts.some(r=>r.q)?pts.filter(r=>r.q||r.bench):pts)):{x0:-10,x1:15,y0:-5,y1:15,xs:5,ys:5};
     const W=Math.max(640,Math.round(mapEl.clientWidth||1180)),H=Math.round(W*0.52),X0=80,X1=W-62,YT=40,YB=H-60, XMIN=dom.x0,XMAX=dom.x1,YMIN=dom.y0,YMAX=dom.y1;
     const ann=(v,n)=>(Math.pow(1+v/100,1/n)-1)*100, clampX=v=>Math.max(XMIN,Math.min(XMAX,v)), clampY=v=>Math.max(YMIN,Math.min(YMAX,v));
     const X=v=>X0+(X1-X0)*(clampX(v)-XMIN)/(XMAX-XMIN), Y=v=>YB-(YB-YT)*(clampY(v)-YMIN)/(YMAX-YMIN);
