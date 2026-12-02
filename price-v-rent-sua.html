@@ -1376,7 +1376,7 @@ function renderPVR(){
     const pc1=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
     let s='<svg class="pvr-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+pts.length+' '+segW+' markets plotted by price growth against rent growth per year, '+(PVRWIN?('over the last '+PVRWIN+' years'):'since each one\'s price peak')+'">';
     // shading: where every price fell (the peak frame), the original top-left corner; otherwise the whole price-down, rent-up quadrant
-    const allDown=XMAX<=0, shW=allDown?(X((XMIN+XMAX)/2)-X0):(X(0)-X0), shY=allDown?YT:Y(YMAX), shH=allDown?(Y((YMIN+YMAX)/2)-YT):(Y(0)-Y(YMAX));
+    const allDown=false, shW=allDown?(X((XMIN+XMAX)/2)-X0):(X(0)-X0), shY=allDown?YT:Y(YMAX), shH=allDown?(Y((YMIN+YMAX)/2)-YT):(Y(0)-Y(YMAX));
     pts.forEach(r=>{ r.shade=allDown?(r.ap<(XMIN+XMAX)/2&&r.ar>(YMIN+YMAX)/2):(r.ap<0&&r.ar>0); });   // the ranking highlights the same markets
     s+='<rect x="'+X0+'" y="'+shY+'" width="'+shW+'" height="'+shH+'" style="fill:var(--teal);opacity:.07"></rect>';
     s+='<text x="'+(X0+12)+'" y="'+(YT+22)+'" style="fill:var(--teal);font-size:12px;font-weight:800">'+(allDown?'Price down most, rent up most':'Price down, rent up')+'</text>';
@@ -1482,7 +1482,7 @@ function renderPVR(){
   document.getElementById('pvrShowing').innerHTML=list.length?('<b class="pvr-qcount">'+rows.length+' of '+tot+' '+segW+' markets '+(PVRWIN?('had rent outgrow price over '+PVRWIN+' years'):'qualify')+(PVRF==='all'?'':' '+FILT)+'</b> &middot; showing '+Math.min(shown.length,list.length)+' of '+list.length+(PVRSET==='all'?' areas':' qualifying')+' &middot; sort by any column'):'';
   document.getElementById('pvrSub').innerHTML='Ranked by the <b>gap</b>: rent growth minus price change '+(PVRWIN?('over the last '+PVRWIN+' years ('+(GROWTH_CY-PVRWIN)+' to '+GROWTH_CY+')'):'since each market&rsquo;s last price peak')+', in percentage points. '+
     (PVRWIN?'<b>Price fell</b> marks markets whose price is lower now than at the start of the window. ':'')+
-    (list.some(r=>r.shade)?'<span class="pvr-shadekey"></span><b>Shaded rows</b> sit in the chart&rsquo;s highlighted corner ('+(PVRSCALE==='total'&&!PVRWIN?'price down most, rent up most':'price down, rent up')+'). ':'')+
+    (list.some(r=>r.shade)?'<span class="pvr-shadekey"></span><b>Shaded rows</b> sit in the chart&rsquo;s highlighted corner ('+'price down, rent up'+'). ':'')+
     'The price and rent figures follow the chart&rsquo;s <b>'+(PY?'Per year':'Total')+'</b> switch: '+(PY?'average growth a year over the span, the dots&rsquo; position':'total change over the span')+'. '+
     '<b>Gap / yr</b> puts stalls of different lengths on one footing: the compound rate a year at which rent has outrun price (the rise in gross yield each year). '+
     '<b>Median now</b> is the latest 3-month median price ('+META.mon+') and weekly asking rent; <b>gross yield</b> = weekly rent &times; 52 &divide; price, now and in the peak year. <b>Last peak</b> is the year price last peaked, with the median price and weekly rent that year. '+
