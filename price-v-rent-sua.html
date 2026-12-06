@@ -915,6 +915,18 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .pvr-ysvg .qf,.pvr-ysvg .ax.mid{paint-order:stroke;stroke:var(--surface);stroke-width:3px}
 .pvr-ytable td:nth-child(n+3){white-space:nowrap}
 .pvr-yplot{display:flex;flex-direction:column;gap:8px;min-width:0}
+/* layout A again (7 Dec 2026): ranking in its own column beside the chart; selected area = chart left, figures right */
+#pane-pvr .pvr-ywrap.has-rank{display:grid;grid-template-columns:minmax(0,1fr) minmax(520px,600px);gap:18px;align-items:stretch}
+#pane-pvr .pvr-ywrap.has-rank .pvr-yfloat{position:static;width:auto;max-height:none;contain:size;box-shadow:none;border-radius:12px;padding:0 12px 12px}
+#pane-pvr .pvr-ywrap.has-rank .pvr-yfhead{cursor:default}
+#pane-pvr .pvr-ywrap.has-rank .pvr-yscroll{overflow:auto}
+@media(max-width:1180px){#pane-pvr .pvr-ywrap.has-rank{grid-template-columns:minmax(0,1fr)}#pane-pvr .pvr-ywrap.has-rank .pvr-yfloat{contain:none}#pane-pvr .pvr-ywrap.has-rank .pvr-yscroll{max-height:520px}}
+#pane-pvr .pvr-chartcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:16px 24px;align-items:start}
+#pane-pvr .pvr-chartcard>.pvr-select{grid-column:1/-1}
+#pane-pvr .pvr-chartcard #pvrSel{border-top:0;padding-top:0;border-left:1px solid var(--border);padding-left:22px;align-self:stretch}
+#pane-pvr .pvr-chartcard .pvr-tiles.pvr-tiles4{flex:1 1 100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+#pane-pvr .pvr-chartcard .pvr-selid{flex:1 1 100%}
+@media(max-width:1000px){#pane-pvr .pvr-chartcard{grid-template-columns:minmax(0,1fr)}#pane-pvr .pvr-chartcard #pvrSel{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:16px}}
 .pvr-sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:10px}
 .pvr-sechead h2{margin:0;font-size:20px;font-weight:800;color:var(--text)}
 .pvr-sechead p{margin:0;font-size:13.5px;color:var(--text-dim)}
@@ -1696,7 +1708,7 @@ function renderPVRYield(){
   // scatter (Shaene 2 Dec): price change across, rent change up, over the same years. On the diagonal rent and price grew
   // alike, so the yield is unchanged; above it the yield rose (the further above, the bigger the rise); left of zero the
   // price fell. Dot colour = yield now, in five bands of these areas (darker = higher).
-  const W=1040,H=500,L=56,R=18,T=32,B=46, PX=rows.map(r=>r.pc).concat([0]), RY=rows.map(r=>r.rc).concat([0]);
+  const W=PVRYHIDE?1040:780,H=PVRYHIDE?500:540,L=56,R=18,T=32,B=46, PX=rows.map(r=>r.pc).concat([0]), RY=rows.map(r=>r.rc).concat([0]);
   const nice=span=>{ const raw=span/6, m=Math.pow(10,Math.floor(Math.log10(raw))); return [1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw); };
   const xt=nice(Math.max(...PX)-Math.min(...PX)), x0=Math.floor(Math.min(...PX)/xt)*xt, x1=Math.ceil(Math.max(...PX)/xt)*xt;
   const yt=nice(Math.max(...RY)-Math.min(...RY)), ya=Math.floor(Math.min(...RY)/yt)*yt, yb=Math.ceil(Math.max(...RY)/yt)*yt;
@@ -1713,12 +1725,12 @@ function renderPVRYield(){
   if(x0<0&&yb>0&&X(0)-X(x0)>120) s+='<text x="'+(X(x0)+8)+'" y="'+(Y(0)-8)+'" class="qt sm">Price down, rent up</text>';
   s+='<text x="'+((L+W-R)/2)+'" y="'+(H-6)+'" text-anchor="middle" class="axt">Price change</text><text transform="translate(14,'+((T+H-B)/2)+') rotate(-90)" text-anchor="middle" class="axt">Rent change</text>';
   const lab=new Set(up.slice().sort((a,b)=>b.chg-a.chg).slice(0,6).concat(both.slice().sort((a,b)=>b.y1-a.y1).slice(0,3)).map(r=>r.l)); lab.add(cur);
-  const LP={}, LBX=[]; [cur].concat([...lab].filter(l=>l!==cur)).forEach(l=>{ const r=rows.find(x=>x.l===l); if(!r) return;
+  const LP={}, LBX=[]; rows.filter(r=>r.l===cur||lab.has(r.l)).forEach(r=>{ const x=X(r.pc), y=Y(r.rc), q=RAD[band(r.y1)]+(r.l===cur?7:1); LBX.push([x-q,y-q,x+q,y+q]); }); [cur].concat([...lab].filter(l=>l!==cur)).forEach(l=>{ const r=rows.find(x=>x.l===l); if(!r) return;
     const x=X(r.pc), y=Y(r.rc), w=pvrNm(l).length*7.4+6, k=band(r.y1), rr=RAD[k]+(l===cur?1.5:0), right=x>W-160;
-    const C=[[x+rr+5,y+4,'start'],[x-rr-5,y+4,'end'],[x,y-rr-6,'middle'],[x,y+rr+15,'middle']];
+    const C=[[x+rr+5,y+4,'start'],[x-rr-5,y+4,'end'],[x,y-rr-6,'middle'],[x,y+rr+15,'middle'],[x-rr-5,y-12,'end'],[x+rr+5,y-12,'start'],[x-rr-5,y+20,'end'],[x+rr+5,y+20,'start'],[x,y-rr-22,'middle'],[x,y+rr+31,'middle']];
     if(right) C.unshift(C.splice(1,1)[0]); if(l===cur) C.unshift([x,y+26,'middle']);
     const bx=c=>{ const x0=c[2]==='start'?c[0]:c[2]==='end'?c[0]-w:c[0]-w/2; return [x0,c[1]-13,x0+w,c[1]+5]; };
-    const hit=b=>LBX.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+    const hit=b=>b[0]<2||b[2]>W-2||LBX.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
     const c=C.find(c=>!hit(bx(c)))||C[0]; LBX.push(bx(c)); LP[l]=c; });
   rows.slice().sort((a,b)=>(a.l===cur)-(b.l===cur)||(lab.has(a.l)-lab.has(b.l))).forEach(r=>{ const cx=X(r.pc).toFixed(1), cy=Y(r.rc).toFixed(1), right=X(r.pc)>W-160, k=band(r.y1);
     s+='<g class="pvr-ydot'+(r.l===cur?' on':'')+'" data-l="'+r.l+'" tabindex="0"><title>'+pvrNm(r.l)+': price '+sg(r.pc).replace('&minus;','-')+', rent '+sg(r.rc).replace('&minus;','-')+'. Yield '+pc(r.y0)+' in '+r.yr0+', '+pc(r.y1)+' now ('+pts(r.chg).replace('&minus;','-')+').</title>'+
@@ -1743,7 +1755,7 @@ function renderPVRYield(){
     '<p class="pvr-ynote pvr-ykey"><span class="kl"></span>Price fell <span class="kr"></span>Rent rose <span class="kg"></span>Rent rise matched by price, '+(PVRWIN?'over '+PVRWIN+' years':'since the price peak')+'</p>'+
     '<div class="scroll pvr-yscroll"><table class="calc pvr-ytable"><thead><tr><th>#</th><th>Area</th><th class="rl">Price v rent</th>'+(NM?'<th>Normal '+PVRN0+'&ndash;'+(PVRN1%100)+'</th><th>Now</th><th>v normal, pts</th>':'<th>Yield '+thY+'</th><th>Now</th><th>Change, pts</th>')+'</tr></thead><tbody>'+(bm?tr(bm):'')+shown.map(tr).join('')+'</tbody></table></div>'+
     (sorted.length>12?'<button class="pvr-btn" id="pvrYMore" type="button">'+(PVRYALL?'Show top 12':'Show all '+sorted.length)+'</button>':'');
-  box.innerHTML=h+'<div class="pvr-ywrap"><div class="pvr-yplot">'+leg+s+'<p class="pvr-mapnote">Above the dashed line rent grew faster than price, so the yield rose: the further above, the bigger the rise. Shaded: price fell while rent rose. Bigger dots yield more now. Hover a dot for its figures; click to select it.'+(PVRWIN?'':' Areas still at their price peak have nothing to compare, so are left out.')+'</p></div>'+(PVRYHIDE?'<button type="button" class="pvr-yshow" id="pvrYShow">Show ranking</button>':('<aside class="pvr-yfloat" id="pvrYFloat" aria-label="Ranking"'+(PVRYPOS?' style="left:'+PVRYPOS.x+'px;top:'+PVRYPOS.y+'px;right:auto"':'')+'><div class="pvr-yfhead" id="pvrYDrag"><b>Ranking</b><span class="pvr-yfhint">drag to move</span><button type="button" class="pvr-yhide" id="pvrYHide">Hide</button></div>'+t+'</aside>'))+'</div>';
+  box.innerHTML=h+'<div class="pvr-ywrap'+(PVRYHIDE?'':' has-rank')+'"><div class="pvr-yplot">'+leg+s+'<p class="pvr-mapnote">Above the dashed line rent grew faster than price, so the yield rose: the further above, the bigger the rise. Shaded: price fell while rent rose. Bigger dots yield more now. Hover a dot for its figures; click to select it.'+(PVRWIN?'':' Areas still at their price peak have nothing to compare, so are left out.')+'</p></div>'+(PVRYHIDE?'<button type="button" class="pvr-yshow" id="pvrYShow">Show ranking</button>':('<aside class="pvr-yfloat" id="pvrYFloat" aria-label="Ranking"><div class="pvr-yfhead" id="pvrYDrag"><b>Ranking</b><button type="button" class="pvr-yhide" id="pvrYHide">Hide</button></div>'+t+'</aside>'))+'</div>';
   box.querySelectorAll('#pvrYSort button').forEach(b=>b.onclick=()=>{ PVRYS=b.dataset.v; renderPVRYield(); });
   const m=document.getElementById('pvrYMore'); if(m) m.onclick=()=>{ PVRYALL=!PVRYALL; renderPVRYield(); };
   { const hb=document.getElementById('pvrYHide'), sb=document.getElementById('pvrYShow');
