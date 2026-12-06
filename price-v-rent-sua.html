@@ -915,6 +915,48 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .pvr-ysvg .qf,.pvr-ysvg .ax.mid{paint-order:stroke;stroke:var(--surface);stroke-width:3px}
 .pvr-ytable td:nth-child(n+3){white-space:nowrap}
 .pvr-yplot{display:flex;flex-direction:column;gap:8px;min-width:0}
+/* four categories card (7 Dec 2026) */
+#pane-pvr .pvr-qbar{display:flex;height:34px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;margin-top:12px}
+#pane-pvr .pvr-qbar>div{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#pane-pvr .pvr-qbar .rh{background:var(--teal);color:#fff}
+#pane-pvr .pvr-qbar .rl{background:rgba(0,161,180,.3);color:var(--text)}
+#pane-pvr .pvr-qbar .fh{background:rgba(120,123,128,.32);color:var(--text)}
+#pane-pvr .pvr-qbar .fl{background:rgba(120,123,128,.14);color:var(--text-dim)}
+#pane-pvr .pvr-qgrid{display:grid;grid-template-columns:110px repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;align-items:start}
+#pane-pvr .pvr-qgrid .ch{font-size:13px;font-weight:800;color:var(--text);padding:0 4px}
+#pane-pvr .pvr-qgrid .ch span{font-weight:500;color:var(--text-dim)}
+#pane-pvr .pvr-qgrid .rhd{font-size:13px;font-weight:800;color:var(--text);padding-top:18px}
+#pane-pvr .pvr-qgrid .rhd span{display:block;margin-top:4px;font-size:12px;font-weight:500;color:var(--text-dim)}
+#pane-pvr .pvr-qbox{border:1px solid var(--border);border-radius:12px;padding:14px 14px 12px;background:var(--surface);min-width:0;align-self:stretch}
+#pane-pvr .pvr-qbox.q-rh{border:2px solid var(--teal);background:rgba(0,161,180,.07)}
+#pane-pvr .pvr-qbox .qn{display:flex;align-items:baseline;gap:10px;padding:0 4px}
+#pane-pvr .pvr-qbox .qn b{font-size:30px;font-weight:800;color:var(--text);line-height:1.1}
+#pane-pvr .pvr-qbox .qn span{font-size:14px;font-weight:700;color:var(--text)}
+#pane-pvr .pvr-qbox p{margin:2px 4px 10px;font-size:12.5px;color:var(--text-dim);line-height:1.45}
+#pane-pvr .pvr-qbox ul{list-style:none;margin:0;padding:0}
+#pane-pvr .pvr-qbox li,#pane-pvr .pvr-qbox .qh{display:grid;grid-template-columns:10px minmax(0,1fr) 50px 74px;gap:8px;align-items:center;padding:7px 6px}
+#pane-pvr .pvr-qbox .qh{padding-top:0;padding-bottom:4px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-faint)}
+#pane-pvr .pvr-qbox .qh span:nth-child(n+3){text-align:right}
+#pane-pvr .pvr-qbox li{border-top:1px solid var(--border);font-size:13px;color:var(--text);cursor:pointer;border-radius:6px;min-height:36px;box-sizing:border-box}
+#pane-pvr .pvr-qbox li:hover,#pane-pvr .pvr-qbox li:focus-visible{background:rgba(0,161,180,.1);outline:none}
+#pane-pvr .pvr-qbox li:focus-visible{box-shadow:inset 0 0 0 2px var(--teal)}
+#pane-pvr .pvr-qbox li.cur{background:rgba(0,161,180,.18)}
+#pane-pvr .pvr-qbox li b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pane-pvr .pvr-qbox li em{font-style:normal;font-weight:500;font-size:11.5px;color:var(--text-dim)}
+#pane-pvr .pvr-qbox li span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pane-pvr .pvr-qbox li span.y{font-weight:700}
+#pane-pvr .pvr-qbox li span.up{color:var(--teal);font-weight:700}
+#pane-pvr .pvr-qbox li span.dn{color:var(--text-dim);font-weight:600}
+#pane-pvr .pvr-quadcard i.d{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+#pane-pvr .pvr-quadcard i.d.metro{background:var(--teal)}
+#pane-pvr .pvr-quadcard i.d.near{background:var(--orange)}
+#pane-pvr .pvr-quadcard i.d.far{background:var(--text-faint)}
+#pane-pvr .pvr-qbox .qe{padding:10px 4px;font-size:13px;color:var(--text-faint)}
+#pane-pvr .pvr-qmore{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--teal);background:var(--surface);color:var(--teal);border-radius:999px;padding:6px 16px;min-height:36px;margin:10px 4px 0;cursor:pointer}
+#pane-pvr .pvr-qmore:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#pane-pvr .pvr-qfoot{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;font-size:12.5px;color:var(--text-dim)}
+#pane-pvr .pvr-qfoot .lg{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:760px){#pane-pvr .pvr-qgrid{grid-template-columns:minmax(0,1fr)}#pane-pvr .pvr-qgrid>div:first-child,#pane-pvr .pvr-qgrid .ch,#pane-pvr .pvr-qgrid .rhd{display:none}}
 /* layout A again (7 Dec 2026): ranking in its own column beside the chart; selected area = chart left, figures right */
 #pane-pvr .pvr-ywrap.has-rank{display:grid;grid-template-columns:minmax(0,1fr) minmax(520px,600px);gap:18px;align-items:stretch}
 #pane-pvr .pvr-ywrap.has-rank .pvr-yfloat{position:static;width:auto;max-height:none;contain:size;box-shadow:none;border-radius:12px;padding:0 12px 12px}
@@ -980,6 +1022,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
       </section>
       <div class="pvr-kpis" id="pvrKpis" aria-live="polite"></div>
       <section class="pvr-card pvr-yieldcard" id="pvrYield" aria-label="Gross yield then and now"></section>
+      <section class="pvr-card pvr-quadcard" id="pvrQuad" aria-label="Four categories"></section>
       <div class="pvr-sechead" hidden><h2>Price v rent</h2><p>What moved each yield: price and rent change over the same years. Where rent outran price, the yield rose.</p></div>
       <div class="pvr-explore" hidden>
         <div class="pvr-right">
@@ -1671,6 +1714,44 @@ function renderPVR(){
   renderPVRYield();
   const t=document.getElementById('pvrTitle'); if(t) t.textContent=pvrNm(cur)+' — year-on-year price and rent growth';
 }
+/* ---- Four categories (Shaene, 7 Dec 2026): the yield chart's areas listed in boxes instead of plotted, like mockup F.
+   Split at yield change 0 (the dashed line on the chart) and the middle area's yield now (median of the areas shown). ---- */
+const PVRQALL={};
+function renderPVRQuad(){
+  const box=document.getElementById('pvrQuad'); if(!box) return;
+  const seg=GSEG, segW=seg==='house'?'house':'unit', cur=pvrLGA(), {bm,rows}=pvrYieldIn(seg);
+  const span=PVRWIN?('over '+PVRWIN+' years ('+(GROWTH_CY-PVRWIN)+'&ndash;'+GROWTH_CY+')'):'since each area&rsquo;s price peak';
+  let h='<div class="pvr-cardhead"><h3>Four categories</h3><span class="pvr-hint">'+segW+'s, '+span+'</span></div>';
+  if(!rows.length){ box.innerHTML=h+'<div class="pvr-empty">'+(PVRWIN?'No area here has a full price and rent record for the window.':'No area here has passed a price peak yet. Pick a number of years instead.')+'</div>'; return; }
+  const ys=rows.map(r=>r.y1).sort((a,b)=>a-b), n=ys.length, mid=n%2?ys[(n-1)/2]:(ys[n/2-1]+ys[n/2])/2;
+  const pc=v=>v.toFixed(1)+'%', pts=v=>(v>0?'+':v<0?'&minus;':'')+(v!==0&&Math.abs(v)<0.005?'&lt;0.01':Math.abs(v).toFixed(Math.abs(v)<0.095&&v!==0?2:1))+' pts';
+  const Q=[
+    {k:'rh',b:'rising, higher',t:'Rising and already high',d:'The shortlist: income improving from a good starting point. Sorted by yield now.',f:r=>r.chg>0&&r.y1>=mid,s:(a,b)=>b.y1-a.y1},
+    {k:'rl',b:'rising, lower',t:'Rising from a low base',d:'Improving, but still below the middle area. Sorted by the size of the rise.',f:r=>r.chg>0&&r.y1<mid,s:(a,b)=>b.chg-a.chg},
+    {k:'fh',b:'falling, higher',t:'High but slipping',d:'Still a good yield, but price has outrun rent. Sorted by yield now.',f:r=>r.chg<=0&&r.y1>=mid,s:(a,b)=>b.y1-a.y1},
+    {k:'fl',b:'falling, lower',t:'Falling from a low base',d:'Price outran rent from an already low yield. Sorted by the size of the fall.',f:r=>r.chg<=0&&r.y1<mid,s:(a,b)=>a.chg-b.chg}];
+  Q.forEach(q=>q.rows=rows.filter(q.f).sort(q.s));
+  const qOf=r=>Q.find(q=>q.f(r));
+  const bar='<div class="pvr-qbar" role="img" aria-label="'+Q.map(q=>q.rows.length+' '+q.b).join(', ')+'">'+Q.filter(q=>q.rows.length).map(q=>'<div class="'+q.k+'" style="flex:'+q.rows.length+' 1 0" title="'+q.rows.length+' '+q.b+'">'+q.rows.length+' '+q.b+'</div>').join('')+'</div>';
+  const li=r=>{ const R=REGIONS[r.l]; return '<li data-l="'+r.l+'" tabindex="0" role="button"'+(r.l===cur?' class="cur" aria-current="true"':'')+' title="'+pvrNm(r.l)+': yield '+pc(r.y0)+' then, '+pc(r.y1)+' now; price '+(r.pc>0?'+':'')+r.pc.toFixed(1)+'%, rent '+(r.rc>0?'+':'')+r.rc.toFixed(1)+'%">'+
+      '<i class="d '+r.area+'"></i><b>'+pvrNm(r.l)+(R?' <em>'+R.st+'</em>':'')+'</b><span class="y">'+pc(r.y1)+'</span><span class="'+(r.chg>0?'up':'dn')+'">'+pts(r.chg)+'</span></li>'; };
+  const SHOW=10;
+  const qbox=q=>{ const all=!!PVRQALL[q.k], L=all?q.rows:q.rows.slice(0,SHOW);
+    return '<section class="pvr-qbox q-'+q.k+'" aria-label="'+q.t+'"><div class="qn"><b>'+q.rows.length+'</b><span>'+q.t+'</span></div><p>'+q.d+'</p>'+
+      (q.rows.length?'<div class="qh"><span></span><span>Area</span><span>Now</span><span>Change</span></div><ul>'+L.map(li).join('')+'</ul>':'<div class="qe">None here.</div>')+
+      (q.rows.length>SHOW?'<button type="button" class="pvr-qmore" data-q="'+q.k+'">'+(all?'Show top '+SHOW:'Show all '+q.rows.length)+'</button>':'')+'</section>'; };
+  const rowh=(t,sub)=>'<div class="rhd">'+t+'<span>'+sub+'</span></div>';
+  h+='<p class="pvr-ylede">The areas on the chart above, listed instead of plotted. Rows split at <b>no change in yield</b> (the dashed line); columns split at the <b>middle area&rsquo;s yield now, '+pc(mid)+'</b>.</p>'+bar+
+    '<div class="pvr-qgrid"><div></div><div class="ch">Higher yield <span>('+pc(mid)+' or more now)</span></div><div class="ch">Lower yield <span>(under '+pc(mid)+' now)</span></div>'+
+    rowh('Yield rose',PVRWIN?'over '+PVRWIN+' yrs':'since the peak')+qbox(Q[0])+qbox(Q[1])+
+    rowh('Yield fell',PVRWIN?'over '+PVRWIN+' yrs':'since the peak')+qbox(Q[2])+qbox(Q[3])+'</div>'+
+    '<p class="pvr-qfoot"><span class="lg"><i class="d metro"></i>Capital city</span><span class="lg"><i class="d near"></i>Regional, 50,000+ people</span><span class="lg"><i class="d far"></i>Regional, under 50,000</span>'+
+    (bm?'<span>All urban areas together: '+pc(bm.y1)+' now, '+pts(bm.chg)+' ('+qOf(bm).b+').</span>':'')+'<span>Click an area to see it below.</span></p>';
+  box.innerHTML=h;
+  box.querySelectorAll('.pvr-qmore').forEach(b=>b.onclick=()=>{ PVRQALL[b.dataset.q]=!PVRQALL[b.dataset.q]; renderPVRQuad(); const nb=box.querySelector('.pvr-qmore[data-q="'+b.dataset.q+'"]'); if(nb) nb.focus(); });
+  box.querySelectorAll('li[data-l]').forEach(el=>{ el.onclick=()=>pvrGo(el.dataset.l); el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pvrGo(el.dataset.l); } }; });
+}
+
 /* ---- Gross yield then and now ---- */
 let PVRYS='chg', PVRYALL=false, PVRYHIDE=false, PVRYPOS=null;   // ranking panel: hidden?, dragged position
 const PVRN0=2011, PVRN1=2020;   // the 'normal' yield years: the decade before the 2021-22 boom (Shaene, 3 Dec 2026)
@@ -1694,6 +1775,7 @@ function pvrYieldIn(seg){
   return {bm:all.find(r=>r.bench), rows:all.filter(r=>!r.bench&&!r.thin&&inArea(r)), thin:all.filter(r=>!r.bench&&r.thin&&inArea(r)).length};
 }
 function renderPVRYield(){
+  renderPVRQuad();
   const box=document.getElementById('pvrYield'); if(!box) return;
   const seg=GSEG, segW=seg==='house'?'house':'unit', cur=pvrLGA(), {bm,rows,thin}=pvrYieldIn(seg);
   const span=PVRWIN?('over the last '+PVRWIN+' years ('+(GROWTH_CY-PVRWIN)+' to '+GROWTH_CY+')'):'since each area&rsquo;s last price peak';
