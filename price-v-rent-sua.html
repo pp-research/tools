@@ -934,19 +934,22 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pane-pvr .pvr-qbox .qn span{font-size:14px;font-weight:700;color:var(--text)}
 #pane-pvr .pvr-qbox p{margin:2px 4px 10px;font-size:12.5px;color:var(--text-dim);line-height:1.45}
 #pane-pvr .pvr-qbox ul{list-style:none;margin:0;padding:0}
-#pane-pvr .pvr-qbox li,#pane-pvr .pvr-qbox .qh{display:grid;grid-template-columns:10px minmax(0,1fr) 50px 74px;gap:8px;align-items:center;padding:7px 6px}
+#pane-pvr .pvr-qbox li,#pane-pvr .pvr-qbox .qh{display:grid;grid-template-columns:10px minmax(0,1fr) 124px 46px 70px;gap:8px;align-items:center;padding:7px 6px}
 #pane-pvr .pvr-qbox .qh{padding-top:0;padding-bottom:4px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-faint)}
-#pane-pvr .pvr-qbox .qh span:nth-child(n+3){text-align:right}
+#pane-pvr .pvr-qbox .qh span:nth-child(n+4){text-align:right}
+#pane-pvr .pvr-qbox .qh span.rl{text-align:center}
+#pane-pvr .pvr-qbox li>span.rl{display:flex;justify-content:center}
+#pane-pvr .pvr-qfoot .pvr-ykey{margin:0;display:inline-flex;align-items:center;gap:6px}
 #pane-pvr .pvr-qbox li{border-top:1px solid var(--border);font-size:13px;color:var(--text);cursor:pointer;border-radius:6px;min-height:36px;box-sizing:border-box}
 #pane-pvr .pvr-qbox li:hover,#pane-pvr .pvr-qbox li:focus-visible{background:rgba(0,161,180,.1);outline:none}
 #pane-pvr .pvr-qbox li:focus-visible{box-shadow:inset 0 0 0 2px var(--teal)}
 #pane-pvr .pvr-qbox li.cur{background:rgba(0,161,180,.18)}
 #pane-pvr .pvr-qbox li b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pane-pvr .pvr-qbox li em{font-style:normal;font-weight:500;font-size:11.5px;color:var(--text-dim)}
-#pane-pvr .pvr-qbox li span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-#pane-pvr .pvr-qbox li span.y{font-weight:700}
-#pane-pvr .pvr-qbox li span.up{color:var(--teal);font-weight:700}
-#pane-pvr .pvr-qbox li span.dn{color:var(--text-dim);font-weight:600}
+#pane-pvr .pvr-qbox li>span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pane-pvr .pvr-qbox li>span.y{font-weight:700}
+#pane-pvr .pvr-qbox li>span.up{color:var(--teal);font-weight:700}
+#pane-pvr .pvr-qbox li>span.dn{color:var(--text-dim);font-weight:600}
 #pane-pvr .pvr-quadcard i.d{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 #pane-pvr .pvr-quadcard i.d.metro{background:var(--teal)}
 #pane-pvr .pvr-quadcard i.d.near{background:var(--orange)}
@@ -1725,6 +1728,10 @@ function renderPVRQuad(){
   if(!rows.length){ box.innerHTML=h+'<div class="pvr-empty">'+(PVRWIN?'No area here has a full price and rent record for the window.':'No area here has passed a price peak yet. Pick a number of years instead.')+'</div>'; return; }
   const ys=rows.map(r=>r.y1).sort((a,b)=>a-b), n=ys.length, mid=n%2?ys[(n-1)/2]:(ys[n/2-1]+ys[n/2])/2;
   const pc=v=>v.toFixed(1)+'%', pts=v=>(v>0?'+':v<0?'&minus;':'')+(v!==0&&Math.abs(v)<0.005?'&lt;0.01':Math.abs(v).toFixed(Math.abs(v)<0.095&&v!==0?2:1))+' pts';
+  const MV=rows.map(r=>Math.max(Math.abs(r.pc),Math.abs(r.rc))).sort((a,b)=>a-b), rsc=60/Math.max(1,MV[Math.floor((MV.length-1)*0.9)]||1), bw=v=>Math.min(60,v*rsc).toFixed(1), f1=v=>(v>0?'+':v<0?'&minus;':'')+Math.abs(v).toFixed(1)+'%';
+  const ruler=r=>'<div class="pvr-div2 pvr-yrule"><div class="nums"><span class="lv'+(r.pc>0?' up':'')+'">'+f1(r.pc)+'</span><span class="rv">'+f1(r.rc)+'</span></div>'+
+    '<div class="pvr-div"><span class="l"><i style="width:'+bw(Math.max(0,-r.pc))+'px"></i></span><span class="z"></span><span class="r">'+
+    (r.rc>0?'<i style="width:'+bw(r.rc)+'px">'+(r.pc>0?'<b style="width:'+bw(Math.min(r.pc,r.rc))+'px"></b>':'')+'</i>':'')+'</span></div></div>';
   const Q=[
     {k:'rh',b:'rising, higher',t:'Rising and already high',d:'The shortlist: income improving from a good starting point. Sorted by yield now.',f:r=>r.chg>0&&r.y1>=mid,s:(a,b)=>b.y1-a.y1},
     {k:'rl',b:'rising, lower',t:'Rising from a low base',d:'Improving, but still below the middle area. Sorted by the size of the rise.',f:r=>r.chg>0&&r.y1<mid,s:(a,b)=>b.chg-a.chg},
@@ -1734,18 +1741,18 @@ function renderPVRQuad(){
   const qOf=r=>Q.find(q=>q.f(r));
   const bar='<div class="pvr-qbar" role="img" aria-label="'+Q.map(q=>q.rows.length+' '+q.b).join(', ')+'">'+Q.filter(q=>q.rows.length).map(q=>'<div class="'+q.k+'" style="flex:'+q.rows.length+' 1 0" title="'+q.rows.length+' '+q.b+'">'+q.rows.length+' '+q.b+'</div>').join('')+'</div>';
   const li=r=>{ const R=REGIONS[r.l]; return '<li data-l="'+r.l+'" tabindex="0" role="button"'+(r.l===cur?' class="cur" aria-current="true"':'')+' title="'+pvrNm(r.l)+': yield '+pc(r.y0)+' then, '+pc(r.y1)+' now; price '+(r.pc>0?'+':'')+r.pc.toFixed(1)+'%, rent '+(r.rc>0?'+':'')+r.rc.toFixed(1)+'%">'+
-      '<i class="d '+r.area+'"></i><b>'+pvrNm(r.l)+(R?' <em>'+R.st+'</em>':'')+'</b><span class="y">'+pc(r.y1)+'</span><span class="'+(r.chg>0?'up':'dn')+'">'+pts(r.chg)+'</span></li>'; };
+      '<i class="d '+r.area+'"></i><b>'+pvrNm(r.l)+(R?' <em>'+R.st+'</em>':'')+'</b><span class="rl">'+ruler(r)+'</span><span class="y">'+pc(r.y1)+'</span><span class="'+(r.chg>0?'up':'dn')+'">'+pts(r.chg)+'</span></li>'; };
   const SHOW=10;
   const qbox=q=>{ const all=!!PVRQALL[q.k], L=all?q.rows:q.rows.slice(0,SHOW);
     return '<section class="pvr-qbox q-'+q.k+'" aria-label="'+q.t+'"><div class="qn"><b>'+q.rows.length+'</b><span>'+q.t+'</span></div><p>'+q.d+'</p>'+
-      (q.rows.length?'<div class="qh"><span></span><span>Area</span><span>Now</span><span>Change</span></div><ul>'+L.map(li).join('')+'</ul>':'<div class="qe">None here.</div>')+
+      (q.rows.length?'<div class="qh"><span></span><span>Area</span><span class="rl">Price v rent</span><span>Now</span><span>Change</span></div><ul>'+L.map(li).join('')+'</ul>':'<div class="qe">None here.</div>')+
       (q.rows.length>SHOW?'<button type="button" class="pvr-qmore" data-q="'+q.k+'">'+(all?'Show top '+SHOW:'Show all '+q.rows.length)+'</button>':'')+'</section>'; };
   const rowh=(t,sub)=>'<div class="rhd">'+t+'<span>'+sub+'</span></div>';
   h+='<p class="pvr-ylede">The areas on the chart above, listed instead of plotted. Rows split at <b>no change in yield</b> (the dashed line); columns split at the <b>middle area&rsquo;s yield now, '+pc(mid)+'</b>.</p>'+bar+
     '<div class="pvr-qgrid"><div></div><div class="ch">Higher yield <span>('+pc(mid)+' or more now)</span></div><div class="ch">Lower yield <span>(under '+pc(mid)+' now)</span></div>'+
     rowh('Yield rose',PVRWIN?'over '+PVRWIN+' yrs':'since the peak')+qbox(Q[0])+qbox(Q[1])+
     rowh('Yield fell',PVRWIN?'over '+PVRWIN+' yrs':'since the peak')+qbox(Q[2])+qbox(Q[3])+'</div>'+
-    '<p class="pvr-qfoot"><span class="lg"><i class="d metro"></i>Capital city</span><span class="lg"><i class="d near"></i>Regional, 50,000+ people</span><span class="lg"><i class="d far"></i>Regional, under 50,000</span>'+
+    '<p class="pvr-qfoot"><span class="pvr-ykey"><span class="kl"></span>Price fell <span class="kr"></span>Rent rose <span class="kg"></span>Rent rise matched by price</span><span class="lg"><i class="d metro"></i>Capital city</span><span class="lg"><i class="d near"></i>Regional, 50,000+ people</span><span class="lg"><i class="d far"></i>Regional, under 50,000</span>'+
     (bm?'<span>All urban areas together: '+pc(bm.y1)+' now, '+pts(bm.chg)+' ('+qOf(bm).b+').</span>':'')+'<span>Click an area to see it below.</span></p>';
   box.innerHTML=h;
   box.querySelectorAll('.pvr-qmore').forEach(b=>b.onclick=()=>{ PVRQALL[b.dataset.q]=!PVRQALL[b.dataset.q]; renderPVRQuad(); const nb=box.querySelector('.pvr-qmore[data-q="'+b.dataset.q+'"]'); if(nb) nb.focus(); });
