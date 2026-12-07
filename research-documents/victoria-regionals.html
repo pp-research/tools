@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Victoria regionals: Bendigo, Ballarat and Geelong | Research documents</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a desk with A4 sheets, as in a word processor. The paper is always white with dark ink so the page
+   matches its PDF; only the desk and the bar above it follow the viewer's light or dark setting.
+   Each <article class="sheet"> is one A4 page. Export PDF prints the sheets, one per page. */
+:root {
+  --desk: #EDF0F2; --bar: #FFFFFF; --bar-ink: #171B24; --bar-muted: #63666A; --bar-line: #D9D9D6;
+  --paper: #FFFFFF; --ink: #171B24; --ink-2: #3C424D; --muted: #63666A; --line: #D9D9D6; --grid: #E8EAEC;
+  --teal: #00A0B4; --teal-text: #007C8C; --on-ink: #FFFFFF;
+  --note-bg: #F2F3F5; --c-debt: #00A0B4; --c-state: #7B4FC9; --c-council: #E08A00; --c-price: #F59700; --c-fail: #8C2C8C; --c-build: #E72347; --c-rate: #171B24; --c-unemp: #63666A; --c-cap: #00A0B4; --c-young: #7B4FC9; --c-gov: #171B24; --c-reg: #8E9196; --c-auto: #E72347; --c-aug: #00A0B4; --c-other: #63666A; --c-syd: #00A0B4; --c-mel: #171B24; --c-appr: #00A0B4; --c-hh: #171B24; --eyebrow: #8E9196; --axis: #9CA0A6; --tip-shadow: 0 6px 20px rgba(23, 27, 36, .14);
+  --sheet-shadow: 0 1px 3px rgba(23, 27, 36, .22), 0 6px 16px rgba(23, 27, 36, .10);
+  --ui: "Montserrat", "Segoe UI", Arial, sans-serif; --doc: Arial, Helvetica, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --desk: #12151B; --bar: #1D222C; --bar-ink: #EEF1F3; --bar-muted: #A9AEB4; --bar-line: #343B48;
+    --sheet-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 6px 16px rgba(0, 0, 0, .4); }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding-top: var(--bar-h, 60px); background: var(--desk); color: var(--bar-ink); font-family: var(--ui); font-size: 15px; line-height: 1.5; }
+
+/* bar above the document (screen only). Fixed, so it stays put when a zoomed page scrolls sideways; the script keeps --bar-h at its height */
+.docbar { position: fixed; top: 0; left: 0; right: 0; z-index: 15; background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--bar-line); }
+.docbar .in { max-width: 1040px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.dhead { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dicon { flex: none; width: 22px; height: 28px; border-radius: 3px; background-color: var(--teal-text);
+  background-image: linear-gradient(var(--bar), var(--bar)), linear-gradient(var(--bar), var(--bar)), linear-gradient(var(--bar), var(--bar));
+  background-size: 12px 2px, 12px 2px, 8px 2px; background-position: 5px 9px, 5px 14px, 5px 19px; background-repeat: no-repeat; }
+.dtxt { min-width: 0; }
+.dname { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.dmeta { font-size: 12.5px; color: var(--bar-muted); line-height: 1.4; }
+.dmeta a { color: inherit; }
+.dmeta a:hover { color: var(--teal-text); }
+.dact { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; margin-left: auto; }
+#doc-msg { font-size: 12.5px; color: var(--bar-muted); max-width: 46ch; text-align: right; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--teal-text); background: var(--teal-text); color: var(--on-ink); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--bar-ink); border-color: var(--bar-line); }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost:hover { border-color: var(--teal-text); filter: none; }
+.btn:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
+.zoomsel { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 8px 8px 12px; border-radius: 6px; border: 1px solid var(--bar-line); background: var(--bar); color: var(--bar-ink); cursor: pointer; }
+.zoomsel:hover { border-color: var(--teal-text); }
+.zoomsel:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
+
+/* contents panel down the left (screen only). The script writes one entry per heading, so it follows the text.
+   On a wide window it is always shown beside the paper; on a narrow one the Contents button in the bar opens it. */
+.toc { position: fixed; z-index: 12; left: 0; top: var(--bar-h, 60px); bottom: 0; width: 256px; overflow-y: auto; padding: 22px 14px 28px 20px; color: var(--bar-ink); }
+.toc-h { font-size: 12px; font-weight: 600; color: var(--bar-muted); margin: 0 0 8px 14px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc button { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; line-height: 1.35; padding: 6px 8px 6px 12px; background: transparent;
+  border: 0; border-left: 2px solid var(--bar-line); border-radius: 0 4px 4px 0; color: var(--bar-muted); cursor: pointer; }
+.toc li.l1 button { font-weight: 600; color: var(--bar-ink); }
+.toc li.l3 button { padding-left: 24px; font-size: 12.5px; }
+.toc button:hover { color: var(--bar-ink); border-left-color: var(--bar-muted); }
+.toc button[aria-current="true"] { color: var(--bar-ink); font-weight: 600; border-left-color: var(--teal); }
+.toc button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+@media screen and (min-width: 1100px) {
+  /* the paper keeps its full width and moves right only as far as the panel needs; on a wide window it stays centred */
+  .toc ~ .desk { padding-left: 272px; padding-right: clamp(16px, calc(100vw - 288px - 794px * var(--zoom, 1)), 272px); }
+  .toc { background: var(--desk); }   /* a zoomed paper scrolled sideways slides under the panel */
+  #toc-btn { display: none; }
+}
+@media (max-width: 1099.98px) {
+  .toc { display: none; width: min(300px, 86vw); background: var(--bar); border-right: 1px solid var(--bar-line); box-shadow: var(--sheet-shadow); }
+  .toc.open { display: block; }
+}
+
+/* editing the text in place */
+body.editing [contenteditable] { outline: 1px dashed var(--line); outline-offset: 3px; border-radius: 2px; cursor: text; }
+body.editing [contenteditable]:hover { outline-color: var(--teal); }
+body.editing [contenteditable]:focus { outline: 2px solid var(--teal); }
+body.editing [contenteditable]:empty { min-height: 1.4em; }
+
+/* the paper */
+.desk { padding: 24px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.sheet { position: relative; width: min(794px, 100%); min-height: 1123px; padding: 68px 76px 76px; background: var(--paper); color: var(--ink);
+  box-shadow: var(--sheet-shadow); font-family: var(--doc); font-size: 14.67px; line-height: 1.4; min-width: 0; }
+/* the logo is a header on every page: it sits in the top margin, so it takes no room from the text */
+.sheet .dlogo { position: absolute; top: 17px; left: 76px; display: block; height: 35px; width: auto; margin: 0; }
+.sheet .kick { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--eyebrow); margin: 0 0 4px; }
+.sheet h1 { font-size: 29px; line-height: 1.2; font-weight: 700; margin: 0 0 4px; text-wrap: balance; color: var(--teal); }
+/* the document's point, in one or two sentences under the title */
+.sheet p.point { font-size: 15.5px; line-height: 1.45; font-weight: 700; margin: 8px 0 16px; padding: 2px 0 2px 12px; border-left: 3px solid var(--teal); }
+.sheet h2 { font-size: 18.67px; line-height: 1.3; font-weight: 700; margin: 22px 0 8px; }
+.sheet > h2:first-child, .sheet > .dlogo + h2 { margin-top: 0; }
+.sheet h3 { font-size: 14.67px; line-height: 1.3; font-weight: 700; margin: 16px 0 6px; }
+.sheet p { margin: 0 0 10px; }
+.sheet p.cap { font-size: 11.5px; color: var(--muted); margin: 0 0 12px; }
+.sheet ul, .sheet ol { margin: 0 0 10px; padding-left: 22px; }
+.sheet li { margin: 0 0 5px; }
+.sheet a { color: var(--teal-text); }
+.sheet .tw { overflow-x: auto; margin: 0 0 10px; }
+.sheet table.dt { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; line-height: 1.35; }
+.sheet table.dt th { background: var(--ink); color: var(--on-ink); text-align: left; font-weight: 700; padding: 4px 7px; border: 1px solid var(--ink); vertical-align: top; }
+.sheet table.dt td { border: 1px solid var(--line); padding: 4px 7px; vertical-align: top; overflow-wrap: break-word; }
+.sheet table.dt td.b { font-weight: 700; }
+.sheet .fig { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; min-width: 0; }
+.sheet .fig p.note { font-size: 11.5px; color: var(--muted); margin: 0; }
+/* the notes under a chart or table sit in a shaded box */
+.sheet .fig .notes, .sheet p.cap { background: var(--note-bg); border-radius: 4px; padding: 8px 11px; }
+.sheet .fig .notes { display: flex; flex-direction: column; gap: 6px; }
+.sheet .fig .notes p.note:empty { display: none; }
+
+/* charts */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.ctl-lab { font-size: 12.5px; color: var(--muted); margin-right: 8px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--paper); }
+.seg button { font: inherit; font-size: 12.5px; padding: 5px 10px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--teal-text); color: var(--on-ink); }
+.seg button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+/* a figure in the report style: a rule above, title and subtitle, the two axis labels with their line keys, then the plot */
+.chart { border-top: 1.5px solid var(--ink); padding-top: 10px; min-width: 0; }
+.chart-title { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.chart-sub { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.axes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; font-size: 12px; color: var(--ink-2); margin: 14px 0 4px; }
+.axes > span { display: inline-flex; align-items: center; gap: 7px; }
+.axes.one { justify-content: flex-start; gap: 4px 22px; }   /* both lines on one axis: the keys sit together */
+/* a key made of tick boxes (the capital cities chart): unticking a city hides its line. Print leaves out the boxes and the unticked cities */
+.axes > label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.axes > label input { flex: none; margin: 0; width: 13px; height: 13px; cursor: pointer; }   /* each box is ticked in its city's colour, so on screen it is the key */
+.axes > label .key { display: none; }
+.axes > label.off { color: var(--muted); }
+.axes > label.off .key { border-color: var(--line) !important; }
+/* a figure with two views (chart or table): one is shown at a time, and the one on screen is the one that prints */
+.sheet .fig .view { min-width: 0; }
+.sheet .fig #cr-chart { display: flex; flex-direction: column; gap: 10px; }
+.sheet .fig .view .tw { margin-bottom: 8px; }
+.sheet .fig .view p.cap { margin: 0; }
+.key { display: inline-block; flex: none; width: 18px; height: 0; border-top: 2.5px solid var(--muted); border-radius: 1px; }
+.key.dash { border-top: 0; width: 26px; height: 2.5px; background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px); }   /* a dashed line key: the colour comes from the element's color */
+.host { width: 100%; min-width: 0; }
+.host svg { display: block; outline: none; touch-action: pan-y; }
+.host svg:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+svg text { font-family: var(--doc); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+svg text.lbl { fill: var(--ink); font-size: 11.5px; font-weight: 700; }
+svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .cross { stroke: var(--muted); stroke-width: 1; }
+svg .band { fill: #EFF1F3; }
+svg text.rl { fill: var(--ink-2); font-size: 12px; }   /* a row name, or the label on a reference line */
+svg .ref { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .hl { fill: var(--note-bg); }   /* the row under the pointer in a bar chart */
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: var(--tip-shadow); padding: 9px 11px; font-family: var(--doc); font-size: 12.5px; line-height: 1.45; max-width: 260px; }
+#tip .th { font-weight: 700; margin-bottom: 4px; }
+#tip .tr { display: flex; align-items: center; gap: 8px; }
+#tip .tr b { font-weight: 700; font-variant-numeric: tabular-nums; }
+#tip .tr span.nm { color: var(--muted); }
+.sheet .pgno { position: absolute; left: 76px; right: 76px; bottom: 30px; text-align: right; font-size: 11px; color: var(--muted); }
+/* zoom, as in a word processor: the paper is scaled, never reflowed, so a page keeps its line breaks and its length.
+   Only where the paper has its full width; on a narrow window the paper follows the window instead. */
+@media screen and (min-width: 860.02px) {
+  .desk { width: max-content; min-width: 100%; }   /* a paper wider than the window scrolls sideways, with its margins */
+  .sheet { width: 794px; flex: none; zoom: var(--zoom, 1); }
+}
+@media (max-width: 860px) {
+  .zoomsel { display: none; }
+  .sheet { min-height: 0; padding: 28px 20px 32px; }
+  .sheet .pgno { display: none; }
+  .sheet h1 { font-size: 24px; }
+  .sheet table.dt { table-layout: auto; min-width: 460px; }
+}
+@media screen and (max-width: 860px) {   /* narrow window: no page margins, so the logo sits in the text, on the first page only */
+  .sheet .dlogo { position: static; height: 35px; margin: 0 0 16px; }
+  .sheet + .sheet .dlogo { display: none; }
+}
+
+/* Export PDF: each sheet becomes one A4 page */
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #FFFFFF; }
+  body { padding-top: 0; }
+  .docbar, .toc { display: none !important; }
+  .desk { display: block; padding: 0; }
+  .sheet { width: 210mm; min-height: 0; height: 297mm; padding: 18mm 20mm 20mm; margin: 0; box-shadow: none; overflow: hidden;
+    break-after: page; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .sheet .pgno { display: block; left: 20mm; right: 20mm; bottom: 9mm; }
+  .sheet .dlogo { top: 4.5mm; left: 20mm; height: 9.26mm; }
+  .sheet .tw { overflow: visible; }
+  .controls, #tip { display: none !important; }
+  .axes > label input, .axes > label.off { display: none; }
+  .axes > label .key { display: inline-block; }
+  .host svg { max-width: 100%; height: auto; }
+  .sheet table.dt { table-layout: fixed; min-width: 0; }
+}
+</style>
+</head>
+<body>
+<div class="docbar"><div class="in">
+  <div class="dhead"><span class="dicon" aria-hidden="true"></span><div class="dtxt"><div class="dname">Victoria regionals</div>
+    <div class="dmeta"><a href="./">Research documents</a> · Performance Property</div></div></div>
+  <div class="dact"><span id="doc-msg" role="status" aria-live="polite"></span>
+    <select class="zoomsel" id="zoom-sel" aria-label="Zoom" title="Zoom"><option value="fit">Fit</option><option value="50">50%</option><option value="75">75%</option><option value="90">90%</option><option value="100" selected>100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select>
+    <button type="button" class="btn ghost" id="toc-btn" aria-expanded="false" aria-controls="toc" title="Show the list of headings">Contents</button>
+    <button type="button" class="btn ghost" id="edit-btn" title="Change the text on the page">Edit</button>
+    <button type="button" class="btn ghost" id="cancel-btn" hidden>Cancel</button>
+    <button type="button" class="btn" id="save-btn" title="Saves this page, with your changes, as an HTML file" hidden>Save</button>
+    <button type="button" class="btn" id="pdf-btn" title="Opens the print window. Choose Save as PDF as the printer.">Export PDF</button></div>
+</div></div>
+
+<nav class="toc" id="toc" aria-label="Contents"><div class="toc-h">Contents</div><ol id="toc-list"></ol></nav>
+
+<main class="desk" id="desk">
+  <!-- Each article is one A4 page, starting with the logo line. Text is written by write_body.py; charts are drawn by the script into the empty <div class="host"> elements. -->
+  <article class="sheet">
+    <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
+    <p class="kick">RESEARCH DOCUMENT, DECEMBER 2026</p>
+    <h1>Victoria regionals: Bendigo, Ballarat and Geelong</h1>
+    <p class="point">Bendigo and Ballarat have been good long-term markets: since 2018 their house prices grew far faster than Melbourne’s and at least as fast as regional Victoria’s. None of the three is a buy today. Values are falling, and no segment passes our Traffic Lights buy rule. Ballarat units are the one to watch, and Geelong is the weakest case.</p>
+    <h2>Summary</h2>
+    <ul>
+      <li>Since October 2018 house prices rose 88% in Bendigo and 69% in Ballarat, against 70% across regional Victoria, 63% across the capital cities and 23% in Melbourne. Geelong rose 39% and has moved more like Melbourne.</li>
+      <li>Values are now falling everywhere. Regional Victoria is 3.3% below its May 2026 peak, a smaller fall than Melbourne (down 8.6% over the year) or Australia (8.5% below its April peak).</li>
+      <li>Bendigo pays the best income, with gross yields of 4.2% for houses and 5.0% for units. Geelong pays the least, and it is the only one of the three where vacancy rose over the year.</li>
+      <li>No segment passes the Traffic Lights buy rule. Ballarat units come closest. Bendigo units are too late, because their Confidence light is already green.</li>
+      <li>More dwellings are being approved than new households are expected to need in all three cities, which could slow rent growth.</li>
+    </ul>
+    <h2>How have prices moved against Victoria and Australia?</h2>
+    <p>Over eight years, Bendigo and Ballarat house prices grew far faster than Melbourne’s and at least as fast as regional Victoria and the capital cities combined. Geelong grew at about half their pace.</p>
+    <p>Geelong followed Melbourne’s pattern: its house prices peaked in 2022, fell until 2025 and are still 3% below that peak. Bendigo and Ballarat also dipped after 2022, but both have passed their old highs, Bendigo by 12% and Ballarat by 4%. Units show the same order: since 2018, unit prices rose 92% in Bendigo and 79% in Ballarat, against 19% in Melbourne.</p>
+    <p>Growth over 12 months shows the timing. At the height of the boom in late 2021 and early 2022, house prices in the three cities were rising by 21% to 24% a year, against 16% in Melbourne. They then fell for longer: Ballarat and Geelong house prices were still lower than a year earlier in mid-2025. In the year to July 2026 the three cities grew faster than Melbourne again.</p>
+    <div class="pgno"></div>
+  </article>
+  <article class="sheet">
+    <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
+    <div class="fig">
+      <div class="controls"><div><span class="ctl-lab" id="lab-seg-pr">Show</span><span class="seg" role="group" aria-labelledby="lab-seg-pr" id="seg-pr"><button type="button" data-pt="H" aria-pressed="true">Houses</button><button type="button" data-pt="U" aria-pressed="false">Units</button></span></div></div>
+      <div class="chart">
+        <div class="chart-title">Price growth since 2018</div>
+        <div class="chart-sub" id="pr-sub"></div>
+        <div class="axes one ticks" id="pr-key" role="group" aria-label="Markets shown in the chart" style="gap:4px 12px"><label><input type="checkbox" value="Bendigo" checked style="accent-color:#00A0B4"><i class="key" style="border-color:#00A0B4"></i><span>Bendigo</span></label><label><input type="checkbox" value="Ballarat" checked style="accent-color:#E72347"><i class="key" style="border-color:#E72347"></i><span>Ballarat</span></label><label><input type="checkbox" value="Geelong" checked style="accent-color:#E08A00"><i class="key" style="border-color:#E08A00"></i><span>Geelong</span></label><label><input type="checkbox" value="Regional Victoria" checked style="accent-color:#5E9B46"><i class="key" style="border-color:#5E9B46"></i><span>Regional Victoria</span></label><label><input type="checkbox" value="Melbourne" checked style="accent-color:#171B24"><i class="key" style="border-color:#171B24"></i><span>Melbourne</span></label><label><input type="checkbox" value="Combined capitals" checked style="accent-color:#233AE7"><i class="key" style="border-color:#233AE7"></i><span>Combined capitals</span></label></div>
+        <div class="host" id="pr-line"></div>
+      </div>
+      <div class="notes">
+        <p class="note">Our calculation from Cotality Market Trends: the median sale price over 12 months, linked month to month. Regional Victoria is the 51 council areas outside Greater Melbourne and Combined capitals is the eight capital cities, both weighted by the number of dwellings. Bendigo, Ballarat and Geelong are the Greater Bendigo, Ballarat and Greater Geelong council areas. Two monthly files with faulty columns (July 2018 and January 2022) are left out and bridged.</p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="controls"><div><span class="ctl-lab" id="lab-seg-yo">Show</span><span class="seg" role="group" aria-labelledby="lab-seg-yo" id="seg-yo"><button type="button" data-pt="H" aria-pressed="true">Houses</button><button type="button" data-pt="U" aria-pressed="false">Units</button></span></div></div>
+      <div class="chart">
+        <div class="chart-title">Price growth over 12 months</div>
+        <div class="chart-sub" id="yo-sub"></div>
+        <div class="axes one ticks" id="yo-key" role="group" aria-label="Markets shown in the chart" style="gap:4px 12px"><label><input type="checkbox" value="Bendigo" checked style="accent-color:#00A0B4"><i class="key" style="border-color:#00A0B4"></i><span>Bendigo</span></label><label><input type="checkbox" value="Ballarat" checked style="accent-color:#E72347"><i class="key" style="border-color:#E72347"></i><span>Ballarat</span></label><label><input type="checkbox" value="Geelong" checked style="accent-color:#E08A00"><i class="key" style="border-color:#E08A00"></i><span>Geelong</span></label><label><input type="checkbox" value="Regional Victoria" checked style="accent-color:#5E9B46"><i class="key" style="border-color:#5E9B46"></i><span>Regional Victoria</span></label><label><input type="checkbox" value="Melbourne" checked style="accent-color:#171B24"><i class="key" style="border-color:#171B24"></i><span>Melbourne</span></label><label><input type="checkbox" value="Combined capitals" checked style="accent-color:#233AE7"><i class="key" style="border-color:#233AE7"></i><span>Combined capitals</span></label></div>
+        <div class="host" id="yo-line"></div>
+      </div>
+      <div class="notes">
+        <p class="note">Our calculation from the same index as the chart above, each month against the same month a year earlier. It can differ a little from Cotality’s own 12-month change in the table below. Source: Cotality Market Trends.</p>
+      </div>
+    </div>
+    <div class="pgno"></div>
+  </article>
+  <article class="sheet">
+    <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
+    <div class="tw"><table class="dt">
+      <colgroup><col style="width:28%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>Market</th><th>12 months</th><th>5 years, a year</th><th>10 years, a year</th><th>20 years, a year</th></tr></thead>
+      <tbody>
+        <tr><td>Bendigo houses</td><td>+12.3%</td><td>+6.9%</td><td>+7.0%</td><td>+5.6%</td></tr>
+        <tr><td>Bendigo units</td><td>+10.3%</td><td>+8.1%</td><td>+7.2%</td><td>+5.2%</td></tr>
+        <tr><td>Ballarat houses</td><td>+13.0%</td><td>+4.5%</td><td>+6.9%</td><td>+5.4%</td></tr>
+        <tr><td>Ballarat units</td><td>+15.1%</td><td>+5.2%</td><td>+6.2%</td><td>+4.8%</td></tr>
+        <tr><td>Geelong houses</td><td>+7.1%</td><td>+2.3%</td><td>+5.8%</td><td>+5.4%</td></tr>
+        <tr><td>Geelong units</td><td>+7.7%</td><td>+2.5%</td><td>+5.9%</td><td>+4.8%</td></tr>
+        <tr><td>Melbourne houses</td><td>+4.3%</td><td>+1.8%</td><td>+4.1%</td><td>+5.1%</td></tr>
+        <tr><td>Melbourne units</td><td>+2.0%</td><td>+0.4%</td><td>+2.4%</td><td>+4.0%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Growth in the median sale price over 12 months to July 2026; the longer periods are yearly compound rates. Source: Cotality Market Trends.</p>
+    <p>Cotality’s Home Value Index shows where values stand now. Regional Victoria has done better than Melbourne and Australia over the past year and over ten years. Over five years it has risen only 4.7%, because November 2021 was close to the peak of the boom. Of the three cities, only Ballarat is in Cotality’s top ten regional Victorian areas for growth: its dwelling values rose 2.5% in the year to November.</p>
+    <div class="tw"><table class="dt">
+      <colgroup><col style="width:25%"><col style="width:10%"><col style="width:11%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:20%"></colgroup><thead><tr><th>Dwellings, to 30 Nov 2026</th><th>Month</th><th>Quarter</th><th>12 months</th><th>5 years</th><th>10 years</th><th>From peak</th></tr></thead>
+      <tbody>
+        <tr><td>Regional Victoria</td><td>−0.5%</td><td>−1.9%</td><td>+0.1%</td><td>+4.7%</td><td>+72.7%</td><td>−3.3% (May 2026)</td></tr>
+        <tr><td>Melbourne</td><td>−0.9%</td><td>−2.4%</td><td>−8.6%</td><td>−8.7%</td><td>+19.3%</td><td>−8.9% (Mar 2022)</td></tr>
+        <tr><td>Combined regionals</td><td>−1.2%</td><td>−2.9%</td><td>+0.5%</td><td>+25.0%</td><td>+90.0%</td><td>−4.6% (May 2026)</td></tr>
+        <tr><td>Australia</td><td>−1.7%</td><td>−4.5%</td><td>−5.8%</td><td>+12.0%</td><td>+53.5%</td><td>−8.5% (Apr 2026)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Source: <a href="https://discover.cotality.com/hubfs/Article-Reports/COTALITY%20HVI%20DEC%202026%20FINAL.pdf">Cotality Home Value Index, December 2026</a>. Combined regionals is the regional areas of all states.</p>
+    <h2>Do they pay a good income?</h2>
+    <p>Bendigo pays the best income: it has the highest yields of the three and the fastest rent growth, and its vacancy is falling. Rents in all three cities grew faster than in Melbourne. Geelong has the lowest yields and is the only one of the three where vacancy rose over the year.</p>
+    <p>Yields fell to their lowest in 2022, when prices rose much faster than rents, and have recovered since. Vacancy in all three is low, between 1.1% and 1.5%.</p>
+    <div class="pgno"></div>
+  </article>
+  <article class="sheet">
+    <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
+    <div class="fig">
+      <div class="controls"><div><span class="ctl-lab" id="lab-seg-yvm">Show</span><span class="seg" role="group" aria-labelledby="lab-seg-yvm" id="seg-yvm"><button type="button" data-m="yld" aria-pressed="true">Yield</button><button type="button" data-m="vac" aria-pressed="false">Vacancy</button></span></div><div><span class="ctl-lab" id="lab-seg-yvt">Type</span><span class="seg" role="group" aria-labelledby="lab-seg-yvt" id="seg-yvt"><button type="button" data-pt="H" aria-pressed="true">Houses</button><button type="button" data-pt="U" aria-pressed="false">Units</button></span></div></div>
+      <div class="chart">
+        <div class="chart-title">Rental yield and vacancy</div>
+        <div class="chart-sub" id="yv-sub"></div>
+        <div class="axes one ticks" id="yv-key" role="group" aria-label="Markets shown in the chart" style="gap:4px 12px"><label><input type="checkbox" value="Bendigo" checked style="accent-color:#00A0B4"><i class="key" style="border-color:#00A0B4"></i><span>Bendigo</span></label><label><input type="checkbox" value="Ballarat" checked style="accent-color:#E72347"><i class="key" style="border-color:#E72347"></i><span>Ballarat</span></label><label><input type="checkbox" value="Geelong" checked style="accent-color:#E08A00"><i class="key" style="border-color:#E08A00"></i><span>Geelong</span></label><label><input type="checkbox" value="Melbourne" checked style="accent-color:#171B24"><i class="key" style="border-color:#171B24"></i><span>Melbourne</span></label></div>
+        <div class="host" id="yv-line"></div>
+      </div>
+      <div class="notes">
+        <p class="note">Yield: Cotality Market Trends, gross rental yield on Cotality’s estimated values. Vacancy: Cotality vacancy rate files, the average of the last three monthly rates. There are no Melbourne vacancy files for February to May 2026, so those months are bridged in a straight line.</p>
+      </div>
+    </div>
+    <div class="tw"><table class="dt">
+      <colgroup><col style="width:28%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>Market</th><th>Rent change, 12 months</th><th>Vacancy, Jul 2026</th><th>Vacancy, Jul 2025</th><th>Gross yield</th></tr></thead>
+      <tbody>
+        <tr><td>Bendigo houses</td><td>+6.0%</td><td>1.4%</td><td>1.6%</td><td>4.2%</td></tr>
+        <tr><td>Bendigo units</td><td>+6.8%</td><td>1.1%</td><td>1.6%</td><td>5.0%</td></tr>
+        <tr><td>Ballarat houses</td><td>+4.5%</td><td>1.3%</td><td>1.8%</td><td>3.7%</td></tr>
+        <tr><td>Ballarat units</td><td>+5.4%</td><td>1.3%</td><td>1.3%</td><td>4.6%</td></tr>
+        <tr><td>Geelong houses</td><td>+5.8%</td><td>1.5%</td><td>1.3%</td><td>3.6%</td></tr>
+        <tr><td>Geelong units</td><td>+5.6%</td><td>1.4%</td><td>1.2%</td><td>4.3%</td></tr>
+        <tr><td>Melbourne houses</td><td>+2.6%</td><td>1.8%</td><td>1.9%</td><td>3.1%</td></tr>
+        <tr><td>Melbourne units</td><td>+4.3%</td><td>1.4%</td><td>1.4%</td><td>4.8%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Rent change: the median asking rent over three months, July 2026 against July 2025. Vacancy: the monthly rate. Gross yield: July 2026. Sources: Cotality vacancy and asking rent files, Cotality Market Trends. For comparison, Cotality puts the gross yield at 4.4% for regional Victoria and 4.0% for Australia (dwellings, November 2026).</p>
+    <h2>How do the three markets compare?</h2>
+    <p>Bendigo has the strongest record and the least stock for sale. Ballarat has the most room left on value but the most supply. Geelong has the most population growth but the weakest prices, because it trades most like Melbourne.</p>
+    <div class="pgno"></div>
+  </article>
+  <article class="sheet">
+    <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
+    <div class="tw"><table class="dt">
+      <colgroup><col style="width:43%"><col style="width:19%"><col style="width:19%"><col style="width:19%"></colgroup><thead><tr><th>Houses</th><th>Bendigo</th><th>Ballarat</th><th>Geelong</th></tr></thead>
+      <tbody>
+        <tr><td>Distance from the Melbourne CBD</td><td>132 km</td><td>104 km</td><td>63 km</td></tr>
+        <tr><td>Population</td><td>126,568</td><td>122,661</td><td>295,052</td></tr>
+        <tr><td>Expected population growth, next 12 months</td><td>1,464 (1.2%)</td><td>2,384 (1.9%)</td><td>6,454 (2.2%)</td></tr>
+        <tr><td>Dwelling approvals per new household</td><td>1.40</td><td>1.38</td><td>1.19</td></tr>
+        <tr><td>Stock on market, 12 months</td><td>4.2%</td><td>6.4%</td><td>5.4%</td></tr>
+        <tr><td>Median days on market</td><td>29</td><td>28</td><td>31</td></tr>
+        <tr><td>Vendor discount</td><td>3.1%</td><td>2.9%</td><td>3.3%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Stock, days on market and discount: Cotality Market Trends, July 2026. Population and approvals: the Traffic Lights VIC tool, 12-month projection.</p>
+    <p><b>Bendigo</b> has the best record: house prices rose 39.4% in the five years to July 2026, against 24.5% in Ballarat and 12.1% in Geelong. It has the least stock for sale (4.2% of houses a year) and a green demand score. But unit Confidence is already green, which the buy rule reads as too late, and house Value is only orange.</p>
+    <p><b>Ballarat</b> lagged until 2025, then its house prices rose 13.0% and its unit prices 15.1% in the year to July 2026. It has the most stock for sale and the most approvals per new household, so Supply and Demand is red for houses. Units are the one segment close to the buy rule.</p>
+    <p><b>Geelong</b> has the fastest population growth, but its house prices rose only 12.1% in the five years to July 2026, the least of the three. At 63 km from the CBD, it moves with Melbourne more than the other two. Its houses have the lowest yield (3.6%), and every Traffic Light is orange.</p>
+    <h2>What do the Traffic Lights say?</h2>
+    <p>No segment in the three cities passes the buy rule today. The rule needs Value green, Supply and Demand green, and Confidence orange but about to turn green. Ballarat units come closest: Value is green, and Supply and Demand and Confidence are both forecast to turn green, with its Confidence score rising from 1.42 to 1.61.</p>
+    <div class="tw"><table class="dt">
+      <colgroup><col style="width:25%"><col style="width:11%"><col style="width:18%"><col style="width:17%"><col style="width:29%"></colgroup><thead><tr><th>Segment</th><th>Value</th><th>Supply and Demand</th><th>Confidence</th><th>Buy rule</th></tr></thead>
+      <tbody>
+        <tr><td>Ballarat units</td><td>Green</td><td>Orange (Green)</td><td>Orange (Green)</td><td>Closest: needs Supply and Demand green</td></tr>
+        <tr><td>Ballarat houses</td><td>Orange</td><td>Red (Red)</td><td>Orange (Orange)</td><td>No: Value, Supply and Demand</td></tr>
+        <tr><td>Bendigo units</td><td>Orange</td><td>Green (Green)</td><td>Green (Green)</td><td>No: Confidence already green</td></tr>
+        <tr><td>Bendigo houses</td><td>Orange</td><td>Orange (Orange)</td><td>Orange (Orange)</td><td>No: Value, Supply and Demand</td></tr>
+        <tr><td>Geelong units</td><td>Orange</td><td>Orange (Orange)</td><td>Orange (Orange)</td><td>No: Value, Supply and Demand</td></tr>
+        <tr><td>Geelong houses</td><td>Orange</td><td>Orange (Orange)</td><td>Orange (Orange)</td><td>No: Value, Supply and Demand</td></tr>
+        <tr><td>Melbourne units, for comparison</td><td>Green</td><td>Green (Green)</td><td>Orange (Orange)</td><td>No: Confidence not near green</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">The forecast light is in brackets. Source: Performance Property Traffic Lights, 6 October 2026, data to September 2026.</p>
+    <div class="pgno"></div>
+  </article>
+  <article class="sheet">
+    <img class="dlogo" alt="Performance Property" src="../pp-logo-standard.png">
+    <p>Supply is the common weak point. In all three cities more new dwellings are being approved than new households are expected over the next 12 months: Bendigo 852 approvals for 610 new households, Ballarat 1,374 for 993, and Geelong 3,208 for 2,689. Vacancy is still low, so this is a mild oversupply, not a glut.</p>
+    <div class="fig">
+      <div class="chart">
+        <div class="chart-title">Dwelling approvals and new households, next 12 months</div>
+        <div class="chart-sub" id="sp-sub"></div>
+        <div class="axes one"><span><i class="key" style="border-color:var(--c-appr)"></i><span>Dwelling approvals</span></span><span><i class="key" style="border-color:var(--c-hh)"></i><span>New households</span></span></div>
+        <div class="host" id="sp-bars"></div>
+      </div>
+      <div class="notes">
+        <p class="note">Projection in the Traffic Lights VIC tool, June 2026 data: new households from expected population growth and household size, approvals from recent dwelling approvals.</p>
+      </div>
+    </div>
+    <h2>What are the risks?</h2>
+    <p>The main risk is timing. National values fell 1.7% in November, the largest monthly fall in Cotality’s records back to the mid-1980s. Regional Victoria has held up better, but it is 3.3% below its May 2026 peak and still falling (down 1.9% over the quarter).</p>
+    <ul>
+      <li><b>Interest rates.</b> Cotality expects prices to stay under pressure into 2027. Inflation is still high, so another rate rise is possible: the Reserve Bank expects underlying inflation above 3% until late 2027.</li>
+      <li><b>Fewer sales.</b> National sales in the three months to November were 28% lower than a year earlier, so a property may take longer to sell.</li>
+      <li><b>Victorian land tax.</b> The tax-free threshold fell from $300,000 in 2022–23 to $50,000 from 2024. A COVID debt surcharge adds a flat charge and 0.10 percentage points to the rate until 30 June 2033. This lowers net yields on every Victorian investment, regional or not.</li>
+      <li><b>Supply and rents.</b> Approvals are running ahead of new households in all three cities. With vacancy low this is mild now, but it would hold back rents if population growth slows. Nationally, rent growth has already eased to 4.7% a year and vacancy has risen to 2.5%, the highest since early 2022.</li>
+    </ul>
+    <p>Three things would change this view:</p>
+    <ol>
+      <li>Ballarat units’ Supply and Demand light turns green while Confidence is still orange. That would pass the buy rule.</li>
+      <li>Melbourne prices stop falling. Geelong would likely follow first, given how closely it moves with Melbourne.</li>
+      <li>The Reserve Bank signals rate cuts, which would lift Confidence in all three cities.</li>
+    </ol>
+    <p class="cap">Sources: Cotality Market Trends and vacancy files, to July 2026; <a href="https://discover.cotality.com/hubfs/Article-Reports/COTALITY%20HVI%20DEC%202026%20FINAL.pdf">Cotality Home Value Index, December 2026</a>; Performance Property Traffic Lights; State Revenue Office Victoria, <a href="https://www.sro.vic.gov.au/about-us/rates-and-statistics/current-rates/land-tax-current-rates">land tax rates</a> and <a href="https://www.sro.vic.gov.au/about-us/rates-and-statistics/covid-debt-repayment-plan">COVID Debt Repayment Plan</a>. Cotality counts a Torrens title as a house and a strata title as a unit.</p>
+    <div class="pgno"></div>
+  </article>
+</main>
+
+<div id="tip" hidden></div>
+
+<script>
+(function () {
+  /* a copy of the page as it was written, before anything is drawn into it. Save rebuilds the file from this copy */
+  var PRISTINE = document.documentElement.cloneNode(true);
+  var desk = document.getElementById('desk');
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function pageNumbers() {
+    var sh = desk.querySelectorAll('.sheet');
+    each(sh, function (s, i) {
+      s.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + sh.length);
+      var n = s.querySelector('.pgno'); if (n) n.textContent = 'Page ' + (i + 1) + ' of ' + sh.length;
+    });
+  }
+  pageNumbers();
+  document.getElementById('pdf-btn').addEventListener('click', function () { window.print(); });
+
+  /* ---------- charts ----------
+     Four charts are on the page (three line charts, one bar chart); a chart is drawn only when its .host element is in the text. The data is
+     D (derived/doc_data.json, put in by build.py). render() runs again after Cancel and when the window changes width.
+     syncViews() puts chart controls back in step after Cancel: the switches and the tick boxes in each key. */
+  var tip = document.getElementById('tip');
+  function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function hideTip() { tip.hidden = true; }
+  var D = {"start":"2018-10","end":"2026-07","idx_H":{"m":["2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07"],"v":[[100.0,100.0,100.0,100.6,101.5,101.5,101.5,102.0,102.9,102.9,102.9,104.4,104.4,104.4,105.1,105.9,106.6,107.4,107.9,108.1,108.8,110.3,111.5,112.6,114.7,117.9,120.6,122.1,125.0,127.9,130.2,132.4,132.4,135.3,136.8,139.7,142.4,145.6,147.1,150.0,152.9,155.9,157.6,160.3,161.8,163.2,164.7,166.2,166.8,167.6,167.5,166.3,164.7,164.7,163.2,163.2,162.7,163.2,161.8,161.8,161.2,160.3,159.6,158.8,159.1,160.3,161.2,161.8,161.8,160.3,161.8,161.8,161.8,161.8,162.1,163.2,161.8,162.5,163.3,164.7,164.9,167.6,169.1,170.1,172.0,173.5,175.0,176.5,179.4,180.9,182.4,184.9,185.5,188.2],[100.0,100.6,101.4,101.4,102.8,103.7,105.3,105.6,106.2,107.5,108.3,108.3,109.7,110.4,111.1,111.1,113.3,113.9,113.3,113.9,115.3,115.3,116.7,116.9,119.2,120.5,122.2,123.6,125.3,127.8,130.6,132.6,134.7,137.5,138.9,140.3,144.4,145.8,147.7,150.2,152.8,153.6,155.6,158.3,159.7,161.1,161.1,162.5,162.5,162.5,162.5,162.5,161.4,161.1,160.6,159.7,158.3,158.3,156.9,155.6,156.9,155.6,155.6,154.4,154.2,153.2,152.8,152.8,152.6,150.6,150.0,148.6,147.2,147.2,145.8,145.8,145.8,145.0,145.8,145.8,146.4,148.6,150.0,151.5,152.8,155.6,157.2,159.1,160.8,162.5,163.9,166.7,167.4,169.4],[100.0,100.8,101.0,101.1,101.2,101.7,101.7,101.7,101.7,101.9,101.7,102.0,102.7,102.7,103.6,103.6,104.6,104.6,104.6,105.5,105.5,106.5,107.4,109.3,110.3,111.2,112.2,114.1,114.2,116.3,117.9,119.9,122.6,123.6,126.0,127.4,130.2,133.1,135.0,136.9,138.8,140.7,141.6,142.6,142.8,143.5,143.0,143.5,142.9,142.6,142.6,142.6,141.2,140.7,138.8,137.8,137.1,136.9,136.6,136.3,136.0,135.9,135.9,135.0,135.0,135.0,134.6,134.5,134.0,133.1,133.1,133.1,132.1,131.2,130.2,130.2,129.3,129.2,128.3,128.3,128.3,129.3,129.8,130.2,131.2,132.2,133.1,133.1,135.0,135.9,136.9,137.3,137.8,138.8],[100.0,100.4,100.7,100.8,101.3,102.0,102.2,102.4,102.7,103.0,103.3,103.8,104.3,104.9,105.4,105.8,106.7,107.4,107.5,108.0,108.3,109.3,110.6,111.9,113.9,115.7,117.7,119.6,121.5,123.8,126.1,128.3,130.1,132.1,133.7,135.7,138.7,141.6,143.9,145.9,148.0,150.3,152.2,154.2,155.9,157.2,158.1,159.3,159.6,159.8,159.7,159.7,159.2,158.9,158.0,157.7,157.4,157.5,157.7,157.3,157.2,156.9,156.9,156.5,156.4,156.2,156.2,156.0,156.3,155.6,155.8,155.5,154.9,154.8,154.2,154.5,154.5,154.5,154.5,154.8,155.1,155.6,156.5,157.2,158.4,160.1,161.3,162.1,163.9,165.3,166.4,167.6,168.6,169.9],[100.0,99.4,98.9,98.9,98.3,97.0,96.4,95.7,95.6,95.7,95.7,95.7,95.8,97.0,97.6,98.3,99.6,100.5,101.0,101.7,101.7,102.5,103.1,103.2,103.4,104.5,105.1,105.8,106.8,107.9,109.3,111.3,112.7,114.4,115.5,115.8,118.6,121.0,122.3,123.0,123.7,125.1,125.8,126.4,127.1,126.4,126.4,127.1,126.2,125.1,124.1,124.1,123.7,123.7,122.2,121.6,121.0,121.0,121.0,121.0,121.0,121.0,121.0,120.4,120.4,121.0,121.0,121.0,121.0,120.3,120.3,119.6,118.9,118.9,118.2,118.2,118.2,117.2,117.0,117.0,117.5,118.2,118.2,118.9,119.6,120.3,120.8,121.0,121.3,121.9,122.3,123.0,123.0,123.3],[100.0,99.6,99.5,99.5,99.3,98.4,98.0,97.7,97.4,97.3,97.2,97.2,97.3,97.7,98.2,98.4,99.0,99.4,99.7,100.1,100.3,100.8,101.1,101.8,102.6,103.4,103.8,104.8,105.5,106.8,107.9,110.1,111.8,113.4,114.9,116.5,119.2,121.3,123.3,124.6,125.9,127.4,128.8,129.9,130.9,131.3,131.8,132.3,132.1,131.4,131.1,131.3,131.1,130.5,130.3,130.2,130.2,130.5,131.2,131.9,132.8,133.8,134.5,134.7,135.7,137.4,138.3,139.2,140.2,140.9,141.5,142.1,142.6,143.6,143.8,144.3,144.9,145.0,145.7,146.2,147.1,148.1,149.3,150.4,152.1,153.2,154.5,155.7,157.3,158.8,160.1,161.9,162.3,163.4]]},"yoy_H":{"m":["2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07"],"v":[[4.4,4.4,5.1,5.3,5.1,5.8,6.4,6.0,5.7,7.1,8.3,7.9,9.9,13.0,14.7,15.3,17.2,19.2,20.6,22.4,21.6,22.7,22.7,24.0,24.1,23.4,22.0,22.9,22.4,21.8,21.0,21.1,22.2,20.7,20.4,18.9,17.2,15.2,13.9,10.9,7.7,5.7,3.6,1.8,0.6,-0.0,-1.8,-2.7,-3.4,-4.4,-4.7,-4.5,-3.4,-2.7,-1.3,-0.9,-0.6,-1.8,-0.0,-0.0,0.4,0.9,1.6,2.8,1.7,1.4,1.3,1.8,1.9,4.6,4.5,5.2,6.3,7.3,8.0,8.1,10.9,11.3,11.7,12.2,12.5,12.3],[9.7,9.8,9.6,9.6,10.3,9.8,7.6,7.9,8.5,7.2,7.7,7.9,8.6,9.1,10.0,11.3,10.5,12.2,15.3,16.4,16.9,19.3,19.0,20.0,21.2,21.1,20.9,21.5,22.0,20.2,19.1,19.4,18.6,17.2,16.0,15.8,12.5,11.4,10.0,8.2,5.6,4.9,3.2,0.9,-0.9,-1.7,-2.6,-4.3,-3.4,-4.3,-4.3,-5.0,-4.5,-4.9,-4.8,-4.3,-3.6,-4.9,-4.4,-4.5,-6.2,-5.4,-6.2,-5.6,-5.4,-5.3,-4.5,-4.5,-4.1,-1.3,-0.0,2.0,3.8,5.7,7.8,9.1,10.3,12.1,12.4,14.3,14.3,14.0],[2.7,1.9,2.5,2.4,3.3,2.8,2.8,3.7,3.7,4.5,5.6,7.2,7.4,8.3,8.3,10.1,9.2,11.3,12.7,13.6,16.2,16.1,17.3,16.5,18.1,19.7,20.3,20.0,21.5,20.9,20.2,19.0,16.4,16.2,13.4,12.7,9.7,7.1,5.6,4.2,1.7,0.0,-2.0,-3.3,-4.0,-4.6,-4.5,-5.0,-4.8,-4.7,-4.7,-5.3,-4.4,-4.1,-3.0,-2.4,-2.2,-2.8,-2.6,-2.4,-2.8,-3.5,-4.2,-3.5,-4.2,-4.3,-4.7,-4.6,-4.3,-2.9,-2.5,-2.1,-0.7,0.8,2.2,2.2,4.4,5.2,6.7,7.0,7.4,7.4],[4.3,4.5,4.7,4.9,5.3,5.3,5.2,5.5,5.5,6.1,7.1,7.8,9.2,10.3,11.7,13.0,13.9,15.3,17.3,18.8,20.1,20.8,20.9,21.2,21.8,22.4,22.2,22.0,21.8,21.4,20.7,20.2,19.8,19.0,18.2,17.4,15.1,12.8,11.0,9.5,7.6,5.7,3.8,2.2,1.0,0.2,-0.3,-1.2,-1.5,-1.8,-1.7,-2.0,-1.8,-1.7,-1.2,-1.0,-0.7,-1.2,-1.2,-1.1,-1.5,-1.3,-1.7,-1.3,-1.2,-1.1,-1.1,-0.8,-0.7,0.1,0.4,1.1,2.2,3.4,4.6,4.9,6.1,7.0,7.6,8.3,8.7,9.2],[-4.2,-2.4,-1.3,-0.6,1.3,3.6,4.8,6.3,6.4,7.1,7.7,7.8,7.8,7.7,7.7,7.7,7.3,7.4,8.2,9.5,10.8,11.5,12.0,12.2,14.8,15.8,16.3,16.2,15.8,15.9,15.1,13.6,12.8,10.6,9.5,9.8,6.4,3.4,1.5,0.9,-0.0,-1.1,-2.8,-3.8,-4.9,-4.3,-4.3,-4.9,-4.1,-3.3,-2.5,-3.0,-2.7,-2.2,-1.0,-0.6,0.0,-0.6,-0.6,-1.1,-1.7,-1.7,-2.3,-1.8,-1.8,-3.1,-3.2,-3.3,-2.8,-1.7,-1.7,-0.6,0.6,1.2,2.2,2.3,2.6,4.0,4.5,5.1,4.7,4.3],[-2.7,-1.9,-1.3,-1.0,-0.3,1.0,1.8,2.4,3.0,3.7,4.0,4.7,5.4,5.8,5.8,6.4,6.6,7.4,8.2,10.0,11.5,12.4,13.6,14.4,16.2,17.4,18.8,18.9,19.3,19.3,19.4,18.0,17.1,15.8,14.6,13.5,10.8,8.3,6.3,5.3,4.1,2.4,1.1,0.2,-0.5,-0.6,-0.4,-0.3,0.5,1.8,2.6,2.6,3.5,5.3,6.2,6.9,7.7,7.9,7.9,7.7,7.4,7.3,6.9,7.1,6.8,5.6,5.4,5.0,4.9,5.2,5.5,5.8,6.7,6.7,7.4,7.9,8.5,9.5,9.9,10.7,10.3,10.3]]},"yld_H":{"m":["2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07"],"v":[[4.91,4.92,4.87,4.87,4.89,4.89,4.89,4.89,4.89,4.89,4.9,4.89,4.87,4.84,4.83,4.82,4.81,4.78,4.77,4.76,4.76,4.73,4.71,4.7,4.7,4.69,4.66,4.65,4.64,4.63,4.63,4.57,4.45,4.36,4.29,4.23,4.16,4.08,4.05,4.03,4.0,4.0,3.96,3.91,3.85,3.81,3.78,3.78,3.78,3.78,3.78,3.78,3.81,3.85,3.92,3.99,4.04,4.03,4.05,4.06,4.09,4.12,4.12,4.13,4.14,4.14,4.14,4.16,4.16,4.16,4.17,4.18,4.18,4.2,4.25,4.32,4.36,4.36,4.39,4.38,4.38,4.38,4.38,4.38,4.38,4.38,4.37,4.35,4.32,4.3,4.29,4.27,4.26,4.25],[4.42,4.44,4.41,4.41,4.4,4.4,4.4,4.4,4.4,4.41,4.41,4.42,4.42,4.42,4.42,4.42,4.42,4.42,4.41,4.38,4.33,4.28,4.23,4.15,4.09,4.08,4.08,4.07,4.06,4.05,4.04,4.0,3.94,3.9,3.82,3.74,3.65,3.56,3.52,3.49,3.46,3.41,3.36,3.33,3.31,3.29,3.29,3.29,3.29,3.29,3.31,3.31,3.33,3.38,3.46,3.5,3.55,3.49,3.51,3.55,3.58,3.6,3.62,3.66,3.69,3.67,3.69,3.69,3.71,3.74,3.77,3.78,3.82,3.86,3.89,3.92,3.91,3.91,3.93,3.94,3.94,3.94,3.94,3.94,3.94,3.93,3.92,3.89,3.85,3.82,3.81,3.75,3.72,3.72],[3.54,3.53,3.55,3.55,3.55,3.55,3.55,3.58,3.62,3.67,3.74,3.77,3.77,3.77,3.77,3.77,3.77,3.76,3.72,3.69,3.65,3.6,3.56,3.56,3.55,3.55,3.54,3.53,3.52,3.52,3.51,3.51,3.48,3.46,3.41,3.35,3.32,3.25,3.16,3.12,3.06,3.02,3.02,3.0,2.99,2.99,2.99,2.99,2.99,3.0,3.03,3.06,3.09,3.13,3.17,3.23,3.28,3.23,3.28,3.32,3.33,3.32,3.33,3.35,3.35,3.35,3.36,3.38,3.39,3.39,3.42,3.45,3.5,3.52,3.53,3.54,3.55,3.54,3.55,3.56,3.58,3.6,3.6,3.6,3.6,3.6,3.61,3.6,3.59,3.6,3.6,3.62,3.61,3.6],[2.83,2.89,2.73,2.74,2.78,2.81,2.86,2.93,3.0,3.08,3.08,3.08,3.08,3.08,3.08,3.08,3.02,2.94,2.85,2.78,2.74,2.74,2.74,2.74,2.74,2.74,2.73,2.73,2.73,2.73,2.73,2.73,2.73,2.68,2.61,2.56,2.51,2.46,2.41,2.56,2.34,2.34,2.34,2.34,2.34,2.34,2.35,2.37,2.39,2.43,2.47,2.52,2.57,2.61,2.67,2.73,2.77,2.79,2.8,2.83,2.85,2.86,2.86,2.88,2.9,2.92,2.92,2.94,2.98,3.0,3.03,3.05,3.07,3.1,3.12,3.13,3.13,3.15,3.17,3.17,3.17,3.15,3.14,3.14,3.13,3.12,3.11,3.1,3.12,3.12,3.12,3.12,3.12,3.13]]},"idx_U":{"m":["2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07"],"v":[[100.0,100.0,98.0,98.0,98.0,96.0,97.1,98.0,98.7,98.8,100.4,102.0,101.0,102.4,106.0,106.8,106.9,107.6,108.0,108.0,110.0,110.0,110.8,111.3,113.9,117.6,120.0,120.6,122.0,124.0,124.0,126.0,128.5,130.0,132.0,136.0,140.0,144.0,146.0,148.0,150.0,152.0,154.0,156.0,158.0,158.0,158.8,160.0,160.0,160.0,162.0,162.0,164.0,164.0,164.0,163.6,164.0,164.0,164.0,163.6,166.0,164.0,163.0,164.0,162.0,162.0,162.0,163.6,164.0,164.0,163.8,167.7,163.6,164.0,163.5,163.4,164.8,166.0,167.5,166.0,168.0,170.0,171.7,172.0,178.0,178.0,184.0,184.0,184.0,186.0,185.6,188.0,188.0,192.0],[100.0,100.8,101.6,102.9,104.1,104.1,104.1,104.9,106.1,106.5,108.2,109.2,110.2,112.2,113.1,114.3,114.7,116.3,118.4,118.4,118.4,118.4,118.6,120.8,122.4,122.4,122.4,126.5,128.6,130.6,130.6,131.0,133.7,136.7,138.8,142.9,146.1,146.9,146.9,147.2,147.4,151.0,155.1,157.1,157.4,161.2,163.3,161.6,163.3,163.3,163.3,164.3,162.1,162.2,161.2,163.2,161.2,160.2,159.2,157.7,157.1,157.1,157.1,155.1,155.1,154.3,154.3,152.7,155.1,153.1,151.5,153.1,152.1,151.4,151.0,151.0,151.0,151.0,153.1,153.1,153.1,155.1,155.1,157.1,161.2,163.3,165.3,167.3,169.4,171.5,175.5,176.3,177.6,178.6],[100.0,102.2,102.1,103.5,104.9,105.6,104.2,108.3,107.5,108.7,110.2,111.1,112.5,113.1,114.4,116.0,116.7,118.1,118.1,118.1,119.4,120.3,120.8,121.5,125.0,126.1,127.8,127.8,129.2,131.0,132.8,134.3,134.7,136.1,138.9,141.7,141.7,144.4,144.4,146.5,148.6,151.4,150.0,151.4,151.4,152.8,151.8,152.8,152.8,152.8,151.5,151.4,151.0,151.4,150.6,150.0,149.2,149.0,148.6,148.6,147.2,147.5,147.2,145.8,144.4,144.4,144.4,144.4,144.4,143.3,143.1,143.1,143.1,143.1,143.1,143.6,144.4,144.4,144.4,144.4,144.4,143.1,143.1,144.4,144.4,147.2,147.2,148.6,150.0,151.4,151.5,152.8,152.8,155.6],[100.0,99.8,100.3,100.0,100.2,99.9,99.7,100.0,100.8,101.8,102.3,103.9,105.0,106.4,107.2,107.7,108.3,109.4,109.5,110.2,110.6,111.0,111.8,111.8,112.4,113.4,114.6,115.6,117.4,119.2,120.3,121.5,123.5,125.2,126.5,128.4,130.8,133.1,134.7,136.1,137.6,139.4,141.3,142.4,143.2,144.2,144.8,145.3,145.8,145.5,145.3,145.1,144.8,144.5,143.9,143.9,144.2,143.6,144.1,144.0,143.9,143.2,143.6,143.1,143.3,143.6,143.6,143.7,143.8,143.6,143.0,143.6,143.6,144.3,144.4,144.6,144.3,144.5,144.5,144.7,144.6,144.5,144.9,145.5,145.9,147.5,148.6,149.5,150.7,151.4,152.4,153.7,154.0,155.9],[100.0,100.1,99.7,99.7,99.7,99.7,100.1,99.8,100.3,101.4,102.4,103.3,105.2,105.7,107.0,107.0,107.3,107.6,107.8,108.5,108.5,109.5,109.7,110.0,110.3,110.4,111.4,112.1,112.3,112.3,112.3,114.2,114.4,115.7,116.0,116.0,117.0,117.9,118.8,119.1,119.4,119.8,120.0,119.8,119.8,119.8,119.2,119.3,117.9,117.5,116.6,116.0,115.7,114.6,114.2,114.0,113.2,113.2,113.2,113.3,114.2,114.6,115.3,115.1,116.0,116.0,116.0,116.0,116.0,116.0,116.0,116.0,115.7,115.3,115.1,115.1,114.5,114.2,114.2,114.6,114.9,114.3,115.5,116.0,116.0,117.0,117.9,117.9,118.2,118.8,118.8,119.8,119.8,119.3],[100.0,100.0,99.9,99.8,99.6,99.0,98.9,98.7,98.6,98.8,99.2,99.5,100.1,100.4,101.0,101.0,101.4,101.7,101.8,102.1,102.2,102.7,102.8,103.0,103.6,103.9,104.6,105.2,105.5,106.0,106.1,107.5,107.8,109.1,109.3,109.9,110.8,111.7,112.3,112.8,113.3,113.8,114.3,114.4,114.3,114.5,114.1,114.1,113.2,112.9,112.4,112.6,112.4,112.0,112.0,112.1,111.9,112.2,112.6,113.2,113.7,114.8,115.2,115.5,116.1,116.8,117.3,118.0,118.5,118.9,119.8,120.6,120.9,121.5,121.9,122.5,122.7,123.1,123.5,124.0,124.7,125.1,126.0,126.9,127.7,128.5,129.7,130.4,131.1,132.0,132.8,133.7,134.3,134.5]]},"yoy_U":{"m":["2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07"],"v":[[1.0,2.4,8.2,9.0,9.1,12.1,11.2,10.2,11.4,11.3,10.4,9.1,12.8,14.8,13.2,12.9,14.1,15.2,14.8,16.7,16.8,18.2,19.1,22.2,22.9,22.4,21.7,22.7,23.0,22.6,24.2,23.8,23.0,21.5,20.3,17.6,14.3,11.1,11.0,9.5,9.3,7.9,6.5,4.9,3.8,3.8,3.3,2.2,3.7,2.5,0.6,1.2,-1.2,-1.2,-1.2,0.0,0.0,0.0,-0.1,2.5,-1.4,0.0,0.3,-0.4,1.7,2.5,3.4,1.5,2.4,3.7,4.8,2.6,8.8,8.5,12.5,12.6,11.7,12.0,10.8,13.3,11.9,12.9],[10.2,11.3,11.2,11.1,10.2,11.8,13.7,12.8,11.5,11.1,9.6,10.7,11.1,9.1,8.3,10.7,12.1,12.3,10.3,10.7,12.9,15.5,17.0,18.2,19.3,20.0,20.0,16.3,14.7,15.6,18.8,19.9,17.8,17.9,17.6,13.1,11.7,11.1,11.1,11.6,9.9,7.4,3.9,3.9,2.4,-0.6,-2.5,-2.5,-3.7,-3.7,-3.7,-5.6,-4.3,-4.9,-4.3,-6.5,-3.8,-4.5,-4.8,-2.9,-3.2,-3.6,-3.9,-2.6,-2.6,-2.1,-0.8,0.3,-1.3,1.3,2.4,2.7,6.0,7.8,9.5,10.8,12.2,13.5,14.7,15.2,16.0,15.1],[12.5,10.6,12.1,12.0,11.3,11.8,13.3,9.0,11.1,10.6,9.6,9.4,11.1,11.5,11.7,10.2,10.7,10.9,12.5,13.8,12.8,13.2,14.9,16.6,13.3,14.5,13.0,14.7,15.1,15.6,13.0,12.7,12.4,12.2,9.3,7.8,7.8,5.8,4.9,3.3,1.6,0.0,0.4,-0.9,-1.4,-2.5,-2.1,-2.7,-3.6,-3.5,-2.8,-3.7,-4.4,-4.6,-4.1,-3.7,-3.2,-3.8,-3.7,-3.7,-2.8,-3.0,-2.8,-1.5,0.0,0.0,0.0,0.0,0.0,-0.2,0.0,1.0,1.0,2.9,2.9,3.5,3.8,4.8,4.9,5.8,5.8,8.7],[5.0,6.6,6.8,7.7,8.1,9.5,9.8,10.2,9.7,9.0,9.3,7.6,7.0,6.6,6.9,7.3,8.4,8.9,9.9,10.3,11.6,12.8,13.1,14.9,16.5,17.4,17.5,17.8,17.2,17.0,17.4,17.2,16.0,15.1,14.5,13.2,11.5,9.3,7.9,6.6,5.3,3.6,1.9,1.0,0.7,-0.4,-0.5,-0.9,-1.3,-1.6,-1.2,-1.4,-1.1,-0.6,-0.2,-0.1,-0.3,0.0,-0.7,-0.3,-0.2,0.7,0.6,1.0,0.7,0.6,0.6,0.8,0.6,0.6,1.3,1.3,1.7,2.2,2.9,3.4,4.5,4.8,5.5,6.2,6.5,7.9],[5.2,5.6,7.3,7.3,7.6,7.9,7.7,8.8,8.2,8.0,7.1,6.4,4.9,4.5,4.1,4.8,4.6,4.3,4.2,5.2,5.4,5.6,5.8,5.5,6.0,6.8,6.7,6.3,6.3,6.7,6.8,4.9,4.7,3.6,2.7,2.8,0.8,-0.3,-1.9,-2.6,-3.1,-4.3,-4.8,-4.8,-5.5,-5.5,-5.0,-5.0,-3.2,-2.5,-1.1,-0.8,0.3,1.2,1.6,1.8,2.5,2.5,2.5,2.4,1.3,0.6,-0.2,0.0,-1.3,-1.6,-1.6,-1.2,-1.0,-1.5,-0.5,0.0,0.3,1.5,2.4,2.4,3.2,4.1,4.1,4.5,4.2,4.4],[0.1,0.5,1.1,1.2,1.8,2.7,2.9,3.4,3.6,3.9,3.6,3.5,3.5,3.5,3.6,4.2,4.0,4.2,4.3,5.3,5.5,6.2,6.3,6.7,6.9,7.5,7.3,7.2,7.5,7.3,7.7,6.4,6.0,5.0,4.4,3.8,2.2,1.1,0.1,-0.2,-0.8,-1.6,-2.0,-2.0,-2.0,-2.0,-1.3,-0.8,0.5,1.7,2.5,2.6,3.3,4.3,4.8,5.3,5.9,6.0,6.4,6.5,6.3,5.9,5.8,6.1,5.7,5.3,5.2,5.1,5.2,5.2,5.2,5.3,5.6,5.7,6.3,6.5,6.8,7.3,7.5,7.9,7.7,7.5]]},"yld_U":{"m":["2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07"],"v":[[5.5,5.86,5.62,5.71,5.79,5.81,5.8,5.75,5.68,5.64,5.61,5.61,5.53,5.43,5.42,5.42,5.33,5.3,5.3,5.3,5.3,5.3,5.3,5.3,5.21,5.19,5.19,5.19,5.19,5.19,5.17,5.17,5.17,5.17,5.17,5.17,5.13,4.99,4.92,4.9,4.88,4.84,4.74,4.64,4.55,4.5,4.5,4.5,4.5,4.5,4.5,4.55,4.61,4.64,4.67,4.7,4.72,4.54,4.59,4.61,4.67,4.74,4.75,4.79,4.86,4.95,4.98,5.01,5.05,5.07,5.06,5.08,5.12,5.19,5.21,5.22,5.25,5.28,5.27,5.29,5.29,5.29,5.24,5.22,5.2,5.17,5.13,5.09,5.06,5.03,5.0,4.98,4.99,5.0],[5.3,4.89,5.76,5.59,5.45,5.26,5.17,5.17,5.17,5.17,5.17,5.21,5.14,5.17,5.17,5.17,5.17,5.17,5.17,5.13,5.08,5.05,5.05,5.05,5.0,5.0,5.0,5.0,5.0,4.99,4.99,4.99,4.99,4.92,4.79,4.7,4.55,4.45,4.44,4.41,4.38,4.35,4.35,4.3,4.25,4.2,4.2,4.2,4.2,4.2,4.2,4.2,4.26,4.3,4.35,4.4,4.41,4.42,4.46,4.47,4.55,4.69,4.74,4.75,4.81,4.83,4.85,4.85,4.91,4.92,4.95,4.96,4.96,5.0,5.04,5.11,5.21,5.26,5.28,5.3,5.28,5.27,5.27,5.27,5.24,5.16,5.08,5.03,4.93,4.83,4.74,4.66,4.61,4.61],[4.14,4.14,4.4,4.32,4.32,4.32,4.32,4.32,4.32,4.32,4.35,4.35,4.35,4.36,4.36,4.36,4.36,4.35,4.33,4.31,4.3,4.28,4.25,4.23,4.23,4.22,4.21,4.21,4.21,4.2,4.17,4.15,4.11,4.06,4.03,4.0,3.97,3.89,3.82,3.79,3.74,3.67,3.63,3.63,3.63,3.63,3.63,3.63,3.64,3.67,3.71,3.72,3.75,3.77,3.81,3.92,4.01,3.96,3.98,4.0,3.99,4.0,4.01,4.04,4.05,4.06,4.07,4.15,4.17,4.19,4.19,4.21,4.21,4.24,4.28,4.32,4.35,4.35,4.35,4.35,4.35,4.37,4.38,4.38,4.38,4.36,4.35,4.33,4.32,4.3,4.29,4.28,4.28,4.3],[4.0,4.04,3.96,3.97,3.98,4.0,4.02,4.07,4.15,4.21,4.21,4.21,4.21,4.21,4.21,4.21,4.16,4.08,4.0,3.93,3.9,3.88,3.88,3.86,3.84,3.82,3.79,3.78,3.77,3.74,3.68,3.61,3.57,3.56,3.52,3.46,3.42,3.38,3.36,3.19,3.36,3.36,3.36,3.36,3.38,3.4,3.43,3.45,3.48,3.55,3.62,3.71,3.78,3.84,3.9,3.95,4.04,4.17,4.25,4.32,4.35,4.35,4.37,4.38,4.38,4.39,4.39,4.4,4.44,4.49,4.53,4.58,4.62,4.67,4.69,4.71,4.73,4.72,4.73,4.72,4.75,4.75,4.77,4.78,4.76,4.76,4.76,4.76,4.76,4.77,4.78,4.77,4.78,4.79]]},"vac_H":{"m":["2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07"],"v":[[1.74,1.74,1.72,1.74,1.72,1.69,1.67,1.65,1.54,1.45,1.4,1.42,1.41,1.52,1.89,2.38,2.61,2.46,2.29,2.2,2.25,2.1,1.97,1.8,1.83,1.88,1.9,1.79,1.78,1.77,1.82,1.72,1.69,1.67,1.74,1.85,1.87,1.9,1.93,2.01,2.11,2.13,2.17,2.26,2.28,2.28,2.22,2.21,2.18,2.03,1.98,2.12,2.28,2.33,2.27,2.3,2.27,2.2,2.13,2.05,2.04,1.99,2.03,2.18,2.3,2.37,2.22,2.2,2.24,2.3,2.28,2.29,2.26,2.2,2.08,2.07,2.07,2.05,1.97,1.9,1.85,1.75,1.58,1.47,1.52,1.64,1.69,1.57,1.41,1.41,1.55,1.61,1.48,1.32],[0.79,0.72,0.71,0.81,0.89,1.01,1.12,1.28,1.21,1.16,1.07,1.15,1.26,1.59,2.2,2.85,3.21,3.14,2.98,2.74,2.71,2.57,2.38,2.04,1.85,1.86,1.88,1.85,1.68,1.63,1.62,1.65,1.65,1.56,1.62,1.71,1.79,1.7,1.69,1.79,1.83,1.78,1.64,1.61,1.57,1.57,1.61,1.6,1.59,1.54,1.64,1.8,1.97,2.11,2.12,2.15,2.13,2.1,2.06,2.02,1.88,1.72,1.53,1.7,1.72,1.77,1.63,1.86,2.19,2.51,2.59,2.49,2.47,2.44,2.41,2.29,2.14,1.97,1.81,1.74,1.76,1.75,1.61,1.49,1.42,1.48,1.38,1.26,1.19,1.36,1.56,1.6,1.46,1.3],[1.29,1.09,1.05,1.07,1.09,1.07,1.05,1.2,1.29,1.44,1.54,1.65,1.66,1.78,2.1,2.34,2.34,2.1,2.07,2.11,2.22,2.07,1.78,1.43,1.21,1.16,1.13,1.12,1.03,0.98,0.95,0.95,0.96,0.98,1.06,1.07,1.06,1.03,1.09,1.13,1.14,1.09,1.04,1.09,1.23,1.34,1.45,1.46,1.42,1.32,1.28,1.39,1.46,1.48,1.5,1.67,1.87,1.89,1.81,1.7,1.59,1.47,1.41,1.57,1.68,1.69,1.57,1.6,1.62,1.68,1.79,1.87,1.82,1.61,1.53,1.57,1.52,1.38,1.18,1.21,1.26,1.31,1.25,1.14,1.01,0.98,1.04,1.08,1.04,1.1,1.22,1.32,1.32,1.36],[1.54,1.53,1.64,1.79,1.82,1.76,1.65,1.67,1.63,1.59,1.47,1.43,1.41,1.56,1.94,2.24,2.33,2.2,2.19,2.24,2.3,2.23,2.15,2.08,2.18,2.36,2.47,2.42,2.23,2.12,2.03,1.97,1.91,1.88,2.0,2.08,2.16,2.13,2.13,2.12,2.01,1.88,1.71,1.68,1.64,1.64,1.67,1.68,1.66,1.59,1.58,1.61,1.56,1.47,1.34,1.33,1.3,1.29,1.29,1.26,1.22,1.19,1.22,1.31,1.32,1.29,1.22,1.25,1.29,1.39,1.51,1.63,1.7,1.74,1.86,1.98,2.02,1.94,1.86,1.85,1.83,1.83,1.8,1.78,1.74,1.77,1.83,1.83,1.8,1.72,1.68,1.63,1.59,1.64]]},"vac_U":{"m":["2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07"],"v":[[2.52,2.67,2.86,3.04,2.84,2.5,2.15,2.2,2.12,2.0,1.85,1.75,1.67,1.81,2.41,3.07,3.41,3.19,2.99,2.87,2.88,2.84,2.75,2.63,2.63,2.71,2.79,2.71,2.61,2.48,2.43,2.26,2.17,1.97,1.94,1.93,1.99,2.0,2.04,2.11,2.08,1.99,1.87,1.88,1.94,1.93,1.9,1.81,1.76,1.63,1.57,1.48,1.45,1.52,1.67,1.83,1.83,1.81,1.75,1.8,1.75,1.72,1.73,1.76,1.74,1.69,1.72,1.74,1.7,1.63,1.64,1.67,1.65,1.72,1.84,2.03,2.07,2.11,1.99,1.9,1.75,1.66,1.51,1.4,1.37,1.32,1.17,0.9,0.78,0.82,1.07,1.21,1.2,1.11],[0.9,0.83,0.89,1.03,1.02,1.03,0.96,1.08,0.94,0.93,0.9,1.09,1.13,1.27,1.67,2.18,2.41,2.25,2.28,2.41,2.64,2.4,2.13,1.79,1.79,1.8,1.71,1.48,1.32,1.22,1.09,0.96,1.01,1.13,1.23,1.33,1.3,1.28,1.35,1.5,1.58,1.55,1.46,1.44,1.34,1.26,1.23,1.28,1.31,1.33,1.41,1.49,1.58,1.59,1.62,1.51,1.3,1.11,1.08,1.13,1.1,1.0,0.9,1.05,1.1,1.13,1.03,1.13,1.34,1.5,1.56,1.55,1.56,1.59,1.58,1.58,1.6,1.52,1.38,1.2,1.11,1.17,1.23,1.35,1.38,1.39,1.26,1.02,0.94,0.95,1.19,1.22,1.22,1.18],[1.52,1.37,1.29,1.31,1.22,1.22,1.16,1.29,1.3,1.26,1.22,1.15,1.11,1.27,1.71,2.09,2.11,1.99,2.13,2.52,2.8,2.75,2.44,2.07,1.8,1.7,1.59,1.55,1.33,1.22,1.08,1.11,1.19,1.31,1.46,1.52,1.49,1.38,1.28,1.22,1.14,1.07,1.0,1.0,1.1,1.2,1.32,1.29,1.29,1.3,1.37,1.47,1.46,1.48,1.47,1.59,1.64,1.68,1.68,1.68,1.64,1.5,1.48,1.61,1.64,1.59,1.55,1.76,1.9,1.95,1.98,1.99,1.9,1.73,1.69,1.74,1.58,1.47,1.32,1.42,1.34,1.28,1.22,1.13,1.03,0.91,0.94,1.0,1.05,1.19,1.31,1.26,1.2,1.17],[1.8,1.81,1.91,2.02,1.92,1.7,1.47,1.49,1.49,1.49,1.46,1.5,1.53,1.76,2.22,2.62,2.78,2.72,2.96,3.48,4.14,4.54,4.83,5.12,5.73,6.5,7.0,6.91,6.37,6.05,5.82,5.53,5.1,4.66,4.54,4.45,4.45,4.28,4.11,3.85,3.4,2.89,2.41,2.2,2.06,1.95,1.83,1.67,1.51,1.36,1.29,1.27,1.16,1.01,0.9,0.94,1.01,1.08,1.14,1.15,1.14,1.12,1.14,1.2,1.16,1.1,1.04,1.1,1.2,1.31,1.45,1.59,1.67,1.68,1.7,1.7,1.57,1.39,1.27,1.28,1.3,1.31,1.32,1.34,1.33,1.38,1.45,1.44,1.4,1.32,1.3,1.27,1.25,1.3]]},"supply":[{"n":"Bendigo","a":852,"h":610,"pop":126568,"ip":1464},{"n":"Ballarat","a":1374,"h":993,"pop":122661,"ip":2384},{"n":"Geelong","a":3208,"h":2689,"pop":295052,"ip":6454}],"names":["Bendigo","Ballarat","Geelong","Regional Victoria","Melbourne","Combined capitals"]};
+  var NS = 'http://www.w3.org/2000/svg', MINUS = '−';
+  function rnd(v, p) { p = p == null ? 1 : p; var k = Math.pow(10, p); return (Math.round(Math.abs(v) * k + 1e-9) / k).toFixed(p); }
+  function f(v, p) { return (v < 0 ? MINUS : '') + rnd(v, p); }
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function scale(d0, d1, r0, r1) { return function (v) { return r0 + (v - d0) / (d1 - d0) * (r1 - r0); }; }
+  function showTip(head, rows, cx, cy) {
+    tip.textContent = '';
+    h('div', 'th', head, tip);
+    rows.forEach(function (r) {
+      var row = h('div', 'tr', null, tip), k = h('i', 'key', null, row);
+      k.style.borderColor = r.color; h('b', null, r.value, row); h('span', 'nm', r.name, row);
+    });
+    tip.hidden = false;
+    var w = tip.offsetWidth, ht = tip.offsetHeight, x = cx + 14, y = cy + 14;
+    if (x + w > window.innerWidth - 8) x = cx - w - 14;
+    if (x < 8) x = 8;
+    if (y + ht > window.innerHeight - 8) y = cy - ht - 14;
+    if (y < 8) y = 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+
+  /* horizontal bars, one row per item with one or two bars in it. cfg.rows[] = { name, bars: [{ v, color, name }] }.
+     cfg.stacked puts a row's bars end to end as one bar, with the total at its end.
+     cfg.ref draws a dashed line at a value with a label. Hover, or focus and the arrow keys, reads a row.
+     On a narrow screen the row names sit above their bars. */
+  function barChart(host, cfg) {
+    host.textContent = '';
+    var W = Math.max(280, host.clientWidth), stack = W < 480, nb = cfg.stacked ? 1 : cfg.rows[0].bars.length, bh = cfg.barH, gap = cfg.gap || 9, up = stack ? 16 : 0;
+    var rowH = up + nb * bh + (nb - 1) * 2 + gap, m = { t: cfg.ref ? 22 : 6, b: 24, l: stack ? 2 : cfg.labelW, r: 50 }, H = m.t + cfg.rows.length * rowH + m.b;
+    var svg = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: 0, 'aria-label': cfg.aria }, host);
+    var x = scale(0, cfg.max, m.l, W - m.r);
+    var hl = el('rect', { x: 0, width: W, height: rowH, 'class': 'hl', visibility: 'hidden' }, svg);
+    cfg.ticks.forEach(function (t) {
+      el('line', { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, 'class': t === 0 ? 'axis' : 'grid' }, svg);
+      el('text', { x: x(t), y: H - 7, 'text-anchor': 'middle' }, svg).textContent = cfg.tick(t);
+    });
+    if (cfg.ref) {   /* drawn before the bars, so a value label's white edge keeps it readable where the line passes */
+      el('line', { x1: x(cfg.ref.v), x2: x(cfg.ref.v), y1: m.t - 5, y2: H - m.b, 'class': 'ref' }, svg);
+      el('text', { x: x(cfg.ref.v), y: 11, 'text-anchor': 'middle', 'class': 'rl' }, svg).textContent = cfg.ref.label;
+    }
+    cfg.rows.forEach(function (r, i) {
+      var y0 = m.t + i * rowH + gap / 2, bars = nb * bh + (nb - 1) * 2;
+      var lab = stack ? el('text', { x: m.l, y: y0 + 11, 'class': 'rl' }, svg) : el('text', { x: m.l - 9, y: y0 + bars / 2 + 4, 'text-anchor': 'end', 'class': 'rl' }, svg);
+      lab.textContent = r.name;
+      if (cfg.stacked) {
+        var from = 0;
+        r.bars.forEach(function (b) {   /* a 2px gap in the paper colour separates the parts */
+          el('rect', { x: x(from) + (from ? 2 : 0), y: y0 + up, width: Math.max(1, x(from + b.v) - x(from) - (from ? 2 : 0)), height: bh, rx: 2, style: 'fill:' + b.color }, svg); from += b.v;
+        });
+        el('text', { x: x(from) + 6, y: y0 + up + bh / 2 + 4, 'class': 'lbl halo' }, svg).textContent = cfg.fmt(r.total != null ? r.total : from);   /* the parts are rounded, so the total is given */
+        return;
+      }
+      r.bars.forEach(function (b, j) {
+        var y = y0 + up + j * (bh + 2);
+        el('rect', { x: x(0), y: y, width: Math.max(1, x(b.v) - x(0)), height: bh, rx: 2, style: 'fill:' + b.color }, svg);
+        el('text', { x: x(b.v) + 6, y: y + bh / 2 + 4, 'class': 'lbl halo' }, svg).textContent = cfg.fmt(b.v);
+      });
+    });
+    var cur = 0;
+    function show(i, cx, cy) {
+      cur = i; hl.setAttribute('y', m.t + i * rowH); hl.setAttribute('visibility', 'visible');
+      showTip(cfg.rows[i].name, cfg.rows[i].bars.map(function (b) { return { color: b.color, value: cfg.fmt(b.v), name: b.name }; }), cx, cy);
+    }
+    function hide() { hl.setAttribute('visibility', 'hidden'); hideTip(); }
+    function atFocus() { var r = svg.getBoundingClientRect(), k = r.width / W || 1; show(cur, r.left + x(cfg.rows[cur].bars[0].v) * k, r.top + (m.t + cur * rowH) * k); }   /* k: the page zoom */
+    svg.addEventListener('pointermove', function (e) {
+      var r = svg.getBoundingClientRect(), k = r.width / W || 1, i = Math.floor(((e.clientY - r.top) / k - m.t) / rowH);
+      if (i < 0 || i >= cfg.rows.length) hide(); else show(i, e.clientX, e.clientY);
+    });
+    svg.addEventListener('pointerleave', hide);
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('focus', atFocus);
+    svg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp') cur = Math.max(0, cur - 1); else if (e.key === 'ArrowDown') cur = Math.min(cfg.rows.length - 1, cur + 1); else return;
+      e.preventDefault(); atFocus();
+    });
+  }
+
+  /* line chart on one axis. Points are numbered 0 to cfg.n - 1; cfg.xticks[] = { i, label }, cfg.head(i) names a point,
+     cfg.mark = { i, label } draws a dashed line at a point. Hover, or focus and the arrow keys, reads a point. */
+  function lineChart(host, cfg) {
+    host.textContent = '';
+    var N = cfg.n, W = Math.max(280, host.clientWidth), H = cfg.h, wide = W > 560, m = { t: 18, r: 30, b: 26, l: 34 };
+    var svg = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: 0, 'aria-label': cfg.aria }, host);
+    var x = scale(0, N - 1, m.l + 6, W - m.r - 8), y = scale(cfg.dom.lo, cfg.dom.hi, H - m.b, m.t);
+    cfg.dom.ticks.forEach(function (t) {
+      el('line', { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), 'class': (t === cfg.dom.lo || t === 0) ? 'axis' : 'grid' }, svg);
+      el('text', { x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end' }, svg).textContent = cfg.tick(t);
+    });
+    cfg.xticks.forEach(function (t, j) {
+      el('line', { x1: x(t.i), x2: x(t.i), y1: H - m.b, y2: H - m.b + 4, 'class': 'axis' }, svg);
+      if (wide || j % 2 === 0) el('text', { x: x(t.i), y: H - 7, 'text-anchor': 'middle' }, svg).textContent = t.label;
+    });
+    if (cfg.mark) {
+      el('line', { x1: x(cfg.mark.i), x2: x(cfg.mark.i), y1: m.t, y2: H - m.b, 'class': 'ref' }, svg);
+      el('text', { x: x(cfg.mark.i) - 6, y: m.t + 10, 'text-anchor': 'end', 'class': 'rl halo' }, svg).textContent = cfg.mark.label;
+    }
+    var cross = el('line', { y1: m.t, y2: H - m.b, 'class': 'cross', visibility: 'hidden' }, svg), ends = [];
+    cfg.series.forEach(function (s) {
+      var d = '';
+      for (var i = 0; i < N; i++) d += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(s.get(i)).toFixed(1);
+      el('path', { d: d, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', style: 'stroke:' + s.color }, svg);
+      el('circle', { cx: x(N - 1), cy: y(s.get(N - 1)), r: 4.5, 'stroke-width': 2, style: 'fill:' + s.color + ';stroke:var(--paper)' }, svg);
+      ends.push({ x: x(N - 1), y: y(s.get(N - 1)), text: s.fmt(s.get(N - 1)), name: s.name, color: s.color });
+    });
+    /* one value at the end of each line: above its point, or below when another line ends just above it */
+    if (!cfg.noEnds) ends.forEach(function (a) {   /* noEnds: a chart of many lines has no end values (they would sit on top of each other); its key names the lines */
+      var under = ends.some(function (b) { return b !== a && b.y <= a.y && a.y - b.y < 30; });
+      el('text', { x: Math.min(a.x + 6, W - 2), y: under ? a.y + 19 : a.y - 10, 'text-anchor': 'end', 'class': 'lbl halo' }, svg).textContent = a.text;
+    });
+    var dots = cfg.series.map(function (s) { return el('circle', { r: 4.5, 'stroke-width': 2, visibility: 'hidden', style: 'fill:' + s.color + ';stroke:var(--paper)' }, svg); });
+    var cur = N - 1;
+    function mark(i) {
+      if (i == null) { cross.setAttribute('visibility', 'hidden'); dots.forEach(function (c) { c.setAttribute('visibility', 'hidden'); }); return; }
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+      cfg.series.forEach(function (s, j) { dots[j].setAttribute('cx', x(i)); dots[j].setAttribute('cy', y(s.get(i))); dots[j].setAttribute('visibility', 'visible'); });
+    }
+    function show(i, cx, cy) {
+      cur = i; mark(i);
+      showTip(cfg.head(i), cfg.series.map(function (s) { return { color: s.color, value: s.fmt(s.get(i)), name: s.name }; }), cx, cy);
+    }
+    function hide() { mark(null); hideTip(); }
+    function atFocus() { var r = svg.getBoundingClientRect(), k = r.width / W || 1; show(cur, r.left + x(cur) * k, r.top + 20 * k); }   /* k: the page zoom */
+    svg.addEventListener('pointermove', function (e) {
+      var r = svg.getBoundingClientRect(), k = r.width / W || 1, x0 = x(0), x1 = x(N - 1);
+      show(Math.max(0, Math.min(N - 1, Math.round(((e.clientX - r.left) / k - x0) / (x1 - x0) * (N - 1)))), e.clientX, e.clientY);
+    });
+    svg.addEventListener('pointerleave', hide);
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('focus', atFocus);
+    svg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') cur = Math.max(0, cur - 1); else if (e.key === 'ArrowRight') cur = Math.min(N - 1, cur + 1); else return;
+      e.preventDefault(); atFocus();
+    });
+  }
+
+  /* ---------- the four charts ----------
+     pr-line  price index since October 2018 (six markets), Houses / Units
+     yo-line  12-month price growth (six markets), Houses / Units
+     yv-line  gross yield or vacancy rate (the three cities and Melbourne), Yield / Vacancy and Houses / Units
+     sp-bars  dwelling approvals against new households, 12-month projection
+     The switches (.seg buttons) and the tick boxes in each key are the state; render() reads them. A saved page opens on
+     Houses, Yield and every market ticked. syncViews() puts them back after Cancel. */
+  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function monthName(s) { return MON[+s.slice(5) - 1] + ' ' + s.slice(0, 4); }
+  function pct(v) { return f(v, 1) + '%'; }
+  function pctS(v) { return (v > 0 ? '+' : '') + f(v, 1) + '%'; }
+  /* market colours, Performance Property brand: Teal, Red, Yellow 700, Green 600, Dark Teal, Cobalt Blue */
+  var COL = { 'Bendigo': '#00A0B4', 'Ballarat': '#E72347', 'Geelong': '#E08A00', 'Regional Victoria': '#5E9B46', 'Melbourne': '#171B24', 'Combined capitals': '#233AE7' };
+  function draw(id, fn, cfg) { var host = document.getElementById(id); if (host) fn(host, cfg); }
+  function segVal(id, attr, dflt) { var b = desk.querySelector('#' + id + ' button[aria-pressed="true"]'); return b ? b.getAttribute(attr) : dflt; }
+  function ticked(id) {   /* the names ticked in a chart's key; also greys out the unticked names */
+    var out = {}; each(desk.querySelectorAll('#' + id + ' input'), function (b) { b.parentNode.classList.toggle('off', !b.checked); if (b.checked) out[b.value] = true; });
+    return out;
+  }
+  function yearTicks(ms) { var o = []; ms.forEach(function (m, i) { if (m.slice(5) === '01') o.push({ i: i, label: m.slice(0, 4) }); }); return o; }
+  function niceDom(series, step, zero) {   /* axis range from the lines shown, in whole steps */
+    var lo = Infinity, hi = -Infinity;
+    series.forEach(function (s) { s.v.forEach(function (v) { if (v < lo) lo = v; if (v > hi) hi = v; }); });
+    if (zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    var t = []; for (var v = lo; v <= hi + 1e-9; v += step) t.push(Math.round(v * 100) / 100);
+    return { lo: lo, hi: hi, ticks: t };
+  }
+  function lines(id, keyId, set, names, opt) {
+    var on = ticked(keyId), ms = set.m;
+    var ser = names.map(function (n, j) { return { name: n, v: set.v[j] }; }).filter(function (s) { return on[s.name]; });
+    draw(id, lineChart, { aria: opt.aria, noEnds: true, n: ms.length, h: opt.h, dom: niceDom(ser, opt.step, opt.zero), tick: opt.tick, xticks: yearTicks(ms),
+      head: function (i) { return opt.head(ms[i]); },
+      series: ser.map(function (s) { return { name: s.name, color: COL[s.name], get: function (i) { return s.v[i]; }, fmt: opt.fmt }; }) });
+  }
+  function render() {
+    var pt = segVal('seg-pr', 'data-pt', 'H'), word = pt === 'H' ? 'houses' : 'units';
+    lines('pr-line', 'pr-key', D['idx_' + pt], D.names, { aria: 'Line chart of a price index for ' + word + ', October 2018 = 100, to July 2026', h: 270, step: 20, tick: String,
+      head: monthName, fmt: function (v) { return f(v, 1); } });
+    var yt = segVal('seg-yo', 'data-pt', 'H');
+    lines('yo-line', 'yo-key', D['yoy_' + yt], D.names, { aria: 'Line chart of 12-month price growth for ' + (yt === 'H' ? 'houses' : 'units') + ', to July 2026', h: 250, step: 5, zero: true,
+      tick: function (t) { return t + '%'; }, head: function (m) { return 'Year to ' + monthName(m); }, fmt: pctS });
+    var vt = segVal('seg-yvt', 'data-pt', 'H'), vm = segVal('seg-yvm', 'data-m', 'yld'), four = ['Bendigo', 'Ballarat', 'Geelong', 'Melbourne'];
+    lines('yv-line', 'yv-key', D[vm + '_' + vt], four, { aria: 'Line chart of the ' + (vm === 'yld' ? 'gross rental yield' : 'vacancy rate') + ' for ' + (vt === 'H' ? 'houses' : 'units') + ', 2018 to 2026', h: 240,
+      step: vm === 'yld' ? 0.5 : 0.5, tick: function (t) { return f(t, 1) + '%'; }, head: monthName, fmt: function (v) { return f(v, vm === 'yld' ? 1 : 2) + '%'; } });
+    var sub = document.getElementById('yv-sub');
+    if (sub) sub.textContent = vm === 'yld' ? 'Gross rental yield on Cotality’s estimated values, ' + (vt === 'H' ? 'houses' : 'units') + ', %' : 'Rental vacancy rate, average of the last 3 months, ' + (vt === 'H' ? 'houses' : 'units') + ', %';
+    var pr = document.getElementById('pr-sub');
+    if (pr) pr.textContent = 'Median sale price over 12 months, ' + word + ', October 2018 = 100';
+    var yo = document.getElementById('yo-sub');
+    if (yo) yo.textContent = 'Change in the median sale price over 12 months, ' + (yt === 'H' ? 'houses' : 'units') + ', %';
+    draw('sp-bars', barChart, { aria: 'Bar chart of dwelling approvals and new households expected in the next 12 months',
+      rows: D.supply.map(function (d) { return { name: d.n, bars: [{ v: d.a, color: 'var(--c-appr)', name: 'dwelling approvals' }, { v: d.h, color: 'var(--c-hh)', name: 'new households' }] }; }),
+      max: 3500, ticks: [0, 500, 1000, 1500, 2000, 2500, 3000, 3500], tick: function (t) { return t.toLocaleString('en-AU'); }, fmt: function (v) { return Math.round(v).toLocaleString('en-AU'); }, labelW: 90, barH: 11, gap: 8 });
+  }
+  function syncViews() {   /* after Cancel: the default views, every market ticked */
+    each(desk.querySelectorAll('.seg button'), function (b) { b.setAttribute('aria-pressed', b.parentNode.firstElementChild === b ? 'true' : 'false'); });
+    each(desk.querySelectorAll('.ticks input'), function (b) { b.checked = true; });
+  }
+  desk.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.seg button') : null; if (!b) return;
+    each(b.parentNode.querySelectorAll('button'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    hideTip(); render();
+  });
+  desk.addEventListener('change', function (e) {   /* a market ticked or unticked in a chart's key; the last one stays ticked */
+    var b = e.target; if (!b || !b.matches || !b.matches('.ticks input')) return;
+    var any = false; each(b.closest('.ticks').querySelectorAll('input'), function (x) { if (x.checked) any = true; });
+    if (!any) b.checked = true;
+    hideTip(); render();
+  });
+  render();
+  /* a sheet taller than A4 would be cut off in the PDF: mark it, and return the page numbers */
+  function overLong() {
+    var out = [];
+    each(desk.querySelectorAll('.sheet'), function (s, i) {
+      s.removeAttribute('data-over');
+      if (s.offsetWidth >= 790 && s.offsetHeight > 1124) { s.setAttribute('data-over', s.offsetHeight - 1123); out.push(i + 1); }
+    });
+    return out;
+  }
+  overLong();
+  var lastW = document.documentElement.clientWidth, raf = 0;
+  window.addEventListener('resize', function () {
+    var w = document.documentElement.clientWidth;
+    if (w === lastW) return; lastW = w;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { hideTip(); render(); });
+  });
+
+  /* ---------- contents panel ----------
+     One entry per heading on the paper, written here so the list follows the text (and any edit to a heading).
+     An entry scrolls to its heading; the entry for the section being read is marked. Nothing here goes into a saved file. */
+  var toc = document.getElementById('toc'), tocList = document.getElementById('toc-list'), tocBtn = document.getElementById('toc-btn'),
+    bar = document.querySelector('.docbar'), heads = [];
+  function barHeight() { document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px'); }
+  /* where the window scrolls to for a heading: the heading itself, or the top of its page when it is the first thing on the page */
+  function anchorY(t) {
+    var s = t.closest('.sheet'), top = t.getBoundingClientRect().top;
+    if (s) { var sr = s.getBoundingClientRect(); if (top - sr.top < 220 * (sr.height / s.offsetHeight || 1)) top = sr.top; }
+    return Math.max(0, Math.round(top + window.pageYOffset - bar.offsetHeight - 14));
+  }
+  function markToc() {
+    var y = window.pageYOffset + 4, cur = 0;
+    heads.forEach(function (t, i) { if (anchorY(t) <= y) cur = i; });
+    each(tocList.querySelectorAll('button'), function (b, i) { if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function buildToc() {
+    heads = Array.prototype.filter.call(desk.querySelectorAll('.sheet h1, .sheet h2, .sheet h3'), function (e) { return e.textContent.trim(); });
+    tocList.textContent = '';
+    heads.forEach(function (e, i) {
+      var b = h('button', null, e.textContent.trim(), h('li', 'l' + e.tagName.charAt(1), null, tocList));
+      b.type = 'button'; b.setAttribute('data-i', i);
+    });
+    markToc();
+  }
+  function setToc(open) { toc.classList.toggle('open', open); tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  tocList.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null, t = b ? heads[+b.getAttribute('data-i')] : null; if (!t) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: anchorY(t), behavior: calm ? 'auto' : 'smooth' });
+    setToc(false);
+  });
+  tocBtn.addEventListener('click', function () { setToc(!toc.classList.contains('open')); });
+  document.addEventListener('click', function (e) { if (toc.classList.contains('open') && !toc.contains(e.target) && !tocBtn.contains(e.target)) setToc(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && toc.classList.contains('open')) { setToc(false); tocBtn.focus(); } });
+  window.addEventListener('scroll', markToc, { passive: true });   /* a browser sends at most one scroll event per frame, and there are only a few headings to measure */
+  window.addEventListener('resize', function () { barHeight(); markToc(); });
+  if (window.ResizeObserver) new ResizeObserver(barHeight).observe(bar);   /* the bar grows when its buttons wrap */
+  barHeight(); buildToc();
+
+  /* ---------- zoom ----------
+     The menu in the bar scales the paper (CSS zoom on each sheet, set through --zoom). Fit makes the paper as wide as the
+     window allows. The choice is kept in this browser. It never reaches the PDF or a saved file. */
+  var zoomSel = document.getElementById('zoom-sel'), ZKEY = 'research-doc-zoom';
+  function fitZoom() {
+    var room = document.documentElement.clientWidth - parseFloat(getComputedStyle(desk).paddingLeft) - 16;
+    return Math.max(0.5, Math.min(2, Math.floor(room / 794 * 1000) / 1000));
+  }
+  function applyZoom() {
+    var v = zoomSel.value, z = v === 'fit' ? fitZoom() : +v / 100, top = bar.offsetHeight, at = null, frac = 0;
+    each(desk.querySelectorAll('.sheet'), function (s) { var r = s.getBoundingClientRect(); if (!at && r.bottom > top) { at = s; frac = (top - r.top) / r.height; } });
+    document.documentElement.style.setProperty('--zoom', z);
+    if (at && window.pageYOffset > 0) { var r = at.getBoundingClientRect(); window.scrollBy(0, r.top + frac * r.height - top); }   /* stay on the same part of the same page */
+    hideTip(); markToc();
+  }
+  if (!(window.CSS && CSS.supports && CSS.supports('zoom', '2'))) zoomSel.hidden = true;   /* a browser that cannot scale the paper gets no menu */
+  else {
+    try { var zs = localStorage.getItem(ZKEY); if (/^(fit|[0-9]+)$/.test(zs || '') && zoomSel.querySelector('option[value="' + zs + '"]')) zoomSel.value = zs; } catch (e) {}
+    zoomSel.addEventListener('change', function () { try { localStorage.setItem(ZKEY, zoomSel.value); } catch (e) {} applyZoom(); });
+    window.addEventListener('resize', function () { if (zoomSel.value === 'fit') applyZoom(); });
+    applyZoom();
+  }
+
+  /* ---------- edit the text in place ----------
+     Edit makes the headings, paragraphs, list items, table cells and chart titles editable. Save writes the whole page,
+     with the changed text, to an HTML file. Charts, their notes and page numbers are drawn by the script, so they are
+     left out of the saved file and redrawn when it opens. */
+  var EDITABLE = '.sheet h1, .sheet h2, .sheet h3, .sheet p:not([id]), .sheet li, .sheet th, .sheet td, .sheet .chart-title';
+  var bEdit = document.getElementById('edit-btn'), bSave = document.getElementById('save-btn'), bCancel = document.getElementById('cancel-btn'),
+    bPdf = document.getElementById('pdf-btn'), msg = document.getElementById('doc-msg'), snap = null, dirty = false, fileHandle = null, FILE = 'victoria-regionals.html';
+  function say(t) { msg.textContent = t; }
+  function setEditable(on) {
+    each(desk.querySelectorAll(EDITABLE), function (e) {
+      if (on) { e.setAttribute('contenteditable', 'plaintext-only'); if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true'); e.setAttribute('spellcheck', 'true'); }
+      else { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); }
+    });
+  }
+  function mode(on) {
+    document.body.classList.toggle('editing', on);
+    bEdit.hidden = on; bPdf.hidden = on; bSave.hidden = !on; bCancel.hidden = !on;
+    setEditable(on);
+  }
+  function lengthNote() {
+    var o = overLong();
+    say(o.length ? 'Page ' + o.join(' and ') + (o.length > 1 ? ' are' : ' is') + ' longer than A4 and would be cut off in the PDF. Shorten the text.' : (dirty ? 'Unsaved changes' : ''));
+  }
+  /* the page as a file: the original page with the text as it now stands */
+  function docText() {
+    var live = desk.cloneNode(true), src = PRISTINE.cloneNode(true), srcDesk = src.querySelector('#desk');
+    each(live.querySelectorAll('[contenteditable]'), function (e) { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); });
+    each(live.querySelectorAll('.sheet'), function (s) { s.removeAttribute('aria-label'); s.removeAttribute('data-over'); });
+    each(live.querySelectorAll('.host, .pgno'), function (e) { e.textContent = ''; });
+    each(live.querySelectorAll('[id]'), function (e) {
+      var o = srcDesk.querySelector('#' + e.id);
+      if (o && (e.classList.contains('note') || e.classList.contains('chart-sub') || e.classList.contains('seg') || e.classList.contains('ticks'))) e.innerHTML = o.innerHTML;
+      if (o) { if (o.hasAttribute('hidden')) e.setAttribute('hidden', ''); else e.removeAttribute('hidden'); }   /* the file opens on the view it was written with */
+    });
+    each(live.querySelectorAll('h1, h2, h3, p, li, th, td'), function (e) { var b = e.lastChild; if (b && b.nodeName === 'BR') e.removeChild(b); });
+    each(live.querySelectorAll('h1, h2, h3, p, li'), function (e) { if (!e.id) e.innerHTML = e.innerHTML.replace(/^\s+|\s+$/g, ''); });
+    each(live.querySelectorAll('h2, h3, p, li'), function (e) { if (!e.id && !e.textContent.trim() && !e.querySelector('img')) e.parentNode.removeChild(e); });
+    srcDesk.innerHTML = live.innerHTML;
+    each(src.querySelectorAll('body, html'), function (e) { e.removeAttribute('class'); });
+    return '<!doctype html>\n' + src.outerHTML + '\n';
+  }
+  window.docTextForCheck = docText;
+  bEdit.addEventListener('click', function () {
+    snap = desk.innerHTML; dirty = false; mode(true);
+    say('Click any text to change it. Enter starts a new paragraph.');
+  });
+  bCancel.addEventListener('click', function () {
+    desk.innerHTML = snap; snap = null; dirty = false; mode(false);
+    pageNumbers(); syncViews(); render(); overLong(); buildToc(); say('Changes discarded');
+  });
+  function saved(t) { dirty = false; snap = null; mode(false); pageNumbers(); overLong(); say(t); }
+  bSave.addEventListener('click', function () {
+    var text = docText();
+    if (window.showSaveFilePicker) {
+      (fileHandle ? Promise.resolve(fileHandle) : window.showSaveFilePicker({ id: 'research-documents', suggestedName: FILE, types: [{ description: 'Web page', accept: { 'text/html': ['.html'] } }] }))
+        .then(function (hd) { fileHandle = hd; return hd.createWritable(); })
+        .then(function (w) { return w.write(text).then(function () { return w.close(); }); })
+        .then(function () { saved('Saved to ' + fileHandle.name); }, function (err) {
+          if (!err || err.name !== 'AbortError') fileHandle = null;
+          say(err && err.name === 'AbortError' ? 'Save cancelled. Your changes are still on the page.' : 'The file could not be saved. Your changes are still on the page.');
+        });
+    } else {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/html' })); a.download = FILE;
+      document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+      saved('Downloaded ' + FILE);
+    }
+  });
+  desk.addEventListener('input', function (e) {
+    if (e.target.matches && e.target.matches('input[type=checkbox]')) return;   /* a chart's tick box is a view, not a change to the text */
+    dirty = true; lengthNote(); if (e.target.closest && e.target.closest('h1, h2, h3')) buildToc(); });
+  /* Enter starts a new paragraph or list item; in headings and table cells it does nothing */
+  desk.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !document.body.classList.contains('editing')) return;
+    var box = e.target.closest ? e.target.closest('[contenteditable]') : null; if (!box) return;
+    e.preventDefault();
+    if (box.tagName !== 'P' && box.tagName !== 'LI') return;
+    var sel = window.getSelection(); if (!sel.rangeCount) return;
+    var r = sel.getRangeAt(0); r.deleteContents();
+    var rest = document.createRange(); rest.selectNodeContents(box); rest.setStart(r.endContainer, r.endOffset);
+    var n = document.createElement(box.tagName); if (box.className) n.className = box.className;
+    n.appendChild(rest.extractContents());
+    n.setAttribute('contenteditable', box.getAttribute('contenteditable')); n.setAttribute('spellcheck', 'true');
+    box.parentNode.insertBefore(n, box.nextSibling);
+    n.focus(); var c = document.createRange(); c.selectNodeContents(n); c.collapse(true); sel.removeAllRanges(); sel.addRange(c);
+    dirty = true; lengthNote();
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+})();
+
+</script>
+</body>
+</html>
