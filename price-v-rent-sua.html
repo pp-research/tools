@@ -1869,7 +1869,7 @@ function renderPVRYield(){
   s+='</svg>';
   const bands=[ys1[0]].concat(cuts).concat([ys1[n1-1]]);
   const leg='<div class="pvr-legend pvr-yband"><span><i class="dot m"></i>Capital cities</span><span><i class="dot n"></i>Regionals</span></div>'+
-    '<div class="pvr-legend pvr-yband pvr-ysize"><b>Dot size = yield now</b>'+RAD.map((rr,i)=>'<span><i class="sz" style="width:'+(2*rr)+'px;height:'+(2*rr)+'px"></i>'+bands[i].toFixed(1)+'&ndash;'+bands[i+1].toFixed(1)+'%</span>').join('')+'</div>';
+    '<div class="pvr-legend pvr-yband pvr-ysize"><span>The bigger the dot, the higher the yield now</span></div>';   // size bands dropped from the key (Shaene 7 Dec 2026)
   // table: rank by the rise in yield, or by yield now; price and rent change under each name show what moved it
   const NM=PVRYS==='norm', sorted=rows.slice().sort((a,b)=>NM?((b.vsn??-1e9)-(a.vsn??-1e9)):PVRYS==='now'?(b.y1-a.y1):(b.chg-a.chg)), shown=PVRYALL?sorted:sorted.slice(0,12);
   if(!PVRYALL){ const c=sorted.find(r=>r.l===cur); if(c&&!shown.includes(c)) shown.push(c); }
