@@ -975,7 +975,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pane-pvr .pvr-quadcard i.d{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 #pane-pvr .pvr-quadcard i.d.metro{background:var(--teal)}
 #pane-pvr .pvr-quadcard i.d.near{background:var(--orange)}
-#pane-pvr .pvr-quadcard i.d.far{background:var(--text-faint)}
+#pane-pvr .pvr-quadcard i.d.far{background:var(--orange)}
 #pane-pvr .pvr-qbox .qe{padding:10px 4px;font-size:13px;color:var(--text-faint)}
 #pane-pvr .pvr-qmore{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--teal);background:var(--surface);color:var(--teal);border-radius:999px;padding:6px 16px;min-height:36px;margin:10px 4px 0;cursor:pointer}
 #pane-pvr .pvr-qmore:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -1053,7 +1053,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
         <div class="pvr-right">
           <section class="pvr-card pvr-scattercard" aria-label="Where every market sits">
             <div class="pvr-cardhead"><h3>Where every area sits</h3><details class="pvr-info"><summary>How to read this &#9432;</summary><div class="pvr-mapside" id="pvrMapSide"></div></details></div>
-            <div class="pvr-legend pvr-maplegend"><span><i class="dot m"></i>Capital city</span><span><i class="dot n"></i>Regional, 50,000+ people</span><span><i class="dot f"></i>Regional, under 50,000</span></div>
+            <div class="pvr-legend pvr-maplegend"><span><i class="dot m"></i>Capital cities</span><span><i class="dot n"></i>Regionals</span></div>
             <div id="pvrMap"></div>
             <p class="pvr-mapnote" id="pvrMapNote"></p>
           </section>
@@ -1602,7 +1602,7 @@ function renderPVR(){
       s+='<line x1="'+X(xa)+'" y1="'+Y(xa+k)+'" x2="'+X(xb)+'" y2="'+Y(xb+k)+'" style="stroke:var(--text-dim);stroke-width:'+(k?1.2:1.6)+';stroke-dasharray:'+(k?'6 5':'none')+';opacity:.6"></line>';
       const ang=Math.atan2(Y(xb+k)-Y(xa+k),X(xb)-X(xa))*180/Math.PI, tx=X(xb)-8, ty=Y(xb+k)-8;
       s+='<text x="'+tx+'" y="'+ty+'" text-anchor="end" transform="rotate('+ang.toFixed(1)+' '+tx+' '+ty+')" style="fill:var(--text-dim);font-size:11px;font-weight:800">'+lab+'</text>'; });
-    const col={metro:'var(--teal)',near:'var(--orange)',far:'var(--text-faint)'};
+    const col={metro:'var(--teal)',near:'var(--orange)',far:'var(--orange)'};
     const rad=()=>7;   // one dot size for every market, whatever its years stalled (Shaene 2026-10-06)
     // the benchmark: dashed guide lines through Greater Melbourne, so every dot reads as above/below, left/right of it
     const bp=pts.find(r=>r.bench);
@@ -1785,7 +1785,7 @@ function renderPVRQuad(){
     '<div class="pvr-qgrid"><div></div><div class="ch">Higher yield <span>('+pc(mid)+' or more now)</span></div><div class="ch">Lower yield <span>(under '+pc(mid)+' now)</span></div>'+
     rowh('Yield rose',PVRWIN?'over '+PVRWIN+' yrs':'since the peak')+qbox(Q[0])+qbox(Q[1])+
     rowh('Yield fell',PVRWIN?'over '+PVRWIN+' yrs':'since the peak')+qbox(Q[2])+qbox(Q[3])+'</div>')+
-    '<p class="pvr-qfoot"><span class="pvr-ykey"><span class="kl"></span>Price fell <span class="kr"></span>Rent rose <span class="kg"></span>Rent rise matched by price</span><span class="lg"><i class="d metro"></i>Capital city</span><span class="lg"><i class="d near"></i>Regional, 50,000+ people</span><span class="lg"><i class="d far"></i>Regional, under 50,000</span>'+
+    '<p class="pvr-qfoot"><span class="pvr-ykey"><span class="kl"></span>Price fell <span class="kr"></span>Rent rose <span class="kg"></span>Rent rise matched by price</span><span class="lg"><i class="d metro"></i>Capital cities</span><span class="lg"><i class="d near"></i>Regionals</span>'+
     (bm&&!RK?'<span>All urban areas together: '+pc(bm.y1)+' now, '+pts(bm.chg)+' ('+qOf(bm).b+').</span>':'')+'<span>Click an area to see it below.</span></p>';
   box.innerHTML=h;
   box.querySelectorAll('#pvrQView button').forEach(b=>b.onclick=()=>{ PVRQVIEW=b.dataset.v; renderPVRQuad(); const nb=box.querySelector('#pvrQView button[data-v="'+b.dataset.v+'"]'); if(nb) nb.focus(); });
@@ -1839,7 +1839,7 @@ function renderPVRYield(){
   const xt=nice(2*QHX), x1=Math.ceil(QHX/xt)*xt, x0=-x1;
   const yt=nice(2*QHY), yb=Math.ceil(QHY/yt)*yt, ya=-yb;
   const X=v=>L+(v-x0)/((x1-x0)||1)*(W-L-R), Y=v=>T+(yb-v)/((yb-ya)||1)*(H-T-B);
-  const cuts=[0.2,0.4,0.6,0.8].map(q=>ys1[Math.min(n1-1,Math.floor(n1*q))]), PAL=['#D3F1F5','#8FD9E3','#3FBCCB','#00879A','#00505C'], RAD=[3.5,4.75,6,7.25,8.5], ACOL={metro:'var(--teal)',near:'var(--orange)',far:'var(--text-faint)'};
+  const cuts=[0.2,0.4,0.6,0.8].map(q=>ys1[Math.min(n1-1,Math.floor(n1*q))]), PAL=['#D3F1F5','#8FD9E3','#3FBCCB','#00879A','#00505C'], RAD=[3.5,4.75,6,7.25,8.5], ACOL={metro:'var(--teal)',near:'var(--orange)',far:'var(--orange)'};
   const band=v=>cuts.filter(c=>v>=c).length;
   let s='<svg class="pvr-ysvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Price change against rent change '+span.replace(/&rsquo;/g,'')+', coloured by gross yield now">';
   if(x0<0&&yb>0) s+='<rect x="'+X(x0)+'" y="'+T+'" width="'+(X(0)-X(x0)).toFixed(1)+'" height="'+(Y(0)-T).toFixed(1)+'" style="fill:var(--teal);fill-opacity:.09"></rect>';
@@ -1868,7 +1868,7 @@ function renderPVRYield(){
        (LP[r.l]?'<text x="'+LP[r.l][0].toFixed(1)+'" y="'+LP[r.l][1].toFixed(1)+'" text-anchor="'+LP[r.l][2]+'" class="lb">'+pvrNm(r.l)+'</text>':'')+'</g>'; });
   s+='</svg>';
   const bands=[ys1[0]].concat(cuts).concat([ys1[n1-1]]);
-  const leg='<div class="pvr-legend pvr-yband"><span><i class="dot m"></i>Capital city</span><span><i class="dot n"></i>Regional, 50,000+ people</span><span><i class="dot f"></i>Regional, under 50,000</span></div>'+
+  const leg='<div class="pvr-legend pvr-yband"><span><i class="dot m"></i>Capital cities</span><span><i class="dot n"></i>Regionals</span></div>'+
     '<div class="pvr-legend pvr-yband pvr-ysize"><b>Dot size = yield now</b>'+RAD.map((rr,i)=>'<span><i class="sz" style="width:'+(2*rr)+'px;height:'+(2*rr)+'px"></i>'+bands[i].toFixed(1)+'&ndash;'+bands[i+1].toFixed(1)+'%</span>').join('')+'</div>';
   // table: rank by the rise in yield, or by yield now; price and rent change under each name show what moved it
   const NM=PVRYS==='norm', sorted=rows.slice().sort((a,b)=>NM?((b.vsn??-1e9)-(a.vsn??-1e9)):PVRYS==='now'?(b.y1-a.y1):(b.chg-a.chg)), shown=PVRYALL?sorted:sorted.slice(0,12);
