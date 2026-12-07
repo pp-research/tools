@@ -968,6 +968,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pane-pvr .pvr-qbox .qc>.fh{background:rgba(120,123,128,.32);color:var(--text)}
 #pane-pvr .pvr-qbox .qc>.fl{background:rgba(120,123,128,.14);color:var(--text-dim)}
 @media(max-width:900px){#pane-pvr .pvr-qbox.q-all li,#pane-pvr .pvr-qbox.q-all .qh{grid-template-columns:24px 10px minmax(0,1fr) 124px 50px 44px 44px 70px}#pane-pvr .pvr-qbox.q-all .qc{display:none}}
+#pane-pvr .pvr-qtools .pvr-qsep{margin-left:12px}
 #pane-pvr .pvr-qtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--text-dim)}
 #pane-pvr .pvr-qbox li>span.y{font-weight:700}
 #pane-pvr .pvr-qbox li>span.up{color:var(--teal);font-weight:700}
@@ -1747,7 +1748,7 @@ function renderPVRQuad(){
   const seg=GSEG, segW=seg==='house'?'house':'unit', cur=pvrLGA(), {bm,rows}=pvrYieldIn(seg);
   const span=PVRWIN?('over '+PVRWIN+' years ('+(GROWTH_CY-PVRWIN)+'&ndash;'+GROWTH_CY+')'):'since each area&rsquo;s price peak';
   const RK=PVRQVIEW==='rank';
-  let h='<div class="pvr-cardhead"><h3 class="pvr-qtitle"><span class="pvr-seg" id="pvrQView" role="group" aria-label="Show as"><button type="button" data-v="rank" aria-pressed="'+RK+'">Ranking</button><button type="button" data-v="quad" aria-pressed="'+(!RK)+'">Four categories</button></span></h3><span class="pvr-hint">'+segW+'s, '+span+'</span></div>';
+  let h='<div class="pvr-cardhead"><h3>Areas by yield</h3><span class="pvr-hint">'+segW+'s, '+span+'</span></div>';
   if(!rows.length){ box.innerHTML=h+'<div class="pvr-empty">'+(PVRWIN?'No area here has a full price and rent record for the window.':'No area here has passed a price peak yet. Pick a number of years instead.')+'</div>'; return; }
   const ys=rows.map(r=>r.y1).sort((a,b)=>a-b), n=ys.length, mid=n%2?ys[(n-1)/2]:(ys[n/2-1]+ys[n/2])/2;
   const pc=v=>v.toFixed(1)+'%', pts=v=>(v>0?'+':v<0?'&minus;':'')+(v!==0&&Math.abs(v)<0.005?'&lt;0.01':Math.abs(v).toFixed(Math.abs(v)<0.095&&v!==0?2:1))+' pts';
@@ -1780,7 +1781,7 @@ function renderPVRQuad(){
       (all.length>RSHOW?'<button type="button" class="pvr-qmore" data-q="all">'+(A?'Show top '+RSHOW:'Show all '+all.length)+'</button>':'')+'</section>'; };
   const rowh=(t,sub)=>'<div class="rhd">'+t+'<span>'+sub+'</span></div>';
   h+=(RK?'<p class="pvr-ylede">Every area on the chart above in one list. The tag shows its category: did the yield rise or fall, and is it above or below the <b>middle area&rsquo;s yield now, '+pc(mid)+'</b>.</p>':'<p class="pvr-ylede">The areas on the chart above, listed instead of plotted. Rows split at <b>no change in yield</b> (the dashed line); columns split at the <b>middle area&rsquo;s yield now, '+pc(mid)+'</b>.</p>')+
-    '<div class="pvr-qtools"><span>'+(RK?'Sort by':'Sort every box by')+'</span><div class="pvr-seg pvr-seg-sm" id="pvrQSort" role="group" aria-label="Sort every box by"><button type="button" data-v="chg" aria-pressed="'+(PVRYS==='chg')+'">Biggest yield rise</button><button type="button" data-v="now" aria-pressed="'+(PVRYS==='now')+'">Highest yield now</button><button type="button" data-v="norm" aria-pressed="'+NM+'">Yield now v its normal</button></div></div>'+
+    '<div class="pvr-qtools"><div class="pvr-seg pvr-seg-sm" id="pvrQView" role="group" aria-label="Show as"><button type="button" data-v="rank" aria-pressed="'+RK+'">Ranking</button><button type="button" data-v="quad" aria-pressed="'+(!RK)+'">Four categories</button></div><span class="pvr-qsep">'+(RK?'Sort by':'Sort every box by')+'</span><div class="pvr-seg pvr-seg-sm" id="pvrQSort" role="group" aria-label="Sort every box by"><button type="button" data-v="chg" aria-pressed="'+(PVRYS==='chg')+'">Biggest yield rise</button><button type="button" data-v="now" aria-pressed="'+(PVRYS==='now')+'">Highest yield now</button><button type="button" data-v="norm" aria-pressed="'+NM+'">Yield now v its normal</button></div></div>'+
     (NM?'<p class="pvr-ynote">Normal = the area&rsquo;s average yield over '+PVRN0+'&ndash;'+PVRN1+', before the boom. Above normal means the yield is genuinely better than usual, not just back from a bubble low. '+(RK?'The time buttons still set the categories':'The boxes still split by the time buttons')+'; the normal doesn&rsquo;t change with them.</p>':'')+bar+(RK?rankList():
     '<div class="pvr-qgrid"><div></div><div class="ch">Higher yield <span>('+pc(mid)+' or more now)</span></div><div class="ch">Lower yield <span>(under '+pc(mid)+' now)</span></div>'+
     rowh('Yield rose',PVRWIN?'over '+PVRWIN+' yrs':'since the peak')+qbox(Q[0])+qbox(Q[1])+
