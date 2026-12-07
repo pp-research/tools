@@ -934,7 +934,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pane-pvr .pvr-qbox .qn span{font-size:14px;font-weight:700;color:var(--text)}
 #pane-pvr .pvr-qbox p{margin:2px 4px 10px;font-size:12.5px;color:var(--text-dim);line-height:1.45}
 #pane-pvr .pvr-qbox ul{list-style:none;margin:0;padding:0}
-#pane-pvr .pvr-qbox li,#pane-pvr .pvr-qbox .qh{display:grid;grid-template-columns:10px minmax(0,1fr) 124px 44px 44px 70px;gap:8px;align-items:center;padding:7px 6px}
+#pane-pvr .pvr-qbox li,#pane-pvr .pvr-qbox .qh{display:grid;grid-template-columns:10px minmax(0,1fr) 124px 50px 44px 44px 70px;gap:8px;align-items:center;padding:7px 6px}
 #pane-pvr .pvr-qbox .qh{padding-top:0;padding-bottom:4px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-faint)}
 #pane-pvr .pvr-qbox .qh span:nth-child(n+4){text-align:right}
 #pane-pvr .pvr-qbox .qh span.rl{text-align:center}
@@ -944,17 +944,19 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pane-pvr .pvr-qbox li:hover,#pane-pvr .pvr-qbox li:focus-visible{background:rgba(0,161,180,.1);outline:none}
 #pane-pvr .pvr-qbox li:focus-visible{box-shadow:inset 0 0 0 2px var(--teal)}
 #pane-pvr .pvr-qbox li.cur{background:rgba(0,161,180,.18)}
-#pane-pvr .pvr-qbox li b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pane-pvr .pvr-qbox li b{font-weight:700;line-height:1.3}
 #pane-pvr .pvr-qbox li em{font-style:normal;font-weight:500;font-size:11.5px;color:var(--text-dim)}
 #pane-pvr .pvr-qbox li>span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pane-pvr .pvr-qbox li>span.th{color:var(--text-dim)}
+#pane-pvr .pvr-qbox li>span.gp{font-weight:600;color:var(--text-dim)}
+#pane-pvr .pvr-qbox li>span.gp.pos{color:var(--text)}
 #pane-pvr .pvr-qtitle{margin:0;flex:0 0 auto;display:flex}
 #pane-pvr .pvr-qtitle .pvr-seg{display:inline-flex;width:auto;flex:0 0 auto}
 #pane-pvr .pvr-qtitle .pvr-seg button{font-size:14px;font-weight:800}
 #pane-pvr .pvr-qbox.q-all{margin-top:16px}
 #pane-pvr #pvrQuad .pvr-cardhead .pvr-hint{margin-left:auto}
 #pane-pvr .pvr-qbox.q-all li,#pane-pvr .pvr-qbox.q-all .qh{column-gap:14px}
-#pane-pvr .pvr-qbox.q-all li,#pane-pvr .pvr-qbox.q-all .qh{grid-template-columns:24px 10px minmax(0,1fr) 130px 140px 60px 60px 84px}
+#pane-pvr .pvr-qbox.q-all li,#pane-pvr .pvr-qbox.q-all .qh{grid-template-columns:24px 10px minmax(0,1fr) 130px 140px 64px 60px 60px 84px}
 #pane-pvr .pvr-qbox.q-all .qh span:nth-child(-n+4),#pane-pvr .pvr-qbox.q-all li>span.n,#pane-pvr .pvr-qbox.q-all li>span.qc{text-align:left}
 #pane-pvr .pvr-qbox.q-all .qh span.rl{text-align:center}
 #pane-pvr .pvr-qbox li>span.n{font-size:12px;font-weight:700;color:var(--text-faint)}
@@ -965,7 +967,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pane-pvr .pvr-qbox .qc>.rl{background:rgba(0,161,180,.3);color:var(--text)}
 #pane-pvr .pvr-qbox .qc>.fh{background:rgba(120,123,128,.32);color:var(--text)}
 #pane-pvr .pvr-qbox .qc>.fl{background:rgba(120,123,128,.14);color:var(--text-dim)}
-@media(max-width:900px){#pane-pvr .pvr-qbox.q-all li,#pane-pvr .pvr-qbox.q-all .qh{grid-template-columns:24px 10px minmax(0,1fr) 124px 44px 44px 70px}#pane-pvr .pvr-qbox.q-all .qc{display:none}}
+@media(max-width:900px){#pane-pvr .pvr-qbox.q-all li,#pane-pvr .pvr-qbox.q-all .qh{grid-template-columns:24px 10px minmax(0,1fr) 124px 50px 44px 44px 70px}#pane-pvr .pvr-qbox.q-all .qc{display:none}}
 #pane-pvr .pvr-qtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--text-dim)}
 #pane-pvr .pvr-qbox li>span.y{font-weight:700}
 #pane-pvr .pvr-qbox li>span.up{color:var(--teal);font-weight:700}
@@ -1765,15 +1767,15 @@ function renderPVRQuad(){
   const qOf=r=>Q.find(q=>q.f(r));
   const bar='<div class="pvr-qbar" role="img" aria-label="'+Q.map(q=>q.rows.length+' '+q.b).join(', ')+'">'+Q.filter(q=>q.rows.length).map(q=>'<div class="'+q.k+'" style="flex:'+q.rows.length+' 1 0" title="'+q.rows.length+' '+q.b+'">'+q.rows.length+' '+q.b+'</div>').join('')+'</div>';
   const li=(r,i)=>{ const R=REGIONS[r.l], qq=qOf(r), rk=typeof i==='number'; return '<li data-l="'+r.l+'" tabindex="0" role="button"'+(r.l===cur||r.bench?' class="'+[r.l===cur?'cur':'',r.bench?'bm':''].join(' ').trim()+'"':'')+(r.l===cur?' aria-current="true"':'')+' title="'+pvrNm(r.l)+': yield '+pc(r.y0)+' then, '+pc(r.y1)+' now; price '+(r.pc>0?'+':'')+r.pc.toFixed(1)+'%, rent '+(r.rc>0?'+':'')+r.rc.toFixed(1)+'%">'+
-      (rk?'<span class="n">'+(r.bench?'':i+1)+'</span>':'')+'<i class="d '+r.area+'"></i><b>'+(r.bench?'All urban areas':pvrNm(r.l))+(R?' <em>'+R.st+'</em>':'')+'</b>'+(rk?'<span class="qc"><span class="'+qq.k+'">'+qq.b+'</span></span>':'')+'<span class="rl">'+ruler(r)+'</span><span class="th">'+(NM?(r.norm!=null?pc(r.norm):'&ndash;'):pc(r.y0))+'</span><span class="y">'+pc(r.y1)+'</span>'+
+      (rk?'<span class="n">'+(r.bench?'':i+1)+'</span>':'')+'<i class="d '+r.area+'"></i><b>'+(r.bench?'All urban areas':pvrNm(r.l))+(R?' <em>'+R.st+'</em>':'')+'</b>'+(rk?'<span class="qc"><span class="'+qq.k+'">'+qq.b+'</span></span>':'')+'<span class="rl">'+ruler(r)+'</span><span class="gp'+(r.rc-r.pc>0?' pos':'')+'">'+((r.rc-r.pc)>0?'+':(r.rc-r.pc)<0?'&minus;':'')+Math.abs(r.rc-r.pc).toFixed(1)+'</span><span class="th">'+(NM?(r.norm!=null?pc(r.norm):'&ndash;'):pc(r.y0))+'</span><span class="y">'+pc(r.y1)+'</span>'+
       (NM?(r.vsn!=null?'<span class="'+(r.vsn>0?'up':'dn')+'">'+pts(r.vsn)+'</span>':'<span class="dn">&ndash;</span>'):'<span class="'+(r.chg>0?'up':'dn')+'">'+pts(r.chg)+'</span>')+'</li>'; };
   const SHOW=10;
   const qbox=q=>{ const all=!!PVRQALL[q.k], L=all?q.rows:q.rows.slice(0,SHOW);
     return '<section class="pvr-qbox q-'+q.k+'" aria-label="'+q.t+'"><div class="qn"><b>'+q.rows.length+'</b><span>'+q.t+'</span></div><p>'+q.d+'</p>'+
-      (q.rows.length?'<div class="qh"><span></span><span>Area</span><span class="rl">Price v rent</span><span>'+(NM?'Normal':thY)+'</span><span>Now</span><span>'+(NM?'v normal':'Change')+'</span></div><ul>'+L.map(r=>li(r)).join('')+'</ul>':'<div class="qe">None here.</div>')+
+      (q.rows.length?'<div class="qh"><span></span><span>Area</span><span class="rl">Price v rent</span><span title="Rent change minus price change, percentage points">Gap, pts</span><span>'+(NM?'Normal':thY)+'</span><span>Now</span><span>'+(NM?'v normal':'Change')+'</span></div><ul>'+L.map(r=>li(r)).join('')+'</ul>':'<div class="qe">None here.</div>')+
       (q.rows.length>SHOW?'<button type="button" class="pvr-qmore" data-q="'+q.k+'">'+(all?'Show top '+SHOW:'Show all '+q.rows.length)+'</button>':'')+'</section>'; };
   const RSHOW=20, rankList=()=>{ const all=rows.slice().sort(srt), A=!!PVRQALL.all, L=A?all:all.slice(0,RSHOW);
-    return '<section class="pvr-qbox q-all" aria-label="Ranking"><div class="qh"><span>#</span><span></span><span>Area</span><span class="qc">Category</span><span class="rl">Price v rent</span><span>'+(NM?'Normal':thY)+'</span><span>Now</span><span>'+(NM?'v normal':'Change')+'</span></div>'+
+    return '<section class="pvr-qbox q-all" aria-label="Ranking"><div class="qh"><span>#</span><span></span><span>Area</span><span class="qc">Category</span><span class="rl">Price v rent</span><span title="Rent change minus price change, percentage points">Gap, pts</span><span>'+(NM?'Normal':thY)+'</span><span>Now</span><span>'+(NM?'v normal':'Change')+'</span></div>'+
       '<ul>'+(bm?li(bm,-1):'')+L.map((r,i)=>li(r,i)).join('')+'</ul>'+
       (all.length>RSHOW?'<button type="button" class="pvr-qmore" data-q="all">'+(A?'Show top '+RSHOW:'Show all '+all.length)+'</button>':'')+'</section>'; };
   const rowh=(t,sub)=>'<div class="rhd">'+t+'<span>'+sub+'</span></div>';
