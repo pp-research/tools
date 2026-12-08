@@ -1583,8 +1583,7 @@ details .body strong{color:var(--text)}
                    Hidden until there is a second city to add. The rest of the
                    tool stays one city at a time. -->
               <div class="seg-btns" id="ovScopeSeg" role="group" aria-label="Overview scope" hidden>
-                <button type="button" data-ovscope="city" aria-pressed="true">This city</button>
-                <button type="button" data-ovscope="firm" aria-pressed="false">All cities</button>
+                <!-- one button per city, then All cities; built by syncOvScopeSeg -->
               </div>
               <button type="button" class="btn-ghost btn-sm" id="btnOvCsv">Export CSV</button>
             </div>
@@ -10938,20 +10937,29 @@ var MHP_FROM='1980-03', MHP={
   }
   $('btnOvCsv').addEventListener('click', exportOverview);
 
+  /* The cities by name, then All cities (8 Dec 2026, by request, in place of
+     This city / All cities). Picking a city picks it for the whole tool, the
+     same as the header, so the Overview and the Register are always on the
+     same city; All cities is the Overview's own firm-wide view, as before. */
   function syncOvScopeSeg(){
     var seg = $('ovScopeSeg');
     if (!seg) return;
-    seg.hidden = ovCities().length < 2;
+    var cities = ovCities();
+    seg.hidden = cities.length < 2;
     var firm = ovIsFirm();
-    Array.prototype.forEach.call(seg.querySelectorAll('button[data-ovscope]'), function(b){
-      b.setAttribute('aria-pressed', String((b.getAttribute('data-ovscope') === 'firm') === firm));
-    });
+    seg.innerHTML = cities.map(function(c){
+        return '<button type="button" data-ovscope="city" data-ovcity="' + esc(c) + '" aria-pressed="' +
+               String(!firm && c === activeCity) + '">' + esc(c) + '</button>';
+      }).join('') +
+      '<button type="button" data-ovscope="firm" aria-pressed="' + String(firm) + '">All cities</button>';
   }
   $('ovScopeSeg').addEventListener('click', function(ev){
     var b = ev.target.closest ? ev.target.closest('button[data-ovscope]') : null;
     if (!b) return;
     ovFirmWide = b.getAttribute('data-ovscope') === 'firm';
     try { localStorage.setItem(OV_FIRM_KEY, ovFirmWide ? '1' : '0'); } catch (e) {}
+    var c = b.getAttribute('data-ovcity');
+    if (!ovFirmWide && c && c !== activeCity) setCity(c);
     drawOverview();
   });
 
