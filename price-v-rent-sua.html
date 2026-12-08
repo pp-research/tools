@@ -1585,7 +1585,7 @@ function renderPVR(){
         const yst=yhi-ylo>8?2:1, YH=170, YT2=16, YB2=YH-30, Y2=v=>YB2-(YB2-YT2)*(v-ylo)/(yhi-ylo);
         let g2='', t2='';
         for(let v=ylo; v<=yhi+1e-9; v+=yst){ g2+='<line x1="'+X0+'" y1="'+Y2(v)+'" x2="'+X1+'" y2="'+Y2(v)+'" style="stroke:var(--border)"></line>'; t2+='<text x="'+(X0-10)+'" y="'+(Y2(v)+4)+'" text-anchor="end">'+v+'%</text>'; }
-        yrs.forEach((y,j)=>{ if(j===0||j===n-1||y%5===0) t2+='<text x="'+X(j).toFixed(1)+'" y="'+(YB2+18)+'" text-anchor="middle">'+y+'</text>'; });
+        yrs.forEach((y,j)=>{ if(j===0||j===n-1||(y%5===0&&j>=3&&n-1-j>=3)) t2+='<text x="'+X(j).toFixed(1)+'" y="'+(YB2+18)+'" text-anchor="middle">'+y+'</text>'; });
         const yl=(a,c,w,dash)=>{ let s='', sp=[]; const fl=()=>{ if(sp.length>1) s+='<polyline points="'+sp.join(' ')+'" style="fill:none;stroke:'+c+';stroke-width:'+w+';stroke-linejoin:round;stroke-linecap:round'+(dash?';stroke-dasharray:6 5;opacity:.85':'')+'"></polyline>'; sp=[]; };
           a.forEach((v,j)=>{ if(v==null) fl(); else sp.push(X(j).toFixed(1)+','+Y2(v).toFixed(1)); }); fl(); return s; };
         let li=n-1; while(li>0&&YV[li]==null) li--;
