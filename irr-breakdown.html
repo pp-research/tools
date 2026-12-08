@@ -6074,16 +6074,24 @@ var MHP_FROM='1980-03', MHP={
              '<div><b>' + sellLabel + '</b><span>Sale</span></div></div>')+
       '</div>';
 
-    /* Sold properties, on our advice and outside it, whatever Show is set to:
-       the same city or firm-wide scope and filters as the advice comparison
-       below, so the two always agree. Goes with the other counts. */
-    if (!HIDE_COUNTS) {
+    /* Sold properties, following Show (8 Dec 2026, by request): sold on our
+       advice when Sold is ticked, sold outside it when Archived is, both with
+       a total when both are. Same city or firm-wide scope and filters as the
+       advice comparison below. Nothing when neither is ticked. Goes with the
+       other counts. */
+    if (!HIDE_COUNTS && (showKinds.sold || showKinds.archived)) {
       var bc = ovCompareData();
       var soldOnly = function(l){ return l.filter(function(d){ return !d.held; }).length; };
       var bIn = soldOnly(bc.inn), bOut = soldOnly(bc.out), nf = function(n){ return n.toLocaleString('en-AU'); };
-      h += '<div class="ov-banner" role="note"><b>' + nf(bIn + bOut) + '</b> total sold propert' +
-           (bIn + bOut === 1 ? 'y' : 'ies') + ' <span>(<b>' + nf(bIn) + '</b> sold within advice, <b>' +
-           nf(bOut) + '</b> sold outside advice)</span></div>';
+      var props = function(n){ return 'propert' + (n === 1 ? 'y' : 'ies'); };
+      h += '<div class="ov-banner" role="note">' +
+           (showKinds.sold && showKinds.archived
+             ? '<b>' + nf(bIn + bOut) + '</b> total sold ' + props(bIn + bOut) + ' <span>(<b>' + nf(bIn) +
+               '</b> sold within advice, <b>' + nf(bOut) + '</b> sold outside advice)</span>'
+             : showKinds.sold
+               ? '<b>' + nf(bIn) + '</b> sold ' + props(bIn) + ' within advice'
+               : '<b>' + nf(bOut) + '</b> sold ' + props(bOut) + ' outside advice') +
+           '</div>';
     }
 
     if (noIrr) {
