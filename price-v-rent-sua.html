@@ -1473,12 +1473,12 @@ function renderPVR(){
 
   // ---- price and rent for the selected market: whole history, or since the last peak
   const G=GROWTH[cur]&&GROWTH[cur][seg], idx=document.getElementById('pvrIdx');
-  const modeBtns='<div class="pvr-seg pvr-seg-sm" id="pvrIdxMode" role="group" aria-label="Chart range"><button data-m="all" aria-pressed="'+(PVRIDX==='all')+'">Whole history</button><button data-m="peak" aria-pressed="'+(PVRIDX==='peak')+'">Since last peak</button></div>';
+  const modeBtns='<div class="pvr-seg pvr-seg-sm" id="pvrIdxMode" role="group" aria-label="Chart range"><button data-m="all" aria-pressed="'+(PVRIDX==='all')+'">Whole history</button><button data-m="rent" aria-pressed="'+(PVRIDX==='rent')+'">With rent only</button><button data-m="peak" aria-pressed="'+(PVRIDX==='peak')+'">Since last peak</button></div>';
   const zk=cur+'|'+seg+'|'+PVRIDX; if(PVRZOOM&&PVRZOOM.k!==zk) PVRZOOM=null;
   const head=t=>'<div class="pvr-cardhead"><h3>'+t+'</h3><div class="pvr-idxtools">'+(PVRZOOM?'<button type="button" class="pvr-zreset" id="pvrZReset">Reset zoom</button>':'<span class="pvr-zhint">Drag across the chart to zoom</span>')+modeBtns+'</div></div>';
   if(!G){ idx.innerHTML=head(pvrNm(cur))+'<div class="pvr-empty">No '+segW+' price history for this market.</div>'; }
   else if(PVRIDX==='peak'&&!G.stag){ idx.innerHTML=head(pvrNm(cur)+' '+segW+'s since the price peak')+'<div class="pvr-empty">The '+segW+' price is at its peak now, so there is no stall to show. Switch to the whole history, or pick another market.</div>'; }
-  else if(PVRIDX==='all'&&!G.r.some(v=>v!=null)){ idx.innerHTML=head(pvrNm(cur)+' '+segW+'s &mdash; price and rent')+'<div class="pvr-empty">No '+segW+' rent history for this market, so there is nothing to set price against.</div>'; }
+  else if(PVRIDX!=='peak'&&!G.r.some(v=>v!=null)){ idx.innerHTML=head(pvrNm(cur)+' '+segW+'s &mdash; price and rent')+'<div class="pvr-empty">No '+segW+' rent history for this market, so there is nothing to set price against.</div>'; }
   else {
     const CY=G.y0+G.p.length-1; let yrs=[], P=[], R=[], base;
     if(PVRIDX==='peak'){
@@ -1492,7 +1492,7 @@ function renderPVR(){
       let fr=lr; while(fr>0&&G.r[fr-1]!=null) fr--;
       const bi=fr>0?fr-1:0; base=G.y0+bi;
       let lp=100, lrv=100;
-      { let bp=100; for(let i=bi-1;i>=-1&&G.p[i+1]!=null;i--){ bp/=1+G.p[i+1]/100; yrs.unshift(G.y0+i); P.unshift(bp); R.unshift(null); } }
+      if(PVRIDX==='all'){ let bp=100; for(let i=bi-1;i>=-1&&G.p[i+1]!=null;i--){ bp/=1+G.p[i+1]/100; yrs.unshift(G.y0+i); P.unshift(bp); R.unshift(null); } }
       for(let i=bi;i<=lr;i++){ if(i>bi){ lp*=1+(G.p[i]||0)/100; lrv*=1+G.r[i]/100; } yrs.push(G.y0+i); P.push(lp); R.push(lrv); }
     }
     // Greater Melbourne over the same years, indexed to 100 in the same base year (its PVRD levels); not on its own chart
