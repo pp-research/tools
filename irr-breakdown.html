@@ -5648,11 +5648,9 @@ var MHP_FROM='1980-03', MHP={
        "all 0 properties" is not a sentence either, so an empty scope says so
        plainly — and still goes on to list the filters, because one of them
        may be the reason there is nothing here. */
-    /* "all 1 property" is not something anyone says */
-    var count = HIDE_COUNTS ? (!all ? 'the filtered' : (kind === 'ALL' ? 'ALL' : 'all'))
-              : !all ? shown + ' of ' + totalSaved
-              : totalSaved === 1 ? '1'
-              : (kind === 'ALL' ? 'ALL ' : 'all ') + totalSaved;
+    /* No count here, by request (8 Dec 2026): the sold banner under the cards
+       carries the numbers, so this line only says what the figures cover. */
+    var count = !all ? 'the filtered' : (kind === 'ALL' ? 'ALL' : 'all');
     var head = kind === 'ALL' ? count : count + ' ' + kind;
     var s = totalSaved
       ? 'Overview for ' + head + city + ' propert' +
