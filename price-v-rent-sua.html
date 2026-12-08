@@ -1492,7 +1492,7 @@ function renderPVR(){
       let fr=lr; while(fr>0&&G.r[fr-1]!=null) fr--;
       const bi=fr>0?fr-1:0; base=G.y0+bi;
       let lp=100, lrv=100;
-      { let bp=100; for(let i=bi-1;i>=0&&G.p[i+1]!=null;i--){ bp/=1+G.p[i+1]/100; yrs.unshift(G.y0+i); P.unshift(bp); R.unshift(null); } }
+      { let bp=100; for(let i=bi-1;i>=-1&&G.p[i+1]!=null;i--){ bp/=1+G.p[i+1]/100; yrs.unshift(G.y0+i); P.unshift(bp); R.unshift(null); } }
       for(let i=bi;i<=lr;i++){ if(i>bi){ lp*=1+(G.p[i]||0)/100; lrv*=1+G.r[i]/100; } yrs.push(G.y0+i); P.push(lp); R.push(lrv); }
     }
     // Greater Melbourne over the same years, indexed to 100 in the same base year (its PVRD levels); not on its own chart
