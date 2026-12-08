@@ -836,6 +836,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
   border-radius:var(--r-sm);background:rgba(var(--accent-rgb),.06);color:var(--muted)}
 :root[data-theme="light"] .ov-desc{background:rgba(var(--accent-rgb),.05)}
 .yr-frame .ov-desc{margin:0 0 var(--sp-3)}
+/* The sold count under the Overview cards: a banner, a step stronger than the
+   notes, so the size of the book behind the medians is the first thing read. */
+.ov-banner{display:block;width:100%;box-sizing:border-box;margin:var(--sp-3) 0 0;padding:10px 14px;
+  border-radius:var(--r-sm);border-left:3px solid var(--accent);
+  background:rgba(var(--accent-rgb),.14);color:var(--text);font-size:14px;line-height:1.5}
+:root[data-theme="light"] .ov-banner{background:rgba(var(--accent-rgb),.10)}
+.ov-banner b{font-weight:700}
+.ov-banner span{color:var(--muted)}
 /* In advice vs outside advice. Colour is identity here (which group), not
    good/bad: teal for our advice, grey for outside it, a negative bar keeps its
    group's colour and simply runs left of zero. */
@@ -6069,6 +6077,18 @@ var MHP_FROM='1980-03', MHP={
              '<div class="k-sep" aria-hidden="true">|</div>' +
              '<div><b>' + sellLabel + '</b><span>Sale</span></div></div>')+
       '</div>';
+
+    /* Sold properties, on our advice and outside it, whatever Show is set to:
+       the same city or firm-wide scope and filters as the advice comparison
+       below, so the two always agree. Goes with the other counts. */
+    if (!HIDE_COUNTS) {
+      var bc = ovCompareData();
+      var soldOnly = function(l){ return l.filter(function(d){ return !d.held; }).length; };
+      var bIn = soldOnly(bc.inn), bOut = soldOnly(bc.out), nf = function(n){ return n.toLocaleString('en-AU'); };
+      h += '<div class="ov-banner" role="note"><b>' + nf(bIn + bOut) + '</b> total sold propert' +
+           (bIn + bOut === 1 ? 'y' : 'ies') + ' <span>(<b>' + nf(bIn) + '</b> sold within advice, <b>' +
+           nf(bOut) + '</b> sold outside advice)</span></div>';
+    }
 
     if (noIrr) {
       h += '<p class="count-line" style="margin-top:var(--sp-3)">'+
