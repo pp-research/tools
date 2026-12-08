@@ -6204,7 +6204,12 @@ var MHP_FROM='1980-03', MHP={
        no longer exists. */
     var book = loadProps();
     syncCategoryControls(book);
-    var all = cityProps(book);
+    /* Approved properties only (8 Dec 2026, by request): anything still waiting
+       in For review as new - found by the sold check or added by hand - stays
+       off the Register, its counts and its export until somebody approves it,
+       the same set the Overview reads. It is worked on in For review. */
+    var all = cityProps(book.filter(function(e){ return e.review !== 'new'; }));
+    var waitingN = cityProps(book).length - all.length;
     /* "of how many" has to mean of how many are in scope, or setting a property
        aside would leave every denominator counting it anyway. */
     var f = readFilters();
@@ -6224,7 +6229,11 @@ var MHP_FROM='1980-03', MHP={
 
     if (!book.length || !all.length) {
       $('propCount').textContent = '';
-      $('propsBody').innerHTML = book.length
+      $('propsBody').innerHTML = (book.length && waitingN)
+        ? '<div class="empty"><h3>Nothing approved in '+esc(cityLabel())+' yet</h3>'+
+          '<p>' + (HIDE_COUNTS ? 'Its properties are' : waitingN + ' propert' + (waitingN === 1 ? 'y is' : 'ies are')) +
+          ' waiting in <strong>For review</strong>, and each shows here once it is approved.</p></div>'
+        : book.length
         ? '<div class="empty"><h3>Nothing in '+esc(cityLabel())+'</h3>'+
           '<p>No property is filed under this capital city. Choose another one in the header, '+
           'or tick a few over there and use <strong>Move city</strong> to file them here.</p></div>'
@@ -10252,7 +10261,7 @@ var MHP_FROM='1980-03', MHP={
      passes the table does, which is the only way "what you are looking at" and
      "what you exported" can be the same set. */
   function exportProps(){
-    var all = cityProps(loadProps());
+    var all = cityProps(reviewedProps());     /* what the Register shows: approved only */
     if (!all.length) { $('messages').innerHTML = msg('warn', activeCity
       ? 'Nothing is filed under ' + cityLabel() + ' to export.' : 'No properties to export yet.'); return; }
     var f = readFilters(), xOpts = readOpts();
@@ -10841,7 +10850,8 @@ var MHP_FROM='1980-03', MHP={
   /* The Overview is the part that goes into a report, and it was the one view
      with no way out of the tool. Writes what is on screen, filters and all. */
   function exportOverview(){
-    var all = ovIsFirm() ? loadProps() : cityProps(loadProps());
+    /* reviewedProps, as drawOverview reads: the file is what is on screen */
+    var all = ovIsFirm() ? reviewedProps() : cityProps(reviewedProps());
     if (!all.length) { $('messages').innerHTML = msg('warn', activeCity
       ? 'Nothing is filed under ' + cityLabel() + ' yet.' : 'There are no properties yet.'); return; }
     var f = readFilters(), opts = readOpts();
