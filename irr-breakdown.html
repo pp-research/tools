@@ -6043,10 +6043,8 @@ var MHP_FROM='1980-03', MHP={
     var medBuy = gcMidSpan(dated, 'purchaseDate'), medSell = gcMidSpan(dated, 'soldDate');
     var buyLabel = midLabel(medBuy), sellLabel = midLabel(medSell);
     var isSpan = function(sp){ return !!(sp && sp.lo !== sp.hi && mLabel(new Date(sp.lo)) !== mLabel(new Date(sp.hi))); };
-    var h = '<p class="count-line ov-desc">The headline for the properties in the line above. ' +
-            'Each card is the middle value across those properties, worked out on its own, ' +
-            'so the cards do not describe one single property.</p>' +
-      '<div class="kpis">'+
+    /* the note that sat above the cards was taken off, by request (8 Dec 2026) */
+    var h = '<div class="kpis">'+
       card('Median IRR', irrs.length ? pct(median(irrs)) : '—',
            'half the book did better', 'lead')+
       (HIDE_PROFIT ? '' : card('Total net profit',
