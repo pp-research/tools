@@ -1492,6 +1492,7 @@ function renderPVR(){
       let fr=lr; while(fr>0&&G.r[fr-1]!=null) fr--;
       const bi=fr>0?fr-1:0; base=G.y0+bi;
       let lp=100, lrv=100;
+      { let bp=100; for(let i=bi-1;i>=0&&G.p[i+1]!=null;i--){ bp/=1+G.p[i+1]/100; yrs.unshift(G.y0+i); P.unshift(bp); R.unshift(null); } }
       for(let i=bi;i<=lr;i++){ if(i>bi){ lp*=1+(G.p[i]||0)/100; lrv*=1+G.r[i]/100; } yrs.push(G.y0+i); P.push(lp); R.push(lrv); }
     }
     // Greater Melbourne over the same years, indexed to 100 in the same base year (its PVRD levels); not on its own chart
@@ -1545,7 +1546,7 @@ function renderPVR(){
       (lastR!=null?lab(lastR,'var(--teal)','Rent',rAbove):'')+lab(lastP,'var(--text)','Price',!rAbove)+
       '<rect id="pvrZSel" x="0" y="'+YT+'" width="0" height="'+(YB-YT)+'" style="fill:var(--teal);opacity:.18;pointer-events:none"></rect>'+
       '<line id="pvrTTLine" x1="0" x2="0" y1="'+YT+'" y2="'+YB+'" style="stroke:var(--text-dim);stroke-width:1;stroke-dasharray:3 3;pointer-events:none" visibility="hidden"></line></svg><div class="pvr-tt" id="pvrTT" hidden></div>'+
-      '<p class="pvr-note">'+(PVRIDX==='peak'?('Indexed to 100 in the '+G.pk+' peak year.'):('Both indexed to 100 in '+base+(hasR?', where the unbroken rent record begins, so the gap opens from a common start':'')+'. Grey bands: stagnation periods, each from a price peak to the year price next passed it (3+ years); the last runs to now if price has not recovered.'))+
+      '<p class="pvr-note">'+(PVRIDX==='peak'?('Indexed to 100 in the '+G.pk+' peak year.'):('Both indexed to 100 in '+base+(hasR?', where the unbroken rent record begins, so the gap opens from a common start':'')+(yrs[0]<base?'. Price runs back to '+yrs[0]+' on the same scale; rent has no unbroken record before '+base:'')+'. Grey bands: stagnation periods, each from a price peak to the year price next passed it (3+ years); the last runs to now if price has not recovered.'))+
       (hasR?'':' No rent history for this market.')+(showBM?(' Red: all urban areas together over the same years, also indexed to 100 in '+base+(GR.some(v=>v!=null)?'':' (no reading for all urban areas that year, so only its price shows)')+'.'):'')+' Hover or tap a year for the actual median price and weekly rent.'+' Price: December 12-month median, the current year on the latest 3-month median. Rent: 12-month average of median asking rents. Nominal.</p>';
   }
   idx.querySelectorAll('#pvrIdxMode button').forEach(b=>{ b.onclick=()=>{ if(PVRIDX!==b.dataset.m){ PVRIDX=b.dataset.m; renderPVR(); } }; });
