@@ -1022,6 +1022,34 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 .pvr-ykey span{display:inline-block;width:14px;height:8px;border-radius:4px}
 .pvr-ykey .kl{background:var(--red);opacity:.75}.pvr-ykey .kr{background:var(--teal);margin-left:6px}.pvr-ykey .kg{background:var(--teal);box-shadow:inset 0 0 0 8px rgba(23,27,36,.4);margin-left:6px}
 #pvrYSort{flex-wrap:wrap;border-radius:18px}
+
+/* regional yield watch (8 Dec 2026) */
+#pvrWatch .pvr-wsix{display:flex;flex-wrap:wrap;gap:8px}
+#pvrWatch .pvr-wgo{font:inherit;color:var(--text);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+#pvrWatch .pvr-wsix .pvr-wgo{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;border:1px solid var(--border);border-radius:999px;padding:6px 12px;background:var(--surface)}
+#pvrWatch .pvr-wgo:hover,#pvrWatch .pvr-wgo:focus-visible{border-color:var(--teal);outline:none}
+#pvrWatch h4 .pvr-wgo{font-size:16px;font-weight:800;text-decoration:underline;text-decoration-color:var(--teal);text-decoration-thickness:2px;text-underline-offset:4px}
+#pvrWatch em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--text-faint)}
+#pvrWatch .up{color:var(--teal);font-weight:700}
+#pvrWatch .dn{color:var(--red);font-weight:700}
+#pvrWatch .pvr-wsub{margin:6px 0 0;font-size:14px;font-weight:800;color:var(--text)}
+#pvrWatch .pvr-wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:1100px){#pvrWatch .pvr-wgrid{grid-template-columns:1fr}}
+#pvrWatch .pvr-wbox{border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+#pvrWatch .pvr-wbox h4{margin:0}
+#pvrWatch .pvr-wt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+#pvrWatch .pvr-wt th,#pvrWatch .pvr-wt td{padding:5px 6px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}
+#pvrWatch .pvr-wt thead th{font-size:11.5px;font-weight:700;color:var(--text-faint)}
+#pvrWatch .pvr-wt th[scope=row]{text-align:left;font-weight:800;color:var(--text)}
+#pvrWatch .pvr-wt td span,#pvrWatch .pvr-wt th span{display:block;font-size:11px;font-weight:500;color:var(--text-faint)}
+#pvrWatch .pvr-wread{margin:0;font-size:13px;line-height:1.5;color:var(--text);font-weight:600}
+#pvrWatch .pvr-wnotes{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--text-dim);display:flex;flex-direction:column;gap:4px}
+#pvrWatch .pvr-wnotes a{color:var(--text);text-decoration-color:var(--teal)}
+#pvrWatch .pvr-wfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 28px;border-top:1px solid var(--border);padding-top:14px}
+#pvrWatch .pvr-wfoot h4{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--text)}
+#pvrWatch .pvr-wtodo{list-style:none;margin:0;padding:0;font-size:12.5px;line-height:1.5;color:var(--text-dim);display:flex;flex-direction:column;gap:6px}
+#pvrWatch .pvr-wtodo .pr{display:inline-block;min-width:58px;margin-right:8px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint)}
+#pvrWatch .pvr-wtodo .pr.high{color:var(--orange)}
 </style></head>
 <body>
 <div class="topbar">
@@ -1051,6 +1079,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
       <div class="pvr-kpis" id="pvrKpis" aria-live="polite"></div>
       <section class="pvr-card pvr-yieldcard" id="pvrYield" aria-label="Gross yield then and now"></section>
       <section class="pvr-card pvr-quadcard" id="pvrQuad" aria-label="Four categories"></section>
+      <section class="pvr-card pvr-watchcard" id="pvrWatch" aria-label="Regional yield watch"></section>
       <div class="pvr-sechead" hidden><h2>Price v rent</h2><p>What moved each yield: price and rent change over the same years. Where rent outran price, the yield rose.</p></div>
       <div class="pvr-explore" hidden>
         <div class="pvr-right">
@@ -1903,6 +1932,65 @@ function renderPVRYield(){
       hd.onpointerup=hd.onpointercancel=()=>{ hd.onpointermove=null; }; }; }
   box.querySelectorAll('[data-l]').forEach(el=>{ el.onclick=()=>pvrGo(el.dataset.l); el.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); pvrGo(el.dataset.l); } }; });
 }
+
+/* ---- Regional yield watch (8 Dec 2026) ---- */
+function pvrWatchStat(l,seg,from){ const d=PVRD[l]&&PVRD[l][seg], g=GROWTH[l]&&GROWTH[l][seg]; if(!d||!g) return null;
+  const n=d.p.length-1, yr=from==='peak'?(g.stag?g.pk:null):from; if(yr==null) return null; const k=yr-g.y0-d.o; if(k<0||k>=n) return null;
+  const p0=d.p[k],r0=d.r[k],p1=d.p[n],r1=d.r[n]; if(!(p0&&r0&&p1&&r1)) return null;
+  return {yr,pk:from==='peak',y0:r0*52/p0*100,y1:r1*52/p1*100,pc:(p1/p0-1)*100,rc:(r1/r0-1)*100,p1,r1,sales:g.sales,thin:g.thin,from0:g.y0+d.o}; }
+function renderPVRWatch(){
+  const box=document.getElementById('pvrWatch'); if(!box) return;
+  const keep=PVRWIN; PVRWIN=0; const all=pvrYieldRows('house').filter(r=>!r.bench&&!r.thin); PVRWIN=keep;
+  const ys=all.map(r=>r.y1).sort((a,b)=>a-b), n=ys.length, mid=n?(n%2?ys[(n-1)/2]:(ys[n/2-1]+ys[n/2])/2):0;
+  const six=all.filter(r=>r.chg>0&&r.y1>=mid).sort((a,b)=>b.chg-a.chg);
+  const ck=l=>JSON.stringify((REGIONS[l]||{}).councils||[]), dup={}; six.forEach(r=>{ (dup[ck(r.l)]=dup[ck(r.l)]||[]).push(r.l); });
+  const twins=Object.values(dup).filter(a=>a.length>1), markets=Object.keys(dup).length;
+  const pc=v=>v.toFixed(1)+'%', sg=v=>(v>0?'+':v<0?'&minus;':'')+Math.abs(v).toFixed(1)+'%', pts=v=>(v>0?'+':v<0?'&minus;':'')+Math.abs(v).toFixed(2)+' pts';
+  const k$=v=>'$'+Math.round(v/1000)+'k', wk=v=>'$'+Math.round(v).toLocaleString('en-AU')+'/wk';
+  const nm=l=>'<button type="button" class="pvr-wgo" data-l="'+l+'">'+pvrNm(l)+'</button>';
+  const row=(lab,l,seg,from)=>{ const s=pvrWatchStat(l,seg,from); if(!s) return '';
+    return '<tr><th scope="row">'+lab+'<span>'+(s.pk?'since the '+s.yr+' peak':'since '+s.yr)+'</span></th><td><b>'+pc(s.y1)+'</b><span>from '+pc(s.y0)+'</span></td>'+
+      '<td class="'+(s.pc<0?'dn':'up')+'">'+sg(s.pc)+'<span>'+k$(s.p1)+'</span></td><td class="'+(s.rc<0?'dn':'up')+'">'+sg(s.rc)+'<span>'+wk(s.r1)+'</span></td><td>'+s.sales+(s.thin?' <em>thin</em>':'')+'</td></tr>'; };
+  const tbl=rows=>'<table class="pvr-wt"><thead><tr><th></th><th>Yield now</th><th>Price</th><th>Rent</th><th title="Sales in the last 12 months">Sales</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+  const src=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
+  const R=[
+    {l:'Broome', rows:[['Houses','Broome','house',GROWTH_CY-5],['Units','Broome','unit','peak']],
+     read:'Rents are running ahead of rising prices. House prices are at a new high, so Broome has no peak to measure from and is missing from the six above, but its houses sit in the rising-and-high box over every fixed span (3 to 15 years).',
+     notes:['Rental vacancy 0.6% in June 2026 ('+src('https://www.prd.com.au/broome/research-hub/article/broome-market-update-2nd-half-2026/','PRD')+').',
+            'Local leaders blame government worker housing leasing in the private market ('+src('https://www.broomead.com.au/news/broome-advertiser/broome-leaders-call-for-action-on-housing-shortage-as-high-rent-prices-force-locals-out-c-17335362','Broome Advertiser')+').',
+            'Signs of a ceiling: PRD has rents &minus;2.1% over the year to Q2 2026, at $1,175/wk.',
+            '<b>Horizontal Falls:</b> boat rides through the falls are being phased out. Other operators stop at the end of 2026 and the last licence ends in March 2028; boats and planes can still visit the waters and airspace around them ('+src('https://www.wa.gov.au/government/media-statements/Cook-Labor-Government/New-tourism-experiences-to-be-developed-for-Horizontal-Falls--20240315','WA Government')+'). A question for visitor numbers and tour jobs; no evidence yet of an effect on population.',
+            'Unit medians jump from year to year: read the trend, not single years.']},
+    {l:'Mount Isa', rows:[['Houses','Mount Isa','house','peak'],['Units','Mount Isa','unit','peak']],
+     read:'The yield rose because prices fell further than rents, and both are below their peak-year levels. A weak market, not rising income.',
+     notes:['Glencore&rsquo;s underground copper mines closed in July 2025 ('+src('https://www.glencore.com.au/media-and-insights/news/community-update-on-mount-isa-mines','Glencore')+').',
+            'The copper smelter&rsquo;s future rests on government support; a major furnace reline is due in 2026 ('+src('https://www.glencore.com.au/operations-and-projects/qld-metals/operational-changes','Glencore')+').',
+            'A furnace-free refining pilot is expected by 2028 ('+src('https://www.abc.net.au/news/2026-03-17/cheaper-and-cleaner-copper-technology-potential-mount-isa/106450892','ABC, Mar 2026')+').',
+            'Units: the record only starts in '+((GROWTH['Mount Isa']&&GROWTH['Mount Isa'].unit)?(GROWTH['Mount Isa'].unit.y0+PVRD['Mount Isa'].unit.o):2021)+' and sales are close to the '+META.rules.thinSales+'-a-year cut-off. Treat them as weak.']},
+    {l:'Alice Springs', rows:[['Houses','Alice Springs','house','peak'],['Units','Alice Springs','unit','peak']],
+     read:'Prices drifting down while rents rise.',
+     notes:['Rental vacancy 1.4%; limited land and high building costs blamed for short supply ('+src('https://www.abc.net.au/news/2026-10-31/interstate-investors-buying-houses-in-alice-springs/107308258','ABC, Oct 2026')+').',
+            'Interstate investors are buying for the yield (same report).',
+            'Population grew 1.3% in 2024&ndash;25, after earlier falls ('+src('https://nteconomy.nt.gov.au/housing','NT Economy')+' / ABS).']}];
+  let h='<div class="pvr-cardhead"><h3>Regional yield watch</h3><span class="pvr-hint">Research notes, 8 Dec 2026 &middot; figures to '+META.mon+'</span></div>'+
+    '<p class="pvr-ylede">Houses where the yield is <b>rising and already high</b> since each area&rsquo;s last price peak ('+pc(mid)+' or more now): <b>'+six.length+' areas</b>'+
+    (twins.length?', but '+twins.map(a=>a.map(pvrNm).join(' and ')).join('; ')+' use the same council&rsquo;s figures, so this is <b>'+markets+' markets</b>':'')+'.</p>'+
+    '<div class="pvr-wsix">'+six.map(r=>'<button type="button" class="pvr-wgo" data-l="'+r.l+'"><b>'+pvrNm(r.l)+'</b> <em>'+(REGIONS[r.l]?REGIONS[r.l].st:'')+'</em> '+pc(r.y1)+' <span class="up">'+pts(r.chg)+'</span></button>').join('')+'</div>'+
+    '<h4 class="pvr-wsub">Priority: Broome, Mount Isa and Alice Springs</h4><div class="pvr-wgrid">'+
+    R.map(x=>'<article class="pvr-wbox"><h4>'+nm(x.l)+' <em>'+(REGIONS[x.l]?REGIONS[x.l].st:'')+'</em></h4>'+tbl(x.rows.map(a=>row(...a)))+
+      '<p class="pvr-wread">'+x.read+'</p><ul class="pvr-wnotes">'+x.notes.map(t=>'<li>'+t+'</li>').join('')+'</ul></article>').join('')+'</div>'+
+    '<div class="pvr-wfoot"><div><h4>Data reliability</h4><ul class="pvr-wnotes">'+
+      '<li>All three are a single council each, so the figures cover the whole council, outlying communities included.</li>'+
+      '<li>House sales of 300+ a year are enough; areas under '+META.rules.thinSales+' sales are marked thin and left out of the boxes.</li>'+
+      '<li>Rents here are Cotality median asking rents. Domain, REIWA and PRD measure differently but agree on the level (about $1,200/wk in Broome, $650/wk in Alice Springs).</li></ul></div>'+
+    '<div><h4>Follow-ups from the meeting</h4><ul class="pvr-wtodo">'+
+      [['High','Broome, Mount Isa and Alice Springs first'],['Medium','The other areas rising from a high base'],['Medium','What is driving each yield move'],['Medium','How reliable the price and rent data is in small regional markets'],['Medium','Horizontal Falls changes and Broome&rsquo;s population and market']]
+      .map(a=>'<li><span class="pr '+a[0].toLowerCase()+'">'+a[0]+'</span>'+a[1]+'</li>').join('')+'</ul></div></div>'+
+    '<p class="pvr-mapnote">Click an area to see its price and rent below. Figures update with the data; the notes are as at 8 Dec 2026.</p>';
+  box.innerHTML=h;
+  box.querySelectorAll('.pvr-wgo').forEach(b=>b.onclick=()=>pvrGo(b.dataset.l));
+}
+renderPVRWatch();
 
 const TICK='<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>';
 /* Price v Rent's own dropdown: the Dashboard's look, its own selection (pvrCur). Qualifying markets show their gap. */
