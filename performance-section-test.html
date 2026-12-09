@@ -104,14 +104,14 @@
     .pf-rep .pf-rate + .pf-rate{ border-left:0; }
     .pf-rep .pf-rate:not(:nth-child(3n+1)){ border-left:1px solid var(--brd-soft); }
     .pf-rep .pf-rate:nth-child(n+4){ border-top:1px solid var(--brd-soft); padding-top:10px; }
-    /* initial capital: the title with the loan on its right, then the sum in one row
-       (the divider becomes the line break) */
+    /* initial capital: the title, then the upfront cash sum in one row, then a subtle
+       divider (the .sep turned horizontal) and the loan on its own line */
     .pf-rep .pf-capital{ gap:8px 14px; }
-    .pf-rep .pf-capital > *{ order:3; }
-    .pf-rep .pf-capital > :first-child{ order:0; flex:1 1 auto; display:flex; align-items:baseline; gap:10px; }
-    .pf-rep .pf-capital > :last-child{ order:1; text-align:right; }
-    .pf-rep .pf-capital > :last-child .n{ font-size:14px; }
-    .pf-rep .pf-capital > .sep{ order:2; flex-basis:100%; height:0; background:none; }
+    .pf-rep .pf-capital > :first-child{ flex-basis:100%; display:flex; align-items:baseline; gap:10px; }
+    .pf-rep .pf-capital > :first-child .l, .pf-rep .pf-capital > :last-child .l{ margin-top:0; }
+    .pf-rep .pf-capital > .sep{ flex-basis:100%; width:auto; height:1px; align-self:auto; background:var(--brd-soft); margin:2px 0; }
+    .pf-rep .pf-capital > :last-child{ display:flex; align-items:baseline; gap:10px; }
+    .pf-rep .pf-capital > :last-child .n{ font-size:15px; }
     .pf-rep .pf-capital > :first-child .l{ margin-top:0; }
     .pf-rep .pf-capital .n{ font-size:17px; }
     .pf-rep .pf-capital .l{ letter-spacing:.06em; }
