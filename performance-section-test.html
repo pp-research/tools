@@ -129,9 +129,6 @@
   .pf-empty{ font-size:13px; color:var(--tx2); border:1px dashed var(--brd); border-radius:14px; padding:16px 18px; line-height:1.5; }
   .pf-test{ font-size:12px; color:var(--tx2); border:1px dashed rgba(0,160,180,.55); border-radius:14px; padding:10px 14px; margin:0 0 22px; display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; background:var(--field); }
   .pf-test strong{ color:var(--pf-accent); }
-  .pf-test-sw{ display:inline-flex; gap:6px; align-items:center; margin-left:auto; }
-  .pf-test-sw button{ font:700 11.5px var(--ui,'Montserrat'),sans-serif; padding:6px 10px; border-radius:9px; border:1px solid var(--brd-soft); background:var(--field); color:var(--tx2); cursor:pointer; }
-  .pf-test-sw button[aria-pressed="true"]{ background:var(--a1,#00A0B4); border-color:transparent; color:#fff; }
   .pf-view[hidden], .pf-btn[hidden]{ display:none !important; }
   .pf-view :focus-visible{ outline:2px solid var(--tx); outline-offset:2px; border-radius:9px; }
 </style>
@@ -144,11 +141,7 @@
 
 <div id="pfApp">
   <div class="pf-test" role="note">
-    <span><strong>Test page</strong> for the new hub section. The exited performance report is read live from the client returns data, as on the hub. The IRR Calculator button shows only to people with IRR Calculator access.</span>
-    <span class="pf-test-sw">Preview as:
-      <button type="button" data-as="1" aria-pressed="true">With IRR access</button>
-      <button type="button" data-as="0" aria-pressed="false">Without</button>
-    </span>
+    <span><strong>Test page</strong> for the new hub section. The exited performance report is read live from the client returns data, as on the hub.</span>
   </div>
 
   <!-- ─── HOME ─── -->
@@ -251,25 +244,13 @@
       '<div class="pf-city-top"><h2 class="pf-city-title" id="pfCity-' + k + '"><span class="pf-ic" aria-hidden="true">' + ICON.pin + '</span>' + c.name + '</h2>' +
         '<div class="pf-city-actions">' +
           '<a class="pf-btn" href="' + c.sheet + '" target="_blank" rel="noopener" title="' + c.sheetLabel + '">' + ICON.sheet + c.name + ' Worksheet</a>' +
-          '<a class="pf-btn pf-irr" href="https://tools.performanceproperty.com.au/tools/irr-calculator.html" target="_blank" rel="noopener" hidden>' + ICON.irr + 'IRR Calculator</a>' +
+          '<a class="pf-btn" href="https://tools.performanceproperty.com.au/tools/irr-calculator.html" target="_blank" rel="noopener">' + ICON.irr + 'IRR Calculator</a>' +
           '<a class="pf-btn" href="' + c.returnsPage + '" target="_blank" rel="noopener" title="The ' + c.name + ' client returns page">' + ICON.report + 'Exit Report</a>' +
         '</div></div>' +
       '<div id="pfRepBody-' + k + '"></div>' +
     '</section>';
   }).join('');
 
-  /* Who may see the IRR Calculator button. Fail CLOSED: until the
-     allowed-tools state resolves (or for externals) the buttons stay hidden. */
-  var TEST_AS = true;   /* test page only: the "Preview as" switch */
-  function canSeeIrr() { return TEST_AS; }
-  document.querySelectorAll('.pf-test-sw button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      TEST_AS = b.dataset.as === '1';
-      document.querySelectorAll('.pf-test-sw button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      applyAccess();
-    });
-  });
-  function applyAccess() { var on = canSeeIrr(); document.querySelectorAll('.pf-irr').forEach(function (a) { a.hidden = !on; }); }
 
   var onExited = false, scrollCity = null;
   /* #exited/<city>: scroll there once every report above has settled, or it lands short */
@@ -409,7 +390,6 @@
     if (onExited) Object.keys(CITIES).forEach(function (k) { if (reports[k] && reports[k].state === 'ok') renderReport(k); });
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-shade'] });
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return '&#' + ch.charCodeAt(0) + ';'; }); }
-  document.addEventListener('pp-allowed-tools-changed', applyAccess);
 
   function show(name) {
     views.forEach(function (v) { v.hidden = v.dataset.view !== name; });
@@ -440,10 +420,8 @@
   window.addEventListener('hashchange', route);
   route();
 
-  /* resolve once the profile is in (auth.js loads below); a cached state from the hub answers at once */
   window.addEventListener('load', function () {
     if (onExited) Object.keys(CITIES).forEach(function (k) { loadReport(k); renderReport(k); });
-    applyAccess();
   });
 })();
 </script>
