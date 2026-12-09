@@ -66,13 +66,6 @@
   .pf-note{ font-size:.74rem; color:var(--muted,#64748b); line-height:1.55; margin:10px 2px 0; max-width:110ch; }
   .pf-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
 
-  .pf-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:0 0 8px; }
-  .pf-stat{ background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:12px; padding:16px 18px; }
-  .pf-stat .n{ font-size:clamp(1.6rem,3vw,2.1rem); font-weight:800; color:var(--text,#0f172a); line-height:1.1; font-variant-numeric:tabular-nums; }
-  .pf-stat .l{ font-size:.78rem; font-weight:700; color:var(--muted,#64748b); margin-top:4px; }
-  .pf-stat .d{ font-size:.72rem; color:var(--muted,#64748b); margin-top:6px; line-height:1.45; }
-  .pf-stat.hi{ border-color:var(--pf-accent); }
-  .pf-stat.hi .n{ color:var(--pf-accent); }
   /* the book: one bar split three ways */
   .pf-book{ background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:14px; padding:20px 22px 18px; margin:0 0 8px; }
   .pf-book-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
@@ -94,13 +87,13 @@
   .pf-sw{ width:12px; height:12px; border-radius:3px; margin-top:5px; flex:none; }
   .pf-key b{ display:block; font-size:1.15rem; font-weight:800; color:var(--text,#0f172a); font-variant-numeric:tabular-nums; }
   .pf-key span{ font-size:.75rem; color:var(--muted,#64748b); font-weight:600; }
-  .pf-stats.k4{ grid-template-columns:repeat(4,minmax(0,1fr)); }
-  @media (max-width:860px){ .pf-stats.k4{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  .pf-pair{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
-  .pf-pair b{ font-size:1.15rem; font-weight:800; color:var(--text,#0f172a); white-space:nowrap; }
-  .pf-pair span{ display:block; font-size:.7rem; color:var(--muted,#64748b); font-weight:600; }
-  .pf-pair i{ font-style:normal; color:var(--muted,#64748b); }
   .pf-asat{ font-size:.74rem; color:var(--muted,#64748b); margin:0 2px 26px; }
+  .pf-head{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:18px 0 8px; }
+  @media (max-width:960px){ .pf-head{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:560px){ .pf-head{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .pf-head-card{ background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:10px; padding:14px 16px 13px; }
+  .pf-head-card .n{ font-size:clamp(1.3rem,2.2vw,1.65rem); font-weight:800; color:var(--text,#0f172a); line-height:1.15; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pf-head-card .l{ font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted,#64748b); margin-top:6px; }
   .pf-h2{ font-size:1.02rem; font-weight:800; color:var(--text,#0f172a); margin:0 0 10px; }
   .pf-empty{ font-size:.82rem; color:var(--muted,#64748b); border:1px dashed var(--border,#cbd5e1); border-radius:12px; padding:16px 18px; margin:0 0 26px; line-height:1.5; }
   .pf-test{ font-size:.76rem; color:var(--muted,#64748b); border:1px dashed var(--pf-accent); border-radius:10px; padding:10px 14px; margin:0 0 22px; display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; }
@@ -113,12 +106,12 @@
 </head>
 <body>
 <script>
-  /* TEST PAGE ONLY: a stand-in for the hub database. These are SAMPLE figures for layout,
-     not real counts. On the hub the counts come from the IRR Calculator. */
+  /* TEST PAGE ONLY: a stand-in for the hub database. Figures copied from the hub IRR
+     Calculator on 10 Dec 2026 (total net profit left off). On the hub they come from the calculator. */
   window.sb = { from: function () { var q = { select: function () { return q; }, eq: function () { return q; },
     maybeSingle: function () { return Promise.resolve({ data: { payload: { cities: {
-      adelaide: { cards: { properties: 150, medianIrr: 0.15, totalNetProfit: 30000000, medianReturn: 0.6, medianCagr: 0.07, medianPurchasePrice: 400000, purchaseCount: 150, purchaseRange: [200000, 900000], medianSalePrice: 650000, saleCount: 150, saleRange: [300000, 1500000], medianHoldYears: 7.5, holdRange: [1.2, 12.4], medianPurchaseDate: 'Jun 2017', medianSaleDate: 'Mar 2025', datedCount: 150 }, cardsScope: 'Sample scope line.', bought: 500, sold: 200, soldInAdvice: 150, soldOutsideAdvice: 50, notSold: 300, asAtLabel: 'SAMPLE FIGURES' },
-      brisbane: { cards: { properties: 150, medianIrr: 0.15, totalNetProfit: 30000000, medianReturn: 0.6, medianCagr: 0.07, medianPurchasePrice: 400000, purchaseCount: 150, purchaseRange: [200000, 900000], medianSalePrice: 650000, saleCount: 150, saleRange: [300000, 1500000], medianHoldYears: 7.5, holdRange: [1.2, 12.4], medianPurchaseDate: 'Jun 2017', medianSaleDate: 'Mar 2025', datedCount: 150 }, cardsScope: 'Sample scope line.', bought: 600, sold: 250, soldInAdvice: 100, soldOutsideAdvice: 150, notSold: 350, asAtLabel: 'SAMPLE FIGURES' } } } }, error: null }); } };
+      adelaide: { cards: { properties: 176, medianIrr: 0.1810, medianReturn: 0.7864, medianCagr: 0.0814, medianPurchasePrice: 608000, purchaseCount: 176, purchaseRange: [323500, 1237500], medianSalePrice: 1052500, saleCount: 176, saleRange: [595000, 2000000], medianHoldYears: 7.6, holdRange: [2.5, 11.0], medianPurchaseDate: 'Apr 2018', medianSaleDate: 'Feb 2026', datedCount: 176 }, cardsScope: 'Overview for all SOLD Adelaide properties. Includes sales on our advice; sales outside our advice are left out. Sales from Jan 2025 to Oct 2026. Normalised rate · gearing off · midpoint rent.', bought: 557, sold: 330, soldInAdvice: 176, soldOutsideAdvice: 154, notSold: 227, asAtLabel: '10 Dec 2026' },
+      brisbane: { cards: { properties: 93, medianIrr: 0.1585, medianReturn: 0.86049, medianCagr: 0.0726, medianPurchasePrice: 696000, purchaseCount: 93, purchaseRange: [171000, 1441000], medianSalePrice: 1220000, saleCount: 93, saleRange: [448000, 3650000], medianHoldYears: 9.4, holdRange: [1.9, 12.4], medianPurchaseDate: 'May 2016', medianSaleDate: 'Mar 2026', datedCount: 93 }, cardsScope: 'Overview for all SOLD Brisbane properties. Includes sales on our advice; sales outside our advice are left out. Sales from Jan 2025 to Oct 2026. Normalised rate · gearing off · midpoint rent.', bought: 656, sold: 298, soldInAdvice: 93, soldOutsideAdvice: 205, notSold: 358, asAtLabel: '10 Dec 2026' } } } }, error: null }); } };
     return q; } };
 </script>
 <div class="wall scrim" aria-hidden="true"></div>
@@ -128,7 +121,7 @@
 
 <div id="pfApp">
   <div class="pf-test" role="note">
-    <span><strong>Test page</strong> for the new hub section. Every count and card here is a <strong>sample figure</strong>; on the hub they come from the IRR Calculator. The IRR Calculator button shows only to people with IRR Calculator access.</span>
+    <span><strong>Test page</strong> for the new hub section. The counts and cards are the hub IRR Calculator&rsquo;s own figures as at 10 Dec 2026 (copied in by hand here; on the hub they update from the calculator). The IRR Calculator button shows only to people with IRR Calculator access.</span>
     <span class="pf-test-sw">Preview as:
       <button type="button" data-as="1" aria-pressed="true">With IRR access</button>
       <button type="button" data-as="0" aria-pressed="false">Without</button>
@@ -264,42 +257,26 @@
   var PERF_KEY = 'performance-exited';
   var perf = null, perfState = 'loading', curCity = null;   /* loading | ok | none | error */
   function nf(n) { return (Number(n) || 0).toLocaleString('en-AU'); }
-  /* the IRR Calculator's own formatters (pct / aud / audShort), so a card reads the same in both places */
   function ok(n) { return n !== null && n !== undefined && isFinite(n); }
-  function pct(n) { return ok(n) ? (n * 100).toFixed(2) + '%' : '—'; }
   function aud(n) { if (!ok(n)) return '—'; return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-AU', { maximumFractionDigits: 0 }); }
-  function audShort(n) {
-    if (!ok(n)) return '—';
-    var a = Math.abs(n), sg = n < 0 ? '−$' : '$';
-    if (a >= 1e6) return sg + (a / 1e6).toFixed(a >= 1e7 ? 1 : 2) + 'm';
-    if (a >= 1e4) return sg + Math.round(a / 1e3) + 'k';
-    return aud(n);
-  }
-  function tile(label, value, note, hi) {
-    return '<div class="pf-stat' + (hi ? ' hi' : '') + '"><div class="l" style="margin:0 0 6px">' + label + '</div><div class="n">' + value +
-      '</div>' + (note ? '<div class="d">' + note + '</div>' : '') + '</div>';
-  }
-  /* The IRR Calculator Overview's eight cards, as it pushed them (perfCards there). */
-  function cardsHtml(k, scope, asAt) {
+  /* The five headline cards from the Syndicates Launch Night deck (slides 3 and 4:
+     entry price, exit price, total growth, IRR, hold), worded and rounded the way
+     the slides show them (her call, 10 Dec 2026). The values are the IRR
+     Calculator Overview's medians, as "Update Performance page" pushed them. */
+  function cardsHtml(k) {
     if (!k) return '';
-    var span = function (r, f) { return r ? f(r[0]) + ' – ' + f(r[1]) : ''; };
-    var join = function () { return [].slice.call(arguments).filter(Boolean).join(' · '); };
-    var cnt = function (n, one, many) { return n ? nf(n) + ' ' + (n === 1 ? one : many) : ''; };
-    var h = tile('Median IRR', pct(k.medianIrr), 'half the book did better', true);
-    if ('totalNetProfit' in k) h += tile('Total net profit', esc(audShort(k.totalNetProfit)), esc(aud(k.totalNetProfit)));
-    if ('medianReturn' in k) h += tile('Median return', pct(k.medianReturn), 'sold over purchase');
-    h += tile('Median CAGR', pct(k.medianCagr), 'compounded over the hold');
-    h += tile('Median purchase price', esc(aud(k.medianPurchasePrice)), esc(join(cnt(k.purchaseCount, 'price', 'prices'), span(k.purchaseRange, audShort))));
-    h += tile('Median sale price', esc(aud(k.medianSalePrice)), esc(join(cnt(k.saleCount, 'sale', 'sales'), span(k.saleRange, audShort))));
-    h += tile('Median hold period', ok(k.medianHoldYears) ? Number(k.medianHoldYears).toFixed(1) : '—',
-              esc(join('years', span(k.holdRange, function (v) { return Number(v).toFixed(1); }))));
-    h += '<div class="pf-stat"><div class="l" style="margin:0 0 8px">Median dates</div><div class="pf-pair">' +
-         '<div><b>' + esc(k.medianPurchaseDate || '—') + '</b><span>Purchase</span></div><i aria-hidden="true">|</i>' +
-         '<div><b>' + esc(k.medianSaleDate || '—') + '</b><span>Sale</span></div></div></div>';
-    return '<h2 class="pf-h2">IRR Calculator Overview</h2>' +
-      '<div class="pf-stats k4">' + h + '</div>' +
-      '<p class="pf-asat">Each card is the median (the middle value) across the ' + nf(k.properties) + ' propert' + (k.properties === 1 ? 'y' : 'ies') +
-      ' shown, worked out on its own, so the cards do not describe one single property. ' + esc(scope || '') + ' As at ' + esc(asAt || '') + '.</p>';
+    var one = function (n, tail) { return ok(n) ? (n * 100).toFixed(1) + '%' + (tail || '') : '—'; };
+    var card = function (value, label) {
+      return '<div class="pf-head-card"><div class="n">' + value + '</div><div class="l">' + label + '</div></div>';
+    };
+    var h = card(esc(aud(k.medianPurchasePrice)), 'Median entry price') +
+            card(esc(aud(k.medianSalePrice)), 'Median exit price') +
+            ('medianReturn' in k ? card(one(k.medianReturn), 'Median total growth') : '') +
+            card(one(k.medianIrr, ' p.a.'), 'Median IRR') +
+            card(ok(k.medianHoldYears) ? Number(k.medianHoldYears).toFixed(1) + ' years' : '—', 'Median hold period');
+    return '<div class="pf-head">' + h + '</div>' +
+      '<p class="pf-asat" style="margin-bottom:4px">Each figure is the median of its own measure across the ' + nf(k.properties) +
+      ' properties our clients have sold, so together they do not describe a single property.</p>';
   }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return '&#' + ch.charCodeAt(0) + ';'; }); }
   function renderStats(slug) {
@@ -340,8 +317,8 @@
           return '<div class="pf-key"><i class="pf-sw ' + g.k + '"></i><div><b>' + nf(g.n) + '</b><span>' + g.label + ' · ' + pc(g.n) + '</span></div></div>';
         }).join('') + '</div>' +
       '</div>' +
-      '<p class="pf-asat">From the IRR Calculator register, as at ' + esc(c.asAtLabel || '') + '.</p>' +
-      cardsHtml(c.cards, c.cardsScope, c.asAtLabel);
+      cardsHtml(c.cards) +
+      '<p class="pf-asat">From the IRR Calculator register, as at ' + esc(c.asAtLabel || '') + '.</p>';
   }
   function loadPerf() {
     if (!window.sb) { perfState = 'error'; if (curCity) renderStats(curCity); return; }
