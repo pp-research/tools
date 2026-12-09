@@ -17,9 +17,10 @@
   Performance (Shaene, 2026-12-09) — open to every staff member.
     Home        → Rolling positions | Exited positions
     Rolling     → the Atchisons independent portfolio audit (annual valuations), embedded
-    Exited      → both cities on one page (her call, 10 Dec 2026): the Adelaide
-                  then the Brisbane exited performance report, then the buttons
-                  (each city's total purchases worksheet, the IRR Calculator).
+    Exited      → both cities on one page (her call, 10 Dec 2026): for each, the
+                  city's name as the title with its buttons on the right (its
+                  total purchases worksheet, the IRR Calculator, its exit report =
+                  the client returns page), then its exited performance report.
                   #exited/adelaide and #exited/brisbane still work: they open
                   the same page at that city's report.
   The report is everything on slides 3 and 4 of the Syndicates Launch Night deck
@@ -65,7 +66,6 @@
 
   .pf-frame{ width:100%; height:calc(100vh - 230px); min-height:520px; border:1px solid var(--border,#cbd5e1); border-radius:12px; background:#fff; display:block; }
 
-  .pf-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
 
   .pf-asat{ font-size:.74rem; color:var(--muted,#64748b); margin:0 2px 26px; }
   .pf-head{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:18px 0 8px; }
@@ -75,14 +75,14 @@
   .pf-head-card .n{ font-size:clamp(1.3rem,2.2vw,1.65rem); font-weight:800; color:var(--text,#0f172a); line-height:1.15; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .pf-head-card .l{ font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted,#64748b); margin-top:6px; }
   /* the exited performance report (slides 3 and 4) */
-  .pf-rep-host{ scroll-margin-top:70px; }
+  .pf-city{ scroll-margin-top:70px; }
+  .pf-city + .pf-city{ margin-top:14px; }
+  .pf-city-top{ display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin:0 0 12px; }
+  .pf-city-title{ font-size:clamp(1.6rem,3vw,2rem); font-weight:800; color:var(--text,#0f172a); margin:0; letter-spacing:-.015em; line-height:1.1; }
+  .pf-city-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .pf-city-actions .pf-btn{ padding:8px 13px; font-size:.78rem; }
   .pf-rep{ background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:14px; padding:20px 22px 16px; margin:0 0 30px; }
-  .pf-rep-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; }
-  .pf-eyebrow{ font-size:.7rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--pf-accent); }
-  .pf-rep-title{ font-size:1.3rem; font-weight:800; color:var(--text,#0f172a); margin:2px 0 0; letter-spacing:-.01em; }
-  .pf-rep-link{ font-size:.82rem; font-weight:700; color:var(--pf-accent); text-decoration:none; white-space:nowrap; }
-  .pf-rep-link:hover{ text-decoration:underline; }
-  .pf-rep .pf-head{ margin:16px 0 12px; }
+  .pf-rep .pf-head{ margin:0 0 12px; }
   .pf-rep .pf-head-card{ background:var(--bg2, rgba(127,127,127,.07)); }
   .pf-capital{ display:flex; align-items:center; gap:10px 22px; flex-wrap:wrap; border:1px solid var(--border,#cbd5e1); border-left:4px solid var(--pf-accent); border-radius:10px; padding:12px 18px; margin:0 0 12px; }
   .pf-capital .t{ font-size:1rem; font-weight:800; color:var(--pf-accent); line-height:1.2; }
@@ -168,15 +168,8 @@
     <a class="pf-back" href="#">‹ Performance</a>
     <h1 class="pf-title">Exited positions</h1>
     <p class="pf-sub">How the properties our clients have sold performed, set against other investments.</p>
-    <!-- 1. each city's exited performance report: everything slides 3 and 4 show (filled by script) -->
+    <!-- each city: title + buttons, then its exited performance report (everything slides 3 and 4 show) -->
     <div id="pfReports"></div>
-    <!-- 2. the underlying data (everyone), and the IRR Calculator (IRR access only) -->
-    <div class="pf-actions" id="pfActions">
-      <a class="pf-btn" id="pfIrrLink" href="https://tools.performanceproperty.com.au/tools/irr-calculator.html" target="_blank" rel="noopener" hidden>
-        <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M12 16V7"/><path d="M16 16v-3"/></svg>
-        Open the IRR Calculator
-      </a>
-    </div>
   </section>
 
 </div>
@@ -208,15 +201,26 @@
   var $ = function (id) { return document.getElementById(id); };
   var views = document.querySelectorAll('.pf-view');
 
-  /* one report host per city, in order, and each city's worksheet button ahead of the IRR Calculator */
-  var SHEET_ICON = '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>';
+  /* One block per city, in order: the city's name as the title, its buttons on the right
+     (the worksheet for everyone, the IRR Calculator for IRR access only, the exit report =
+     the client returns page), then the report under them. */
+  var ICON = {
+    sheet: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
+    irr: '<svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M12 16V7"/><path d="M16 16v-3"/></svg>',
+    report: '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>'
+  };
   $('pfReports').innerHTML = Object.keys(CITIES).map(function (k) {
-    return '<div class="pf-rep-host" id="pfRep-' + k + '"></div>';
-  }).join('');
-  $('pfActions').insertAdjacentHTML('afterbegin', Object.keys(CITIES).map(function (k) {
     var c = CITIES[k];
-    return '<a class="pf-btn primary" href="' + c.sheet + '" target="_blank" rel="noopener">' + SHEET_ICON + '<span>' + c.sheetLabel + '</span></a>';
-  }).join(''));
+    return '<section class="pf-city" id="pfRep-' + k + '" aria-labelledby="pfCity-' + k + '">' +
+      '<div class="pf-city-top"><h2 class="pf-city-title" id="pfCity-' + k + '">' + c.name + '</h2>' +
+        '<div class="pf-city-actions">' +
+          '<a class="pf-btn" href="' + c.sheet + '" target="_blank" rel="noopener" title="' + c.sheetLabel + '">' + ICON.sheet + c.name + ' Worksheet</a>' +
+          '<a class="pf-btn pf-irr" href="https://tools.performanceproperty.com.au/tools/irr-calculator.html" target="_blank" rel="noopener" hidden>' + ICON.irr + 'IRR Calculator</a>' +
+          '<a class="pf-btn" href="' + c.returnsPage + '" target="_blank" rel="noopener" title="The ' + c.name + ' client returns page">' + ICON.report + 'Exit Report</a>' +
+        '</div></div>' +
+      '<div id="pfRepBody-' + k + '"></div>' +
+    '</section>';
+  }).join('');
 
   /* Who may see the IRR Calculator button. Fail CLOSED: until the
      allowed-tools state resolves (or for externals) the buttons stay hidden. */
@@ -229,7 +233,7 @@
       applyAccess();
     });
   });
-  function applyAccess() { $('pfIrrLink').hidden = !canSeeIrr(); }
+  function applyAccess() { var on = canSeeIrr(); document.querySelectorAll('.pf-irr').forEach(function (a) { a.hidden = !on; }); }
 
   var onExited = false, scrollCity = null;
   /* #exited/<city>: scroll there once every report above has settled, or it lands short */
@@ -277,7 +281,7 @@
       .then(function () { if (onExited) { renderReport(slug); settleScroll(); } });
   }
   function renderReport(slug) {
-    var host = $('pfRep-' + slug), c = CITIES[slug], rp = reports[slug];
+    var host = $('pfRepBody-' + slug), c = CITIES[slug], rp = reports[slug];
     if (reportCharts[slug]) { try { reportCharts[slug].dispose(); } catch (e) {} delete reportCharts[slug]; }
     if (!rp || rp.state !== 'ok') {
       host.innerHTML = '<div class="pf-empty">' + (rp && rp.state === 'error'
@@ -304,9 +308,6 @@
       }).join('');
     host.innerHTML =
       '<section class="pf-rep" aria-label="Exited performance report: ' + esc(c.name) + '">' +
-        '<div class="pf-rep-top"><div><div class="pf-eyebrow">Track record</div>' +
-          '<h2 class="pf-rep-title">Exited performance report: ' + esc(c.name) + '</h2></div>' +
-          '<a class="pf-rep-link" href="' + c.returnsPage + '" target="_blank" rel="noopener">Open ' + esc(c.name) + ' returns ↗</a></div>' +
         '<div class="pf-head">' +
           card(money(price), 'Median entry price') +
           card(money(pp.medianSalePrice), 'Median exit price') +
