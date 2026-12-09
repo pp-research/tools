@@ -82,19 +82,44 @@
   .pf-frame{ width:100%; height:calc(100vh - 230px); min-height:520px; border:1px solid var(--brd); border-radius:18px; background:#fff; display:block; box-shadow:var(--shadow); }
 
   /* exited: one block per city — title + buttons, then the report panel */
-  .pf-city{ scroll-margin-top:calc(var(--appbar-h,52px) + 16px); }
-  .pf-city + .pf-city{ margin-top:30px; }
+  .pf-city{ scroll-margin-top:calc(var(--appbar-h,52px) + 16px); min-width:0; display:flex; flex-direction:column; }
+  .pf-city > [id^="pfRepBody-"]{ flex:1; display:flex; flex-direction:column; }
+  .pf-city > [id^="pfRepBody-"] > *{ flex:1; }
+  #pfReports{ display:grid; grid-template-columns:minmax(0,1fr); gap:30px; }
+  /* side by side on a wide screen: the page widens so each report keeps about the width it had alone */
+  #pfApp:has(.pf-view[data-view="exited"]:not([hidden])){ max-width:1560px; }
+  @media (min-width:1100px){ #pfReports{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; } }
   .pf-city-top{ display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin:0 0 12px; }
   .pf-city-title{ display:flex; align-items:center; gap:12px; font-size:clamp(22px,2.8vw,28px); font-weight:800; letter-spacing:-.02em; line-height:1.15; margin:0; color:var(--tx); }
   .pf-city-title .pf-ic{ width:34px; height:34px; border-radius:10px; }
   .pf-city-title .pf-ic svg{ width:18px; height:18px; }
   .pf-city-actions{ display:flex; gap:8px; flex-wrap:wrap; }
-  .pf-rep{ padding:16px; }
+  .pf-rep{ padding:16px; container-type:inline-size; }
+  /* a half-width report: tiles 3 over 2, rate strip 3 over 3 */
+  @container (max-width:860px){
+    .pf-rep .pf-head{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+    .pf-rep .pf-tile{ grid-column:span 2; }
+    .pf-rep .pf-tile:nth-child(n+4){ grid-column:span 3; }
+    .pf-rep .pf-rates{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:8px; }
+    .pf-rep .pf-rate + .pf-rate{ border-left:0; }
+    .pf-rep .pf-rate:not(:nth-child(3n+1)){ border-left:1px solid var(--brd-soft); }
+    .pf-rep .pf-rate:nth-child(n+4){ border-top:1px solid var(--brd-soft); padding-top:10px; }
+    /* initial capital: the title with the loan on its right, then the sum in one row
+       (the divider becomes the line break) */
+    .pf-rep .pf-capital{ gap:8px 14px; }
+    .pf-rep .pf-capital > *{ order:3; }
+    .pf-rep .pf-capital > :first-child{ order:0; flex:1 1 auto; display:flex; align-items:baseline; gap:10px; }
+    .pf-rep .pf-capital > :last-child{ order:1; text-align:right; }
+    .pf-rep .pf-capital > :last-child .n{ font-size:14px; }
+    .pf-rep .pf-capital > .sep{ order:2; flex-basis:100%; height:0; background:none; }
+    .pf-rep .pf-capital > :first-child .l{ margin-top:0; }
+    .pf-rep .pf-capital .n{ font-size:17px; }
+    .pf-rep .pf-capital .l{ letter-spacing:.06em; }
+  }
 
   /* the slide's five headline figures (the kit's .tile) */
   .pf-head{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:0 0 12px; }
-  @media (max-width:960px){ .pf-head{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
-  @media (max-width:560px){ .pf-head{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:560px){ .pf-rep .pf-head{ grid-template-columns:repeat(2,minmax(0,1fr)); } .pf-rep .pf-tile, .pf-rep .pf-tile:nth-child(n+4){ grid-column:auto; } }
   .pf-tile{ position:relative; overflow:hidden; padding:14px 16px 13px; border-radius:14px; background:var(--field); border:1px solid var(--brd-soft); }
   .pf-tile::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--a1,#00A0B4); }
   .pf-tile .k{ font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); }
@@ -245,7 +270,7 @@
         '<div class="pf-city-actions">' +
           '<a class="pf-btn" href="' + c.sheet + '" target="_blank" rel="noopener" title="' + c.sheetLabel + '">' + ICON.sheet + c.name + ' Worksheet</a>' +
           '<a class="pf-btn" href="https://tools.performanceproperty.com.au/tools/irr-calculator.html" target="_blank" rel="noopener">' + ICON.irr + 'IRR Calculator</a>' +
-          '<a class="pf-btn" href="' + c.returnsPage + '" target="_blank" rel="noopener" title="The ' + c.name + ' client returns page">' + ICON.report + 'Exit Report</a>' +
+          '<a class="pf-btn" href="' + c.returnsPage + '" target="_blank" rel="noopener" title="The ' + c.name + ' client returns page">' + ICON.report + 'Full Exit Report</a>' +
         '</div></div>' +
       '<div id="pfRepBody-' + k + '"></div>' +
     '</section>';
@@ -363,7 +388,7 @@
     ordered.forEach(function (r) { if (ok(r.end)) items.push({ name: r.label, value: r.end, color: r.color }); });
     el.setAttribute('aria-label', 'What the upfront cash grew to: ' + items.map(function (i) { return i.name + ' ' + money(i.value); }).join('; '));
     if (!window.echarts) { el.parentNode.hidden = true; return; }
-    var narrow = window.innerWidth < 760;
+    var w = el.clientWidth || window.innerWidth, narrow = w < 520, labelW = narrow ? 110 : (w < 820 ? 170 : 230);
     var sh = shadeInk(), INK = sh.ink, MUT = sh.mut, LINE = sh.line;
     items.forEach(function (i) { if (String(i.color).toUpperCase() === '#171B24') i.color = sh.ink2; });
     var axis = function (v) { return '$' + (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'm' : Math.round(v / 1e3) + 'k'); };
@@ -375,7 +400,7 @@
       tooltip: { trigger: 'item', formatter: function (q) { return esc(q.name) + '<br><b>' + money(q.value) + '</b>'; } },
       xAxis: { type: 'value', axisLabel: { color: MUT, fontSize: 11, formatter: axis }, splitLine: { lineStyle: { color: LINE } } },
       yAxis: { type: 'category', inverse: true, data: items.map(function (i) { return i.name; }), axisTick: { show: false }, axisLine: { lineStyle: { color: LINE } },
-        axisLabel: { color: INK, fontSize: narrow ? 10.5 : 12, fontWeight: 600, width: narrow ? 110 : 230, overflow: 'break', lineHeight: 14 } },
+        axisLabel: { color: INK, fontSize: narrow ? 10.5 : 12, fontWeight: 600, width: labelW, overflow: 'break', lineHeight: 14 } },
       series: [{ type: 'bar', barMaxWidth: 22,
         data: items.map(function (i) { return { value: i.value, name: i.name, itemStyle: { color: i.color, borderRadius: [0, 4, 4, 0] } }; }),
         label: { show: true, position: 'right', color: INK, fontSize: narrow ? 10.5 : 12, fontWeight: 700, formatter: function (q) { return money(q.value); } },
@@ -384,7 +409,12 @@
           data: [{ xAxis: R.deposit }] } : undefined }]
     });
   }
-  window.addEventListener('resize', function () { Object.keys(reportCharts).forEach(function (k) { reportCharts[k].resize(); }); });
+  var resizeT = null;
+  window.addEventListener('resize', function () {
+    Object.keys(reportCharts).forEach(function (k) { reportCharts[k].resize(); });
+    clearTimeout(resizeT);   /* then redraw once, so the label width follows the new column width */
+    resizeT = setTimeout(function () { if (onExited) Object.keys(CITIES).forEach(function (k) { if (reports[k] && reports[k].state === 'ok') renderReport(k); }); }, 200);
+  });
   /* dark ⇄ light (os-chrome.js sets html[data-shade]): redraw so the chart takes the new ink */
   new MutationObserver(function () {
     if (onExited) Object.keys(CITIES).forEach(function (k) { if (reports[k] && reports[k].state === 'ok') renderReport(k); });
