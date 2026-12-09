@@ -73,6 +73,27 @@
   .pf-stat .d{ font-size:.72rem; color:var(--muted,#64748b); margin-top:6px; line-height:1.45; }
   .pf-stat.hi{ border-color:var(--pf-accent); }
   .pf-stat.hi .n{ color:var(--pf-accent); }
+  /* the book: one bar split three ways */
+  .pf-book{ background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:14px; padding:20px 22px 18px; margin:0 0 8px; }
+  .pf-book-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .pf-book-n{ font-size:clamp(2rem,4.5vw,2.8rem); font-weight:800; line-height:1; color:var(--text,#0f172a); font-variant-numeric:tabular-nums; }
+  .pf-book-l{ font-size:.82rem; font-weight:600; color:var(--muted,#64748b); margin-top:6px; }
+  .pf-bracket{ position:relative; height:16px; border:1.5px solid var(--pf-accent); border-bottom:0; border-radius:5px 5px 0 0; margin-bottom:6px; box-sizing:border-box; min-width:56px; }
+  .pf-bracket{ margin-top:6px; }
+  .pf-bracket span{ position:absolute; left:50%; top:-10px; transform:translateX(-50%); background:var(--panel); padding:0 6px; font-size:.74rem; font-weight:700; color:var(--pf-accent); white-space:nowrap; }
+  .pf-split{ display:flex; flex-wrap:nowrap; height:42px; border-radius:9px; overflow:hidden; background:var(--panel2, rgba(127,127,127,.12)); }
+  .pf-seg{ display:flex; align-items:center; justify-content:center; min-width:3px; }
+  .pf-seg + .pf-seg{ box-shadow:inset 2px 0 0 var(--panel); }
+  .pf-seg span{ font-size:.8rem; font-weight:800; color:#fff; }
+  .pf-seg.in, .pf-sw.in{ background:var(--pf-accent); }
+  .pf-seg.out, .pf-sw.out{ background:rgba(0,160,180,.42); }
+  .pf-seg.held, .pf-sw.held{ background:rgba(127,135,150,.38); }
+  .pf-seg.out span, .pf-seg.held span{ color:var(--text,#0f172a); }
+  .pf-legend{ display:flex; flex-wrap:wrap; gap:12px 30px; margin-top:14px; }
+  .pf-key{ display:flex; align-items:flex-start; gap:9px; }
+  .pf-sw{ width:12px; height:12px; border-radius:3px; margin-top:5px; flex:none; }
+  .pf-key b{ display:block; font-size:1.15rem; font-weight:800; color:var(--text,#0f172a); font-variant-numeric:tabular-nums; }
+  .pf-key span{ font-size:.75rem; color:var(--muted,#64748b); font-weight:600; }
   .pf-stats.k4{ grid-template-columns:repeat(4,minmax(0,1fr)); }
   @media (max-width:860px){ .pf-stats.k4{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
   .pf-pair{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
@@ -291,13 +312,33 @@
       host.innerHTML = '<div class="pf-empty">' + why + '</div>';
       return;
     }
-    var pctOf = function (n) { return c.bought ? Math.round(n / c.bought * 100) + '% of purchases' : ''; };
+    /* One bar for the whole book, split three ways (her call, 9 Dec 2026: the counts
+       must not look like the Overview cards below them). Widths are shares of the
+       properties bought; the sold bracket spans the two sold segments. */
+    var share = function (n) { return c.bought ? n / c.bought * 100 : 0; };
+    var pc = function (n) { return Math.round(share(n)) + '%'; };
+    var segs = [
+      { k: 'in',   n: c.soldInAdvice,      label: 'Sold on our advice' },
+      { k: 'out',  n: c.soldOutsideAdvice, label: 'Sold outside our advice' },
+      { k: 'held', n: c.notSold,           label: 'Not sold' }
+    ];
+    var soldW = share(c.sold);
     host.innerHTML =
-      '<div class="pf-stats">' +
-        '<div class="pf-stat"><div class="n">' + nf(c.bought) + '</div><div class="l">Properties bought</div></div>' +
-        '<div class="pf-stat"><div class="n">' + nf(c.sold) + '</div><div class="l">Sold</div><div class="d">' + esc(pctOf(c.sold)) + '</div></div>' +
-        '<div class="pf-stat hi"><div class="n">' + nf(c.soldInAdvice) + '</div><div class="l">Sold on our advice</div><div class="d">' + nf(c.soldOutsideAdvice) + ' more sold outside our advice</div></div>' +
-        '<div class="pf-stat"><div class="n">' + nf(c.notSold) + '</div><div class="l">Not sold</div><div class="d">' + esc(pctOf(c.notSold)) + '</div></div>' +
+      '<div class="pf-book">' +
+        '<div class="pf-book-head">' +
+          '<div><div class="pf-book-n">' + nf(c.bought) + '</div><div class="pf-book-l">properties bought for ' + esc(CITIES[slug].name) + ' clients</div></div>' +
+        '</div>' +
+        (soldW > 0 ? '<div class="pf-bracket" style="width:' + soldW.toFixed(2) + '%"><span>' + nf(c.sold) + ' sold · ' + pc(c.sold) + '</span></div>' : '') +
+        '<div class="pf-split" role="img" aria-label="' + esc(segs.map(function (g) { return nf(g.n) + ' ' + g.label.toLowerCase(); }).join(', ')) + '">' +
+          segs.filter(function (g) { return g.n > 0; }).map(function (g) {
+            var w = share(g.n);
+            return '<div class="pf-seg ' + g.k + '" style="width:' + w.toFixed(2) + '%" title="' + esc(nf(g.n) + ' ' + g.label.toLowerCase() + ' (' + pc(g.n) + ')') + '">' +
+              (w >= 9 ? '<span>' + pc(g.n) + '</span>' : '') + '</div>';
+          }).join('') +
+        '</div>' +
+        '<div class="pf-legend">' + segs.map(function (g) {
+          return '<div class="pf-key"><i class="pf-sw ' + g.k + '"></i><div><b>' + nf(g.n) + '</b><span>' + g.label + ' · ' + pc(g.n) + '</span></div></div>';
+        }).join('') + '</div>' +
       '</div>' +
       '<p class="pf-asat">From the IRR Calculator register, as at ' + esc(c.asAtLabel || '') + '.</p>' +
       cardsHtml(c.cards, c.cardsScope, c.asAtLabel);
