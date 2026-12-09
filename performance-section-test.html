@@ -17,10 +17,11 @@
   Performance (Shaene, 2026-12-09) — open to every staff member.
     Home        → Rolling positions | Exited positions
     Rolling     → the Atchisons independent portfolio audit (annual valuations), embedded
-    Exited      → Adelaide | Brisbane
-    Exited/city → the city's exited performance report, then that city's total
-                  purchases worksheet and the IRR Calculator (David, 9 Dec 2026
-                  meeting; 10 Dec, her call: the deck only)
+    Exited      → both cities on one page (her call, 10 Dec 2026): the Adelaide
+                  then the Brisbane exited performance report, then the buttons
+                  (each city's total purchases worksheet, the IRR Calculator).
+                  #exited/adelaide and #exited/brisbane still work: they open
+                  the same page at that city's report.
   The report is everything on slides 3 and 4 of the Syndicates Launch Night deck
   (five headline cards, initial capital, what the same deposit grew to in each
   investment, each one's return a year). It is drawn from the client returns
@@ -74,6 +75,7 @@
   .pf-head-card .n{ font-size:clamp(1.3rem,2.2vw,1.65rem); font-weight:800; color:var(--text,#0f172a); line-height:1.15; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .pf-head-card .l{ font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted,#64748b); margin-top:6px; }
   /* the exited performance report (slides 3 and 4) */
+  .pf-rep-host{ scroll-margin-top:70px; }
   .pf-rep{ background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:14px; padding:20px 22px 16px; margin:0 0 30px; }
   .pf-rep-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; }
   .pf-eyebrow{ font-size:.7rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--pf-accent); }
@@ -161,27 +163,15 @@
     <iframe class="pf-frame" id="pfAuditFrame" title="Atchisons independent portfolio audit 2026" loading="lazy"></iframe>
   </section>
 
-  <!-- ─── EXITED POSITIONS: city picker ─── -->
+  <!-- ─── EXITED POSITIONS: both cities, then the buttons ─── -->
   <section class="pf-view" data-view="exited" hidden>
     <a class="pf-back" href="#">‹ Performance</a>
     <h1 class="pf-title">Exited positions</h1>
-    <p class="pf-sub">Properties our clients have sold. Choose a city.</p>
-    <div class="pf-cards" id="pfCityCards"></div>
-  </section>
-
-  <!-- ─── EXITED POSITIONS: one city ─── -->
-  <section class="pf-view" data-view="city" hidden>
-    <a class="pf-back" href="#exited">‹ Exited positions</a>
-    <h1 class="pf-title" id="pfCityTitle"></h1>
-    <p class="pf-sub" id="pfCitySub"></p>
-    <!-- 1. the exited performance report: everything slides 3 and 4 show (filled by script) -->
-    <div id="pfReportHost"></div>
+    <p class="pf-sub">How the properties our clients have sold performed, set against other investments.</p>
+    <!-- 1. each city's exited performance report: everything slides 3 and 4 show (filled by script) -->
+    <div id="pfReports"></div>
     <!-- 2. the underlying data (everyone), and the IRR Calculator (IRR access only) -->
-    <div class="pf-actions">
-      <a class="pf-btn primary" id="pfSheetLink" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>
-        <span id="pfSheetLabel"></span>
-      </a>
+    <div class="pf-actions" id="pfActions">
       <a class="pf-btn" id="pfIrrLink" href="https://tools.performanceproperty.com.au/tools/irr-calculator.html" target="_blank" rel="noopener" hidden>
         <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M12 16V7"/><path d="M16 16v-3"/></svg>
         Open the IRR Calculator
@@ -203,14 +193,12 @@
   var CITIES = {
     adelaide: {
       name: 'Adelaide',
-      blurb: 'Adelaide properties our clients have sold.',
       returnsKey: 'adelaide-returns-2026', returnsPage: 'https://tools.performanceproperty.com.au/client/adelaide-returns.html',
       sheetLabel: 'Adelaide total purchases & sales worksheet',
       sheet: 'https://docs.google.com/spreadsheets/d/1R_RAXWFvX8SOkje4nRDQtj0xnrs_zZ2yVxvrxhV98QM/edit'
     },
     brisbane: {
       name: 'Brisbane',
-      blurb: 'Brisbane properties our clients have sold.',
       returnsKey: 'brisbane-returns-2026', returnsPage: 'https://tools.performanceproperty.com.au/client/brisbane-returns.html',
       sheetLabel: 'Brisbane total purchases worksheet',
       sheet: 'https://docs.google.com/spreadsheets/d/19dDIj4KRI6ZGYMTLWrwQOC_oR6YlCwvTk9GfmDNOiEo/edit'
@@ -220,13 +208,15 @@
   var $ = function (id) { return document.getElementById(id); };
   var views = document.querySelectorAll('.pf-view');
 
-  /* city cards */
-  var PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-  $('pfCityCards').innerHTML = Object.keys(CITIES).map(function (k) {
-    var c = CITIES[k];
-    return '<a class="pf-card" href="#exited/' + k + '">' + PIN + '<h2>' + c.name + '</h2><p>' + c.blurb +
-      '</p><div class="go">Open ' + c.name + ' ›</div></a>';
+  /* one report host per city, in order, and each city's worksheet button ahead of the IRR Calculator */
+  var SHEET_ICON = '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>';
+  $('pfReports').innerHTML = Object.keys(CITIES).map(function (k) {
+    return '<div class="pf-rep-host" id="pfRep-' + k + '"></div>';
   }).join('');
+  $('pfActions').insertAdjacentHTML('afterbegin', Object.keys(CITIES).map(function (k) {
+    var c = CITIES[k];
+    return '<a class="pf-btn primary" href="' + c.sheet + '" target="_blank" rel="noopener">' + SHEET_ICON + '<span>' + c.sheetLabel + '</span></a>';
+  }).join(''));
 
   /* Who may see the IRR Calculator button. Fail CLOSED: until the
      allowed-tools state resolves (or for externals) the buttons stay hidden. */
@@ -241,7 +231,15 @@
   });
   function applyAccess() { $('pfIrrLink').hidden = !canSeeIrr(); }
 
-  var curCity = null;
+  var onExited = false, scrollCity = null;
+  /* #exited/<city>: scroll there once every report above has settled, or it lands short */
+  function settleScroll() {
+    if (!scrollCity) return;
+    var done = Object.keys(CITIES).every(function (k) { return reports[k] && reports[k].state !== 'loading'; });
+    if (!done) return;
+    $('pfRep-' + scrollCity).scrollIntoView();
+    scrollCity = null;
+  }
   function ok(n) { return n !== null && n !== undefined && isFinite(n); }
   function aud(n) { if (!ok(n)) return '—'; return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-AU', { maximumFractionDigits: 0 }); }
   /* ── the exited performance report: slides 3 and 4 of the Syndicates Launch Night
@@ -252,7 +250,7 @@
   /* the client page's palette, in benchmark order, so each investment keeps its colour */
   var PALETTE = ['#171B24', '#54A6DE', '#63666A', '#3E7967', '#FFA91F', '#233AE7', '#71B357', '#C445C4', '#E72347'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var reports = {}, reportChart = null;          /* slug → { state: loading|ok|error, p } */
+  var reports = {}, reportCharts = {};          /* slug → { state: loading|ok|error, p } · slug → echarts */
   function money(v) { return ok(v) ? (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-AU') : '—'; }
   function pct1(v, dp) { return ok(v) ? (v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(dp == null ? 1 : dp) + '%' : '—'; }
   /* a whole percentage without the .0 (90% loan, not 90.0%) */
@@ -276,11 +274,11 @@
         reports[slug] = { state: 'ok', p: r.data.payload };
       })
       .catch(function () { reports[slug] = { state: 'error' }; })
-      .then(function () { if (curCity === slug) renderReport(slug); });
+      .then(function () { if (onExited) { renderReport(slug); settleScroll(); } });
   }
   function renderReport(slug) {
-    var host = $('pfReportHost'), c = CITIES[slug], rp = reports[slug];
-    if (reportChart) { try { reportChart.dispose(); } catch (e) {} reportChart = null; }
+    var host = $('pfRep-' + slug), c = CITIES[slug], rp = reports[slug];
+    if (reportCharts[slug]) { try { reportCharts[slug].dispose(); } catch (e) {} delete reportCharts[slug]; }
     if (!rp || rp.state !== 'ok') {
       host.innerHTML = '<div class="pf-empty">' + (rp && rp.state === 'error'
         ? 'The ' + c.name + ' exited performance report could not be loaded. Refresh to try again.'
@@ -323,17 +321,17 @@
           cap(money(R.deposit), 'Total upfront cash', true) + '<span class="sep" aria-hidden="true"></span>' +
           cap(pctW(lvr) + ' loan', 'Bank lends ' + money(ok(price) ? price * lvr : null)) +
         '</div>' +
-        '<div class="pf-chart"><div id="pfDepositChart" role="img"></div></div>' +
+        '<div class="pf-chart"><div id="pfDepositChart-' + slug + '" role="img"></div></div>' +
         '<div class="pf-cap-line">Return a year on the same deposit, ' + esc(monthLabel(R.window && R.window.start)) + ' to ' +
           esc(monthLabel(R.window && R.window.end)) + ' · property with a ' + esc(pctW(lvr)) + ' loan, every investment with its income</div>' +
         '<div class="pf-rates">' + rates + '</div>' +
         '<p class="pf-asat">Each figure is the median of its own measure across the properties our clients have sold, so together they do not describe a single property.</p>' +
       '</section>';
-    depositChart(R, p, ordered);
+    depositChart(slug, R, p, ordered);
   }
   /* the client page's deposit chart: what the upfront cash grew to in each investment */
-  function depositChart(R, p, ordered) {
-    var el = $('pfDepositChart');
+  function depositChart(slug, R, p, ordered) {
+    var el = $('pfDepositChart-' + slug);
     var items = [];
     if (R.pp) items.push({ name: p.pp.label, value: R.pp.end, color: TEAL });
     ordered.forEach(function (r) { if (ok(r.end)) items.push({ name: r.label, value: r.end, color: r.color }); });
@@ -341,8 +339,8 @@
     if (!window.echarts) { el.parentNode.hidden = true; return; }
     var narrow = window.innerWidth < 760;
     var axis = function (v) { return '$' + (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'm' : Math.round(v / 1e3) + 'k'); };
-    reportChart = echarts.init(el, null, { renderer: 'svg' });
-    reportChart.setOption({
+    var chart = reportCharts[slug] = echarts.init(el, null, { renderer: 'svg' });
+    chart.setOption({
       animation: false,
       textStyle: { fontFamily: 'Montserrat, Arial, sans-serif', color: INK },
       grid: { left: 8, right: narrow ? 74 : 96, top: 22, bottom: 22, containLabel: true },
@@ -358,7 +356,7 @@
           data: [{ xAxis: R.deposit }] } : undefined }]
     });
   }
-  window.addEventListener('resize', function () { if (reportChart) reportChart.resize(); });
+  window.addEventListener('resize', function () { Object.keys(reportCharts).forEach(function (k) { reportCharts[k].resize(); }); });
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return '&#' + ch.charCodeAt(0) + ';'; }); }
   document.addEventListener('pp-allowed-tools-changed', applyAccess);
 
@@ -374,24 +372,17 @@
       var f = $('pfAuditFrame');
       if (!f.getAttribute('src')) f.setAttribute('src', AUDIT_URL);   /* load only when opened */
       $('pfAuditOpen').href = AUDIT_URL;
-      curCity = null;
+      onExited = false;
       show('rolling');
-    } else if (parts[0] === 'exited' && CITIES[parts[1]]) {
-      var c = CITIES[parts[1]];
-      $('pfCityTitle').textContent = 'Exited positions: ' + c.name;
-      $('pfCitySub').textContent = 'How the ' + c.name + ' properties our clients have sold performed, set against other investments.';
-      curCity = parts[1];
-      $('pfSheetLink').href = c.sheet;
-      $('pfSheetLabel').textContent = c.sheetLabel;
-      applyAccess();
-      show('city');
-      if (window.sb) loadReport(curCity);
-      renderReport(curCity);
     } else if (parts[0] === 'exited') {
-      curCity = null;
+      onExited = true;
       show('exited');
+      Object.keys(CITIES).forEach(function (k) { if (window.sb) loadReport(k); renderReport(k); });
+      /* #exited/<city> (older links): the same page, at that city's report */
+      scrollCity = CITIES[parts[1]] ? parts[1] : null;
+      settleScroll();
     } else {
-      curCity = null;
+      onExited = false;
       show('home');
     }
   }
@@ -400,7 +391,7 @@
 
   /* resolve once the profile is in (auth.js loads below); a cached state from the hub answers at once */
   window.addEventListener('load', function () {
-    if (curCity) { loadReport(curCity); renderReport(curCity); }
+    if (onExited) Object.keys(CITIES).forEach(function (k) { loadReport(k); renderReport(k); });
     applyAccess();
   });
 })();
