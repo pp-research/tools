@@ -38,78 +38,102 @@
   and a view can be linked to directly.
 -->
 <style>
+  /* Performance OS look (shared/os-theme.css): the shade tokens (--tx, --tx2, --mut,
+     --glass, --glass-2, --brd, --brd-soft, --field, --glass-hi, --shadow) follow
+     dark/light on their own, so nothing here is keyed to a theme. Panels are the
+     hub windows' glass, inner surfaces the kit's field fill, tiles the kit's tile
+     (teal edge, small caps label over the value), buttons the app bar's. */
   :root{ --pf-accent:#00A0B4; }
-  body{ background:transparent !important; font-family:'Montserrat',sans-serif; }
-  #pfApp{ max-width:1200px; margin:0 auto; padding:56px 22px 64px; }
+  body{ background:transparent !important; font-family:var(--ui,'Montserrat',sans-serif); color:var(--tx); }
+  #pfApp{ max-width:1180px; margin:0 auto; padding:clamp(16px,3vh,30px) clamp(12px,2.5vw,24px) 60px; }
 
-  .pf-title{ font-weight:800; font-size:1.5rem; margin:0 0 4px; color:var(--text,#0f172a); letter-spacing:-.01em; }
-  .pf-sub{ font-size:.85rem; color:var(--muted,#64748b); margin:0 0 22px; line-height:1.5; max-width:70ch; }
+  /* page head (the kit's .page-head) */
+  .pf-eyebrow{ font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--pf-accent); }
+  .pf-title{ font-size:clamp(22px,3.4vw,32px); font-weight:800; letter-spacing:-.02em; line-height:1.15; margin:2px 0 0; color:var(--tx); }
+  .pf-sub{ font-size:13.5px; color:var(--tx2); margin:4px 0 0; line-height:1.5; max-width:620px; }
+  .pf-pagehead{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px 20px; flex-wrap:wrap; margin:0 0 20px; }
 
-  .pf-back{ display:inline-flex; align-items:center; gap:6px; font-size:.78rem; font-weight:700; color:var(--muted,#64748b); border:1px solid var(--border,#cbd5e1); border-radius:8px; padding:7px 12px; background:var(--panel); cursor:pointer; font-family:'Montserrat',sans-serif; margin-bottom:16px; text-decoration:none; }
-  .pf-back:hover{ border-color:var(--pf-accent); color:var(--pf-accent); }
+  /* back link (the app bar's .ab-back) */
+  .pf-back{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--tx2); padding:7px 12px 7px 8px; border-radius:9px; margin:0 0 10px -8px; text-decoration:none; transition:.2s; }
+  .pf-back:hover{ background:var(--field); color:var(--tx); }
+  .pf-back svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
 
-  .pf-cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
-  .pf-card{ display:block; text-align:left; background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:16px; padding:24px; cursor:pointer; transition:border-color .16s, transform .16s, box-shadow .16s; font-family:'Montserrat',sans-serif; color:var(--text,#0f172a); text-decoration:none; }
-  .pf-card:hover, .pf-card:focus-visible{ border-color:var(--pf-accent); transform:translateY(-2px); box-shadow:0 10px 28px rgba(0,0,0,.10); outline:none; }
-  .pf-card svg{ width:30px; height:30px; fill:none; stroke:var(--pf-accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .pf-card h2{ font-size:1.15rem; font-weight:800; margin:12px 0 6px; }
-  .pf-card p{ font-size:.83rem; color:var(--muted,#64748b); line-height:1.5; margin:0 0 14px; }
-  .pf-card .go{ font-size:.8rem; font-weight:700; color:var(--pf-accent); }
+  /* buttons (the app bar's .ab-btn) */
+  .pf-btn{ display:inline-flex; align-items:center; gap:8px; font-family:inherit; font-size:12px; font-weight:700; padding:8px 13px; border-radius:9px; background:var(--field); color:var(--tx2); border:1px solid var(--brd-soft); cursor:pointer; text-decoration:none; white-space:nowrap; transition:.2s; }
+  .pf-btn:hover{ color:var(--tx); background:var(--glass-hi); border-color:var(--brd); }
+  .pf-btn.primary{ background:var(--a1,#00A0B4); border-color:transparent; color:#fff; }
+  .pf-btn.primary:hover{ filter:brightness(1.08); }
+  .pf-btn svg{ width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 
-  .pf-bar{ display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
-  .pf-bar .pf-sub{ margin:0; }
-  .pf-btn{ display:inline-flex; align-items:center; gap:7px; padding:10px 16px; border:1px solid var(--border,#cbd5e1); border-radius:8px; background:var(--panel); color:var(--text,#0f172a); font-family:'Montserrat',sans-serif; font-weight:700; font-size:.8rem; cursor:pointer; text-decoration:none; transition:border-color .16s, color .16s; }
-  .pf-btn:hover{ border-color:var(--pf-accent); color:var(--pf-accent); }
-  .pf-btn.primary{ background:var(--pf-accent); border-color:var(--pf-accent); color:#fff; }
-  .pf-btn.primary:hover{ filter:brightness(1.07); color:#fff; }
-  .pf-btn svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  /* glass panel (the hub windows / the kit's .panel) */
+  .pf-panel{ background:var(--glass); border:1px solid var(--brd); border-radius:18px; box-shadow:var(--shadow); }
 
-  .pf-frame{ width:100%; height:calc(100vh - 230px); min-height:520px; border:1px solid var(--border,#cbd5e1); border-radius:12px; background:#fff; display:block; }
+  /* home: one card per view, laid out like the hub windows' app rows */
+  .pf-cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+  .pf-card{ display:flex; align-items:flex-start; gap:16px; padding:20px; color:var(--tx); text-decoration:none; transition:transform .2s var(--ease,ease), border-color .2s, background .2s; }
+  .pf-card:hover, .pf-card:focus-visible{ transform:translateY(-2px); border-color:rgba(0,160,180,.45); outline:none; }
+  .pf-ic{ width:42px; height:42px; border-radius:12px; flex-shrink:0; display:grid; place-items:center; background:rgba(0,160,180,.15); border:1px solid rgba(0,160,180,.32); }
+  .pf-ic svg{ width:22px; height:22px; stroke:#00A0B4; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .pf-card h2{ font-size:16px; font-weight:800; letter-spacing:-.01em; margin:1px 0 4px; }
+  .pf-card p{ font-size:12.5px; color:var(--tx2); line-height:1.5; margin:0 0 10px; }
+  .pf-card .go{ font-size:11.5px; font-weight:700; letter-spacing:.04em; color:var(--pf-accent); }
 
+  /* rolling: the Atchisons page is its own white document */
+  .pf-frame{ width:100%; height:calc(100vh - 230px); min-height:520px; border:1px solid var(--brd); border-radius:18px; background:#fff; display:block; box-shadow:var(--shadow); }
 
-  .pf-asat{ font-size:.74rem; color:var(--muted,#64748b); margin:0 2px 26px; }
-  .pf-head{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:18px 0 8px; }
+  /* exited: one block per city — title + buttons, then the report panel */
+  .pf-city{ scroll-margin-top:calc(var(--appbar-h,52px) + 16px); }
+  .pf-city + .pf-city{ margin-top:30px; }
+  .pf-city-top{ display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin:0 0 12px; }
+  .pf-city-title{ display:flex; align-items:center; gap:12px; font-size:clamp(22px,2.8vw,28px); font-weight:800; letter-spacing:-.02em; line-height:1.15; margin:0; color:var(--tx); }
+  .pf-city-title .pf-ic{ width:34px; height:34px; border-radius:10px; }
+  .pf-city-title .pf-ic svg{ width:18px; height:18px; }
+  .pf-city-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .pf-rep{ padding:16px; }
+
+  /* the slide's five headline figures (the kit's .tile) */
+  .pf-head{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:0 0 12px; }
   @media (max-width:960px){ .pf-head{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media (max-width:560px){ .pf-head{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  .pf-head-card{ background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:10px; padding:14px 16px 13px; }
-  .pf-head-card .n{ font-size:clamp(1.3rem,2.2vw,1.65rem); font-weight:800; color:var(--text,#0f172a); line-height:1.15; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .pf-head-card .l{ font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted,#64748b); margin-top:6px; }
-  /* the exited performance report (slides 3 and 4) */
-  .pf-city{ scroll-margin-top:70px; }
-  .pf-city + .pf-city{ margin-top:14px; }
-  .pf-city-top{ display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin:0 0 12px; }
-  .pf-city-title{ font-size:clamp(1.6rem,3vw,2rem); font-weight:800; color:var(--text,#0f172a); margin:0; letter-spacing:-.015em; line-height:1.1; }
-  .pf-city-actions{ display:flex; gap:8px; flex-wrap:wrap; }
-  .pf-city-actions .pf-btn{ padding:8px 13px; font-size:.78rem; }
-  .pf-rep{ background:var(--panel); border:1px solid var(--border,#cbd5e1); border-radius:14px; padding:20px 22px 16px; margin:0 0 30px; }
-  .pf-rep .pf-head{ margin:0 0 12px; }
-  .pf-rep .pf-head-card{ background:var(--bg2, rgba(127,127,127,.07)); }
-  .pf-capital{ display:flex; align-items:center; gap:10px 22px; flex-wrap:wrap; border:1px solid var(--border,#cbd5e1); border-left:4px solid var(--pf-accent); border-radius:10px; padding:12px 18px; margin:0 0 12px; }
-  .pf-capital .t{ font-size:1rem; font-weight:800; color:var(--pf-accent); line-height:1.2; }
-  .pf-capital .n{ font-size:1.25rem; font-weight:800; color:var(--text,#0f172a); line-height:1.2; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pf-tile{ position:relative; overflow:hidden; padding:14px 16px 13px; border-radius:14px; background:var(--field); border:1px solid var(--brd-soft); }
+  .pf-tile::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--a1,#00A0B4); }
+  .pf-tile .k{ font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); }
+  .pf-tile .v{ font-size:clamp(19px,2vw,23px); font-weight:800; letter-spacing:-.01em; margin-top:5px; color:var(--tx); font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+  /* initial capital */
+  .pf-capital{ position:relative; overflow:hidden; display:flex; align-items:center; gap:10px 22px; flex-wrap:wrap; padding:12px 18px 12px 20px; margin:0 0 12px; border-radius:14px; background:var(--field); border:1px solid var(--brd-soft); }
+  .pf-capital::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--a1,#00A0B4); }
+  .pf-capital .t{ font-size:14px; font-weight:800; color:var(--pf-accent); line-height:1.2; }
+  .pf-capital .n{ font-size:18px; font-weight:800; color:var(--tx); line-height:1.2; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .pf-capital .n.acc{ color:var(--pf-accent); }
-  .pf-capital .l{ font-size:.64rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted,#64748b); margin-top:3px; }
-  .pf-capital .op{ font-size:1.2rem; color:var(--muted,#64748b); }
-  .pf-capital .sep{ width:1px; align-self:stretch; background:var(--border,#cbd5e1); }
-  .pf-chart{ background:#fff; border:1px solid var(--border,#cbd5e1); border-radius:12px; padding:8px 10px 4px; }
+  .pf-capital .l{ font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); margin-top:3px; }
+  .pf-capital .op{ font-size:18px; color:var(--mut); }
+  .pf-capital .sep{ width:1px; align-self:stretch; background:var(--brd); }
+
+  /* what the same deposit grew to (drawn in the shade's own ink, see depositChart) */
+  .pf-chart{ border-radius:14px; background:var(--field); border:1px solid var(--brd-soft); padding:8px 10px 4px; }
   .pf-chart > div{ height:300px; }
-  .pf-cap-line{ font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--pf-accent); margin:14px 0 6px; }
-  .pf-rates{ display:flex; flex-wrap:wrap; border:1px solid var(--border,#cbd5e1); border-radius:10px; padding:10px 6px; }
+
+  /* return a year on the same deposit */
+  .pf-cap-line{ font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin:16px 4px 8px; }
+  .pf-rates{ display:flex; flex-wrap:wrap; border-radius:14px; background:var(--field); border:1px solid var(--brd-soft); padding:10px 6px; }
   .pf-rate{ flex:1 1 140px; text-align:center; padding:4px 10px; }
-  .pf-rate + .pf-rate{ border-left:1px solid var(--border,#cbd5e1); }
-  .pf-rate .n{ font-size:1.05rem; font-weight:800; color:var(--text,#0f172a); white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .pf-rate .n small{ font-size:.66rem; font-weight:700; color:var(--muted,#64748b); }
-  .pf-rate .n i{ font-style:normal; color:var(--muted,#64748b); margin:0 5px; }
+  .pf-rate + .pf-rate{ border-left:1px solid var(--brd-soft); }
+  .pf-rate .n{ font-size:16px; font-weight:800; color:var(--tx); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .pf-rate .n small{ font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--mut); }
+  .pf-rate .n i{ font-style:normal; color:var(--mut); margin:0 5px; }
   .pf-rate.pp .n{ color:var(--pf-accent); }
-  .pf-rate .l{ font-size:.62rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted,#64748b); margin-top:3px; }
-  .pf-rep .pf-asat{ font-style:italic; margin:10px 2px 0; }
-  .pf-empty{ font-size:.82rem; color:var(--muted,#64748b); border:1px dashed var(--border,#cbd5e1); border-radius:12px; padding:16px 18px; margin:0 0 26px; line-height:1.5; }
-  .pf-test{ font-size:.76rem; color:var(--muted,#64748b); border:1px dashed var(--pf-accent); border-radius:10px; padding:10px 14px; margin:0 0 22px; display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; }
+  .pf-rate .l{ font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin-top:3px; }
+
+  .pf-asat{ font-size:11.5px; color:var(--mut); line-height:1.5; margin:12px 4px 0; }
+  .pf-empty{ font-size:13px; color:var(--tx2); border:1px dashed var(--brd); border-radius:14px; padding:16px 18px; line-height:1.5; }
+  .pf-test{ font-size:12px; color:var(--tx2); border:1px dashed rgba(0,160,180,.55); border-radius:14px; padding:10px 14px; margin:0 0 22px; display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; background:var(--field); }
   .pf-test strong{ color:var(--pf-accent); }
   .pf-test-sw{ display:inline-flex; gap:6px; align-items:center; margin-left:auto; }
-  .pf-test-sw button{ font:700 .72rem 'Montserrat',sans-serif; padding:6px 10px; border-radius:7px; border:1px solid var(--border,#cbd5e1); background:var(--panel); color:var(--text,#0f172a); cursor:pointer; }
-  .pf-test-sw button[aria-pressed="true"]{ background:var(--pf-accent); border-color:var(--pf-accent); color:#fff; }
+  .pf-test-sw button{ font:700 11.5px var(--ui,'Montserrat'),sans-serif; padding:6px 10px; border-radius:9px; border:1px solid var(--brd-soft); background:var(--field); color:var(--tx2); cursor:pointer; }
+  .pf-test-sw button[aria-pressed="true"]{ background:var(--a1,#00A0B4); border-color:transparent; color:#fff; }
   .pf-view[hidden], .pf-btn[hidden]{ display:none !important; }
+  .pf-view :focus-visible{ outline:2px solid var(--tx); outline-offset:2px; border-radius:9px; }
 </style>
 </head>
 <body>
@@ -129,29 +153,37 @@
 
   <!-- ─── HOME ─── -->
   <section class="pf-view" data-view="home">
-    <h1 class="pf-title">Performance</h1>
-    <p class="pf-sub">How our clients' properties have performed: the ones still held, and the ones they have sold.</p>
+    <div class="pf-pagehead"><div>
+      <div class="pf-eyebrow">Track record</div>
+      <h1 class="pf-title">Performance</h1>
+      <p class="pf-sub">How our clients' properties have performed: the ones still held, and the ones they have sold.</p>
+    </div></div>
     <div class="pf-cards">
-      <a class="pf-card" href="#rolling">
-        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
-        <h2>Rolling positions</h2>
-        <p>Properties our clients still hold, at their annual valuations. The Atchisons independent portfolio audit.</p>
-        <div class="go">Open rolling positions ›</div>
+      <a class="pf-card pf-panel" href="#rolling">
+        <span class="pf-ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span>
+        <div>
+          <h2>Rolling positions</h2>
+          <p>Properties our clients still hold, at their annual valuations. The Atchisons independent portfolio audit.</p>
+          <div class="go">Open rolling positions ›</div>
+        </div>
       </a>
-      <a class="pf-card" href="#exited">
-        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-        <h2>Exited positions</h2>
-        <p>Properties our clients have sold, by city: what they returned, set against other investments.</p>
-        <div class="go">Open exited positions ›</div>
+      <a class="pf-card pf-panel" href="#exited">
+        <span class="pf-ic"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>
+        <div>
+          <h2>Exited positions</h2>
+          <p>Properties our clients have sold in Adelaide and Brisbane: what they returned, set against other investments.</p>
+          <div class="go">Open exited positions ›</div>
+        </div>
       </a>
     </div>
   </section>
 
   <!-- ─── ROLLING POSITIONS ─── -->
   <section class="pf-view" data-view="rolling" hidden>
-    <a class="pf-back" href="#">‹ Performance</a>
-    <div class="pf-bar">
+    <a class="pf-back" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Performance</a>
+    <div class="pf-pagehead">
       <div>
+        <div class="pf-eyebrow">Performance</div>
         <h1 class="pf-title">Rolling positions</h1>
         <p class="pf-sub">Atchisons independent portfolio audit, 2026: annual valuations of the properties our clients still hold.</p>
       </div>
@@ -165,9 +197,12 @@
 
   <!-- ─── EXITED POSITIONS: both cities, then the buttons ─── -->
   <section class="pf-view" data-view="exited" hidden>
-    <a class="pf-back" href="#">‹ Performance</a>
-    <h1 class="pf-title">Exited positions</h1>
-    <p class="pf-sub">How the properties our clients have sold performed, set against other investments.</p>
+    <a class="pf-back" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Performance</a>
+    <div class="pf-pagehead"><div>
+      <div class="pf-eyebrow">Performance</div>
+      <h1 class="pf-title">Exited positions</h1>
+      <p class="pf-sub">How the properties our clients have sold performed, set against other investments.</p>
+    </div></div>
     <!-- each city: title + buttons, then its exited performance report (everything slides 3 and 4 show) -->
     <div id="pfReports"></div>
   </section>
@@ -207,12 +242,13 @@
   var ICON = {
     sheet: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
     irr: '<svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M12 16V7"/><path d="M16 16v-3"/></svg>',
-    report: '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>'
+    report: '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
+    pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
   };
   $('pfReports').innerHTML = Object.keys(CITIES).map(function (k) {
     var c = CITIES[k];
     return '<section class="pf-city" id="pfRep-' + k + '" aria-labelledby="pfCity-' + k + '">' +
-      '<div class="pf-city-top"><h2 class="pf-city-title" id="pfCity-' + k + '">' + c.name + '</h2>' +
+      '<div class="pf-city-top"><h2 class="pf-city-title" id="pfCity-' + k + '"><span class="pf-ic" aria-hidden="true">' + ICON.pin + '</span>' + c.name + '</h2>' +
         '<div class="pf-city-actions">' +
           '<a class="pf-btn" href="' + c.sheet + '" target="_blank" rel="noopener" title="' + c.sheetLabel + '">' + ICON.sheet + c.name + ' Worksheet</a>' +
           '<a class="pf-btn pf-irr" href="https://tools.performanceproperty.com.au/tools/irr-calculator.html" target="_blank" rel="noopener" hidden>' + ICON.irr + 'IRR Calculator</a>' +
@@ -250,7 +286,15 @@
      deck (her call, 10 Dec 2026: "show everything the slide shows"). Drawn from the
      client returns page's published data with that page's own maths, and worded and
      rounded the way the client page and the slides are. ── */
-  var TEAL = '#00A0B4', INK = '#171B24', MUT = '#63666A', LINE = '#D9D9D6';
+  var TEAL = '#00A0B4';
+  /* The chart's ink comes from the shade in force (--tx, --mut, --brd), so it reads on
+     the dark glass and on the light one alike; the brand Dark Teal series (#171B24,
+     first in the client page's palette) takes the second ink (--tx2), or it would vanish in dark. */
+  function shadeInk() {
+    var cs = getComputedStyle(document.body);
+    var v = function (n, d) { return (cs.getPropertyValue(n) || '').trim() || d; };
+    return { ink: v('--tx', '#171B24'), ink2: v('--tx2', '#3F4650'), mut: v('--mut', '#63666A'), line: v('--brd', '#D9D9D6') };
+  }
   /* the client page's palette, in benchmark order, so each investment keeps its colour */
   var PALETTE = ['#171B24', '#54A6DE', '#63666A', '#3E7967', '#FFA91F', '#233AE7', '#71B357', '#C445C4', '#E72347'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -297,7 +341,7 @@
     var dep = ok(price) ? price * depPct : null;
     var costs = ok(R.deposit) && ok(dep) ? R.deposit - dep : null;
     var costsPct = ok(pp.depositPct) ? pp.depositPct - depPct : null;
-    var card = function (value, label) { return '<div class="pf-head-card"><div class="n">' + esc(value) + '</div><div class="l">' + esc(label) + '</div></div>'; };
+    var card = function (value, label) { return '<div class="pf-tile"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + '</div></div>'; };
     var cap = function (value, label, acc) { return '<div><div class="n' + (acc ? ' acc' : '') + '">' + esc(value) + '</div><div class="l">' + esc(label) + '</div></div>'; };
     var rate = function (html, label, cls) { return '<div class="pf-rate' + (cls ? ' ' + cls : '') + '"><div class="n">' + html + '</div><div class="l">' + esc(label) + '</div></div>'; };
     var rates = rate(esc(pct1(pp.medianCagr)) + ' <small>CAGR</small>', 'Performance Property', 'pp') +
@@ -307,7 +351,7 @@
           : esc(ok(r.pa) ? pct1(r.pa) + ' p.a.' : '—'), r.label);
       }).join('');
     host.innerHTML =
-      '<section class="pf-rep" aria-label="Exited performance report: ' + esc(c.name) + '">' +
+      '<section class="pf-rep pf-panel" aria-label="Exited performance report: ' + esc(c.name) + '">' +
         '<div class="pf-head">' +
           card(money(price), 'Median entry price') +
           card(money(pp.medianSalePrice), 'Median exit price') +
@@ -339,6 +383,8 @@
     el.setAttribute('aria-label', 'What the upfront cash grew to: ' + items.map(function (i) { return i.name + ' ' + money(i.value); }).join('; '));
     if (!window.echarts) { el.parentNode.hidden = true; return; }
     var narrow = window.innerWidth < 760;
+    var sh = shadeInk(), INK = sh.ink, MUT = sh.mut, LINE = sh.line;
+    items.forEach(function (i) { if (String(i.color).toUpperCase() === '#171B24') i.color = sh.ink2; });
     var axis = function (v) { return '$' + (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'm' : Math.round(v / 1e3) + 'k'); };
     var chart = reportCharts[slug] = echarts.init(el, null, { renderer: 'svg' });
     chart.setOption({
@@ -358,6 +404,10 @@
     });
   }
   window.addEventListener('resize', function () { Object.keys(reportCharts).forEach(function (k) { reportCharts[k].resize(); }); });
+  /* dark ⇄ light (os-chrome.js sets html[data-shade]): redraw so the chart takes the new ink */
+  new MutationObserver(function () {
+    if (onExited) Object.keys(CITIES).forEach(function (k) { if (reports[k] && reports[k].state === 'ok') renderReport(k); });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-shade'] });
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return '&#' + ch.charCodeAt(0) + ';'; }); }
   document.addEventListener('pp-allowed-tools-changed', applyAccess);
 
