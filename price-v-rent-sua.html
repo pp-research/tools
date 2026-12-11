@@ -2022,7 +2022,7 @@ function renderPVRScan(){
   box.innerHTML='<div class="pvr-shead"><h4 class="pvr-wsub">Every area: gross yield now against 2010</h4><div class="pvr-chips pvr-sseg" role="group" aria-label="Houses or units">'+
       ['house','unit'].map(s=>'<button type="button" data-s="'+s+'" aria-pressed="'+(s===seg)+'">'+(s==='house'?'Houses':'Units')+'</button>').join('')+'</div></div>'+
     '<p class="pvr-ylede">Of the <b>'+n+' areas</b> with '+segW+' yields for both years, <b>'+hiN+'</b> are higher than in 2010 and <b>'+(n-hiN)+'</b> lower; the middle area moved '+pts(med)+'.'+
-      (bm?' All urban areas together: '+pc(bm.a)+' to '+pc(bm.z)+'.':'')+' Most yields fell because prices outran rents.</p>'+
+      (bm?' All urban areas together: '+pc(bm.a)+' to '+pc(bm.z)+'.':'')+(hiN*2<n?' Most yields fell because prices outran rents.':' Most yields rose because rents outran prices.')+'</p>'+
     '<div class="pvr-sgrid">'+
       col('Rose most','Rent grew faster than price.',rows.slice().sort((a,b)=>b.chg-a.chg),false)+
       col('Fell most','Price grew faster than rent.',rows.slice().sort((a,b)=>a.chg-b.chg),false)+
