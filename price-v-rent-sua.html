@@ -1987,11 +1987,11 @@ function pvrLongRun(l,seg){
   for(let i=1;i<=n;i++){ if(yr(i)<2000||!ps[i]||!ps[i-1]) continue; const c=ps[i]/ps[i-1]-1; if(!jb||c>jb.c) jb={c,y:yr(i)}; }
   const ep=((EPIS[l]&&EPIS[l][seg])||[]).filter(e=>e.s>=2000).sort((a,c)=>c.d-a.d)[0];
   const ys=[]; for(let i=0;i<=n;i++) if(ps[i]&&rs[i]) ys.push({y:yr(i),v:rs[i]*52/ps[i]*100});
-  let s='Price went from '+k$(ps[i0])+' in '+yr(i0)+' to '+k$(ps[n])+' now'+(jb?', with the biggest one-year jump (+'+Math.round(jb.c*100)+'%) in '+jb.y:'')+'. ';
+  let s='<b>Price</b> '+k$(ps[i0])+' ('+yr(i0)+') &rarr; '+k$(ps[n])+(jb?'; biggest jump +'+Math.round(jb.c*100)+'% ('+jb.y+')':'')+'. ';
   if(ep){ const pk=ps[ep.s-b], tr=ep.ty!=null?ps[ep.ty-b]:null;
-    s+='Its longest stall ran '+ep.d+' years from the '+ep.s+' peak ('+k$(pk)+')'+(tr?', down '+Math.abs(ep.dd).toFixed(0)+'% at the '+ep.ty+' low ('+k$(tr)+')':'')+(ep.open?'; price is still below that peak. ':', until price passed it in '+ep.e+'. '); }
+    s+='<b>Longest stall</b> '+ep.d+' years from the '+ep.s+' peak ('+k$(pk)+')'+(tr?', &minus;'+Math.abs(ep.dd).toFixed(0)+'% at the '+ep.ty+' low':'')+(ep.open?', still below it. ':', passed in '+ep.e+'. '); }
   if(ys.length>1){ const lo=ys.reduce((a,c)=>c.v<a.v?c:a), hi=ys.reduce((a,c)=>c.v>a.v?c:a), ri=rs.findIndex(v=>v);
-    s+='Rent went from $'+Math.round(rs[ri])+'/wk in '+yr(ri)+' to $'+Math.round(rs[n]).toLocaleString('en-AU')+'/wk. Gross yield since then: lowest '+lo.v.toFixed(1)+'% ('+lo.y+'), highest '+hi.v.toFixed(1)+'% ('+hi.y+'), '+ys[ys.length-1].v.toFixed(1)+'% now.'; }
+    s+='<b>Rent</b> $'+Math.round(rs[ri])+'/wk ('+yr(ri)+') &rarr; $'+Math.round(rs[n]).toLocaleString('en-AU')+'/wk. <b>Yield</b> '+lo.v.toFixed(1)+'% low ('+lo.y+'), '+hi.v.toFixed(1)+'% high ('+hi.y+'), '+ys[ys.length-1].v.toFixed(1)+'% now.'; }
   return s;
 }
 // every area: gross yield now against 2010 (Shaene 11 Dec 2026)
@@ -2048,13 +2048,11 @@ function renderPVRWatch(){
   const src=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
   const R=[
     {l:'Broome', long:pvrLongRun('Broome','house'), rows:[['Houses','Broome','house',GROWTH_CY-5],['Units','Broome','unit','peak']],
-     read:'Rents are running ahead of rising prices. House prices are at a new high, so Broome has no peak to measure from and is missing from the six above, but its houses sit in the rising-and-high box over every fixed span (3 to 15 years).',
-     notes:['Rental vacancy 0.6% in June 2026 ('+src('https://www.prd.com.au/broome/research-hub/article/broome-market-update-2nd-half-2026/','PRD')+').',
-            'Local leaders blame government worker housing leasing in the private market ('+src('https://www.broomead.com.au/news/broome-advertiser/broome-leaders-call-for-action-on-housing-shortage-as-high-rent-prices-force-locals-out-c-17335362','Broome Advertiser')+').',
-            'Signs of a ceiling: PRD has rents &minus;2.1% over the year to Q2 2026, at $1,175/wk.',
-            '<b>Horizontal Falls:</b> boat rides through the falls are being phased out. Other operators stop at the end of 2026 and the last licence ends in March 2028; boats and planes can still visit the waters and airspace around them ('+src('https://www.wa.gov.au/government/media-statements/Cook-Labor-Government/New-tourism-experiences-to-be-developed-for-Horizontal-Falls--20240315','WA Government')+'). A question for visitor numbers and tour jobs; no evidence yet of an effect on population.',
-            'Context: house prices peaked in 2010, the year the state pressed ahead with James Price Point, north of Broome, as the site for the Browse LNG gas hub ('+src('https://www.wa.gov.au/government/media-statements/Barnett%20Liberal%20National%20Government/James-Price-Point-decision-brings-social-and-economic-benefits-closer-20100209','WA Government, Feb 2010')+'). Woodside dropped the onshore plan in April 2013 ('+src('https://www.edo.org.au/2013/08/09/james-price-point-lng-terminal-win/','EDO')+'), for commercial reasons ('+src('https://theconversation.com/without-james-price-point-what-now-for-browse-basin-gas-13496','The Conversation')+'), and prices slid to the 2019 low. The 2007 jump came earlier, in the resources boom, before the site was chosen. Early-1990s prices rest on few sales, so the dips then are not reliable.',
-            'Unit prices halved in one year (2015), more likely a change in what sold than a real fall. Read the unit trend, not single years.']},
+     read:'Rents are outrunning rising prices. Prices are at a new high, so Broome has no peak to measure from and isn&rsquo;t in the list above, but its houses are rising and high over every span from 3 to 15 years.',
+     notes:['<b>Tight market:</b> vacancy 0.6% in June 2026 ('+src('https://www.prd.com.au/broome/research-hub/article/broome-market-update-2nd-half-2026/','PRD')+'); local leaders blame government staff housing leased in the private market ('+src('https://www.broomead.com.au/news/broome-advertiser/broome-leaders-call-for-action-on-housing-shortage-as-high-rent-prices-force-locals-out-c-17335362','Broome Advertiser')+'). PRD sees rents easing: &minus;2.1% over the year, to $1,175/wk.',
+            '<b>Horizontal Falls:</b> boat rides through the falls end by March 2028 ('+src('https://www.wa.gov.au/government/media-statements/Cook-Labor-Government/New-tourism-experiences-to-be-developed-for-Horizontal-Falls--20240315','WA Government')+'); no sign yet of an effect on population.',
+            '<b>History:</b> prices peaked in 2010 as the James Price Point gas hub went ahead ('+src('https://www.wa.gov.au/government/media-statements/Barnett%20Liberal%20National%20Government/James-Price-Point-decision-brings-social-and-economic-benefits-closer-20100209','WA Government')+'), then slid to a 2019 low after Woodside dropped it in April 2013 ('+src('https://www.edo.org.au/2013/08/09/james-price-point-lng-terminal-win/','EDO')+', '+src('https://theconversation.com/without-james-price-point-what-now-for-browse-basin-gas-13496','The Conversation')+').',
+            '<b>Read with care:</b> early-1990s prices and unit prices (halved in 2015) rest on few sales.']},
     {l:'Mount Isa', rows:[['Houses','Mount Isa','house','peak'],['Units','Mount Isa','unit','peak']],
      read:'The yield rose because prices fell further than rents, and both are below their peak-year levels. A weak market, not rising income.',
      notes:['Glencore&rsquo;s underground copper mines closed in July 2025 ('+src('https://www.glencore.com.au/media-and-insights/news/community-update-on-mount-isa-mines','Glencore')+').',
