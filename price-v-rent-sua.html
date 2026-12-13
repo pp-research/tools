@@ -2074,13 +2074,6 @@ function renderPVRWatch(){
     R.map(x=>'<article class="pvr-wbox"><h4>'+nm(x.l)+' <em>'+(REGIONS[x.l]?REGIONS[x.l].st:'')+'</em></h4>'+tbl(x.rows.map(a=>row(...a)))+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+'</p></div>':'')+
       '<p class="pvr-wread">'+x.read+'</p><ul class="pvr-wnotes">'+x.notes.map(t=>'<li>'+t+'</li>').join('')+'</ul></article>').join('')+'</div>'+
     '<section class="pvr-scan" id="pvrScan" aria-label="Every area: yield now against 2010"></section>'+
-    '<div class="pvr-wfoot"><div><h4>Data reliability</h4><ul class="pvr-wnotes">'+
-      '<li>All three are a single council each, so the figures cover the whole council, outlying communities included.</li>'+
-      '<li>House sales of 300+ a year are enough; areas under '+META.rules.thinSales+' sales are marked thin and left out of the boxes.</li>'+
-      '<li>Rents here are Cotality median asking rents. Domain, REIWA and PRD measure differently but agree on the level (about $1,200/wk in Broome, $650/wk in Alice Springs).</li></ul></div>'+
-    '<div><h4>Follow-ups from the meeting</h4><ul class="pvr-wtodo">'+
-      [['High','Broome, Mount Isa and Alice Springs first'],['Medium','The other areas rising from a high base'],['Medium','What is driving each yield move'],['Medium','How reliable the price and rent data is in small regional markets'],['Medium','Horizontal Falls changes and Broome&rsquo;s population and market']]
-      .map(a=>'<li><span class="pr '+a[0].toLowerCase()+'">'+a[0]+'</span>'+a[1]+'</li>').join('')+'</ul></div></div>'+
     '<p class="pvr-mapnote">Click an area to see its price and rent below. Figures update with the data; the notes are as at 8 Dec 2026.</p>';
   box.innerHTML=h; renderPVRScan();
   box.querySelectorAll('.pvr-wgo').forEach(b=>b.onclick=()=>pvrGo(b.dataset.l));
