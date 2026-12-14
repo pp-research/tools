@@ -2129,12 +2129,10 @@ function renderPVRWatch(){
             '<b>Read with care:</b> unit prices are noisy (they halved in 2015).']},
     {l:'Mount Isa', rows:[['Houses','Mount Isa','house','peak'],['Units','Mount Isa','unit','peak']],
      read:'The yield rose because prices fell further than rents, and both are below their peak-year levels. A weak market, not rising income.',
-     notes:['Units: the record only starts in '+((GROWTH['Mount Isa']&&GROWTH['Mount Isa'].unit)?(GROWTH['Mount Isa'].unit.y0+PVRD['Mount Isa'].unit.o):2021)+' and sales are close to the '+META.rules.thinSales+'-a-year cut-off. Treat them as weak.']},
+     notes:[]},
     {l:'Alice Springs', rows:[['Houses','Alice Springs','house','peak'],['Units','Alice Springs','unit','peak']],
      read:'Prices drifting down while rents rise.',
-     notes:['Rental vacancy 1.4%; limited land and high building costs blamed for short supply ('+src('https://www.abc.net.au/news/2026-10-31/interstate-investors-buying-houses-in-alice-springs/107308258','ABC, Oct 2026')+').',
-            'Interstate investors are buying for the yield (same report).',
-            'Population grew 1.3% in 2024&ndash;25, after earlier falls ('+src('https://nteconomy.nt.gov.au/housing','NT Economy')+' / ABS).']}];
+     notes:[]}];
   let h='<div class="pvr-cardhead"><h3>Regional yield watch</h3><span class="pvr-hint">Research notes, 8 Dec 2026 &middot; figures to '+META.mon+'</span></div>'+
     '<p class="pvr-ylede">Houses where the yield is <b>rising and already high</b> since each area&rsquo;s last price peak ('+pc(mid)+' or more now): <b>'+six.length+' areas</b>'+
     (twins.length?', but '+twins.map(a=>a.map(pvrNm).join(' and ')).join('; ')+' use the same council&rsquo;s figures, so this is <b>'+markets+' markets</b>':'')+'.</p>'+
@@ -2150,8 +2148,8 @@ function renderPVRWatch(){
           let t='<tr class="mk'+(extra?' ex':'')+'"><th scope="row">'+g.map(q=>'<button type="button" class="pvr-wgo" data-l="'+q+'">'+pvrNm(q)+'</button>').join(' / ')+' <em>'+(REGIONS[l]?REGIONS[l].st:'')+'</em>'+
             (pri?' <span class="pri">Priority</span>':'')+'<span>Houses'+(g.length>1?' &middot; same council&rsquo;s figures':'')+(extra?' &middot; not in the list: no past peak to measure from':'')+'</span></th>'+cells(hs,GH)+'</tr>';
           if(us) t+='<tr class="un"><th scope="row">Units</th>'+cells(us,GU)+'</tr>';
-          if(pri&&x) t+='<tr class="nt"><td colspan="7">'+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+
-            '<ul class="pvr-wnotes">'+x.notes.map(q=>'<li>'+q+'</li>').join('')+'</ul></td></tr>';
+          if(pri&&x&&(x.long||x.notes.length)) t+='<tr class="nt"><td colspan="7">'+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+
+            (x.notes.length?'<ul class="pvr-wnotes">'+x.notes.map(q=>'<li>'+q+'</li>').join('')+'</ul>':'')+'</td></tr>';
           return t; };
         return Object.values(dup).map(g=>one(g,false)).join('')+PRI.filter(l=>!in6.has(l)).map(l=>one([l],true)).join(''); })()+'</tbody></table></div>'+
     '<div class="pvr-wcav"><h4>Data caveats</h4><ul class="pvr-wnotes">'+
