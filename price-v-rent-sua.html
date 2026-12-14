@@ -1053,6 +1053,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pvrWatch .pvr-wlong{background:var(--bg-1,transparent);border-left:3px solid var(--teal);padding:8px 12px;border-radius:6px}
 #pvrWatch .pvr-wlong h5{margin:0 0 4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint)}
 #pvrWatch .pvr-wlong p{margin:0;font-size:12.5px;line-height:1.55;color:var(--text)}
+#pvrWatch .pvr-wlong a{color:var(--text);text-decoration-color:var(--teal)}
 /* every area against 2010 (11 Dec 2026) */
 #pvrWatch .pvr-scan{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:14px}
 #pvrWatch .pvr-shead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -2105,12 +2106,10 @@ function renderPVRWatch(){
   const tbl=rows=>'<table class="pvr-wt"><thead><tr><th></th><th>Yield now</th><th>Price</th><th>Rent</th><th title="Sales in the last 12 months">Sales</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
   const src=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
   const R=[
-    {l:'Broome', long:pvrLongRun('Broome','house'), rows:[['Houses','Broome','house',GROWTH_CY-5],['Units','Broome','unit','peak']],
+    {l:'Broome', long:pvrLongRun('Broome','house'), longWhy:'<b>Why:</b> the 2010 peak came as the James Price Point gas hub went ahead ('+src('https://www.wa.gov.au/government/media-statements/Barnett%20Liberal%20National%20Government/James-Price-Point-decision-brings-social-and-economic-benefits-closer-20100209','WA Government')+'); the stall followed Woodside dropping it in 2013 ('+src('https://www.edo.org.au/2013/08/09/james-price-point-lng-terminal-win/','EDO')+', '+src('https://theconversation.com/without-james-price-point-what-now-for-browse-basin-gas-13496','The Conversation')+').', rows:[['Houses','Broome','house',GROWTH_CY-5],['Units','Broome','unit','peak']],
      read:'Rents are outrunning rising prices. Prices are at a new high, so Broome has no peak to measure from and isn&rsquo;t in the list above, but its houses are rising and high over every span from 3 to 15 years.',
      notes:['<b>Tight market:</b> vacancy 0.6% in June 2026 ('+src('https://www.prd.com.au/broome/research-hub/article/broome-market-update-2nd-half-2026/','PRD')+'); local leaders blame government staff housing leased in the private market ('+src('https://www.broomead.com.au/news/broome-advertiser/broome-leaders-call-for-action-on-housing-shortage-as-high-rent-prices-force-locals-out-c-17335362','Broome Advertiser')+'). PRD sees rents easing: &minus;2.1% over the year, to $1,175/wk.',
-            '<b>Horizontal Falls:</b> boat rides through the falls end by March 2028 ('+src('https://www.wa.gov.au/government/media-statements/Cook-Labor-Government/New-tourism-experiences-to-be-developed-for-Horizontal-Falls--20240315','WA Government')+'); no sign yet of an effect on population.',
-            '<b>History:</b> prices peaked in 2010 as the James Price Point gas hub went ahead ('+src('https://www.wa.gov.au/government/media-statements/Barnett%20Liberal%20National%20Government/James-Price-Point-decision-brings-social-and-economic-benefits-closer-20100209','WA Government')+'), then slid to a 2019 low after Woodside dropped it in April 2013 ('+src('https://www.edo.org.au/2013/08/09/james-price-point-lng-terminal-win/','EDO')+', '+src('https://theconversation.com/without-james-price-point-what-now-for-browse-basin-gas-13496','The Conversation')+').',
-            '<b>Read with care:</b> early-1990s prices and unit prices (halved in 2015) rest on few sales.']},
+            '<b>Read with care:</b> unit prices are noisy (they halved in 2015).']},
     {l:'Mount Isa', rows:[['Houses','Mount Isa','house','peak'],['Units','Mount Isa','unit','peak']],
      read:'The yield rose because prices fell further than rents, and both are below their peak-year levels. A weak market, not rising income.',
      notes:['Glencore&rsquo;s underground copper mines closed in July 2025 ('+src('https://www.glencore.com.au/media-and-insights/news/community-update-on-mount-isa-mines','Glencore')+').',
@@ -2127,7 +2126,7 @@ function renderPVRWatch(){
     (twins.length?', but '+twins.map(a=>a.map(pvrNm).join(' and ')).join('; ')+' use the same council&rsquo;s figures, so this is <b>'+markets+' markets</b>':'')+'.</p>'+
     '<div class="pvr-wsix">'+six.map(r=>'<button type="button" class="pvr-wgo" data-l="'+r.l+'"><b>'+pvrNm(r.l)+'</b> <em>'+(REGIONS[r.l]?REGIONS[r.l].st:'')+'</em> '+pc(r.y1)+' <span class="up">'+pts(r.chg)+'</span></button>').join('')+'</div>'+
     '<h4 class="pvr-wsub">Priority: Broome, Mount Isa and Alice Springs</h4><div class="pvr-wgrid">'+
-    R.map(x=>'<article class="pvr-wbox"><h4>'+nm(x.l)+' <em>'+(REGIONS[x.l]?REGIONS[x.l].st:'')+'</em></h4>'+tbl(x.rows.map(a=>row(...a)))+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+'</p></div>':'')+
+    R.map(x=>'<article class="pvr-wbox"><h4>'+nm(x.l)+' <em>'+(REGIONS[x.l]?REGIONS[x.l].st:'')+'</em></h4>'+tbl(x.rows.map(a=>row(...a)))+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+
       '<p class="pvr-wread">'+x.read+'</p><ul class="pvr-wnotes">'+x.notes.map(t=>'<li>'+t+'</li>').join('')+'</ul></article>').join('')+'</div>'+
     '<section class="pvr-scan" id="pvrScan" aria-label="Every area: yield now against 2010"></section>'+
     '<section class="pvr-scan pvr-rank" id="pvrRank" aria-label="Every area ranked: yield and growth"></section>'+
