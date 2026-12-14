@@ -1068,6 +1068,19 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pvrWatch .pvr-scol li .nm i{flex-basis:100%;font-style:normal;font-size:11px;color:var(--text-faint)}
 #pvrWatch .pvr-scol li .fg{display:flex;justify-content:space-between;gap:8px;margin-top:2px;color:var(--text-dim)}
 #pvrWatch .pvr-scol li small{display:block;font-size:11px;color:var(--text-faint);margin-top:1px}
+/* every area ranked (14 Dec 2026) */
+#pvrWatch .pvr-rwrap{max-height:540px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+#pvrWatch .pvr-rt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+#pvrWatch .pvr-rt th,#pvrWatch .pvr-rt td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+#pvrWatch .pvr-rt thead th{position:sticky;top:0;z-index:1;background:var(--surface);font-size:11.5px;color:var(--text-faint);vertical-align:bottom}
+#pvrWatch .pvr-rt thead th.nm,#pvrWatch .pvr-rt th[scope=row]{text-align:left}
+#pvrWatch .pvr-rt th[scope=row]{font-weight:500;white-space:normal;min-width:180px}
+#pvrWatch .pvr-rt th[scope=row] i{display:block;font-style:normal;font-size:11px;color:var(--text-faint)}
+#pvrWatch .pvr-rt .rk{color:var(--text-faint);width:28px;text-align:right}
+#pvrWatch .pvr-rt tr.bm td,#pvrWatch .pvr-rt tr.bm th{background:var(--bg-1,transparent);border-bottom:2px solid var(--border)}
+#pvrWatch .pvr-rt tbody tr:hover td,#pvrWatch .pvr-rt tbody tr:hover th{background:rgba(0,160,180,.06)}
+#pvrWatch .pvr-rs{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;white-space:normal}
+#pvrWatch .pvr-rt th[aria-sort=ascending] .pvr-rs,#pvrWatch .pvr-rt th[aria-sort=descending] .pvr-rs{color:var(--teal)}
 /* gross yield line under the gap chart (8 Dec 2026) */
 #pvrIdx .pvr-yline{margin-top:4px;padding-top:10px;border-top:1px solid var(--border)}
 </style></head>
@@ -2031,6 +2044,39 @@ function renderPVRScan(){
   box.querySelectorAll('.pvr-wgo').forEach(b=>b.onclick=()=>pvrGo(b.dataset.l));
   box.querySelectorAll('.pvr-sseg button').forEach(b=>b.onclick=()=>{ PVRSCANSEG=b.dataset.s; renderPVRScan(); });
 }
+// every area ranked on yield and growth, sortable (Shaene 14 Dec 2026)
+let PVRRANK={seg:'house',key:'y',dir:-1};
+function pvrRankRows(seg){
+  const CY=GROWTH_CY, ck=l=>(REGIONS[l]&&!REGIONS[l].cap)?JSON.stringify(REGIONS[l].councils||[]):l, seen={}, rows=[];
+  const one=l=>{ const d=PVRD[l]&&PVRD[l][seg], g=GROWTH[l]&&GROWTH[l][seg]; if(!d||!g) return null;
+    const b=g.y0+d.o, at=(a,y)=>{ const k=y-b; return k>=0&&k<a.length?a[k]:null; },
+      cg=(a,yy)=>{ const v0=at(a,yy), v1=at(a,CY); return v0&&v1?(Math.pow(v1/v0,1/(CY-yy))-1)*100:null; };
+    const p=at(d.p,CY), r=at(d.r,CY); if(!(p&&r)) return null;
+    const y=r*52/p*100, p5=cg(d.p,CY-5);
+    return {l,tw:[],y,p5,p10:cg(d.p,CY-10),r5:cg(d.r,CY-5),tot:p5==null?null:y+p5,sales:g.sales}; };
+  Object.keys(PVRD).forEach(l=>{ if(l===META.bench) return; const g=GROWTH[l]&&GROWTH[l][seg]; if(!g||g.thin) return;
+    const k=ck(l); if(seen[k]){ seen[k].tw.push(l); return; } const r=one(l); if(r){ seen[k]=r; rows.push(r); } });
+  return {rows,bm:one(META.bench)}; }
+function renderPVRRank(){
+  const box=document.getElementById('pvrRank'); if(!box) return;
+  const st=PVRRANK, k=st.key, {rows,bm}=pvrRankRows(st.seg);
+  rows.sort((a,b)=>{ if(k==='l') return st.dir*pvrNm(a.l).localeCompare(pvrNm(b.l)); const x=a[k], y=b[k];
+    if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return st.dir*(x-y); });
+  const COLS=[['l','Area'],['y','Yield now'],['p5','Price, 5 yrs'],['p10','Price, 10 yrs'],['r5','Rent, 5 yrs'],['tot','Yield + 5-yr price growth'],['sales','Sales, 12 mths']];
+  const pc=v=>v==null?'&ndash;':v.toFixed(1)+'%', gr=v=>v==null?'<td>&ndash;</td>':'<td class="'+(v<0?'dn':'')+'">'+(v>0?'+':v<0?'&minus;':'')+Math.abs(v).toFixed(1)+'%</td>';
+  const tr=(r,i)=>'<tr'+(i==null?' class="bm"':'')+'><td class="rk">'+(i==null?'':i+1)+'</td><th scope="row">'+(i==null?'<b>'+pvrNm(r.l)+'</b>':'<button type="button" class="pvr-wgo" data-l="'+r.l+'"><b>'+pvrNm(r.l)+'</b></button>')+
+    ' <em>'+(REGIONS[r.l]?REGIONS[r.l].st:'')+'</em>'+(r.tw.length?'<i>same figures as '+r.tw.map(pvrNm).join(', ')+'</i>':'')+'</th>'+
+    '<td><b>'+pc(r.y)+'</b></td>'+gr(r.p5)+gr(r.p10)+gr(r.r5)+'<td>'+pc(r.tot)+'</td><td>'+(i==null?'':r.sales.toLocaleString('en-AU'))+'</td></tr>';
+  box.innerHTML='<div class="pvr-shead"><h4 class="pvr-wsub">Every area ranked: yield and growth</h4><div class="pvr-chips pvr-rseg" role="group" aria-label="Houses or units">'+
+      ['house','unit'].map(s=>'<button type="button" data-s="'+s+'" aria-pressed="'+(s===st.seg)+'">'+(s==='house'?'Houses':'Units')+'</button>').join('')+'</div></div>'+
+    '<p class="pvr-ylede">'+rows.length+' areas. Click a column heading to sort. Growth is a yearly average to '+META.mon+'; yield + 5-year price growth is a rough gross return, before costs, vacancy and tax.</p>'+
+    '<div class="pvr-rwrap"><table class="pvr-rt"><thead><tr><th class="rk">#</th>'+COLS.map(c=>'<th'+(c[0]==='l'?' class="nm"':'')+' aria-sort="'+(c[0]===k?(st.dir<0?'descending':'ascending'):'none')+'"><button type="button" class="pvr-rs" data-k="'+c[0]+'">'+c[1]+(c[0]===k?(st.dir<0?' &darr;':' &uarr;'):'')+'</button></th>').join('')+'</tr></thead>'+
+    '<tbody>'+(bm?tr(bm,null):'')+rows.map((r,i)=>tr(r,i)).join('')+'</tbody></table></div>'+
+    '<p class="pvr-mapnote">Thin areas (under '+META.rules.thinSales+' sales a year) are left out; areas that share one council&rsquo;s figures count once. Mining towns swing hard, and past growth may not repeat.</p>';
+  box.querySelectorAll('.pvr-wgo').forEach(b=>b.onclick=()=>pvrGo(b.dataset.l));
+  box.querySelectorAll('.pvr-rseg button').forEach(b=>b.onclick=()=>{ st.seg=b.dataset.s; renderPVRRank(); });
+  box.querySelectorAll('.pvr-rs').forEach(b=>b.onclick=()=>{ const nk=b.dataset.k; if(nk===st.key) st.dir=-st.dir; else { st.key=nk; st.dir=nk==='l'?1:-1; } renderPVRRank(); });
+}
 function renderPVRWatch(){
   const box=document.getElementById('pvrWatch'); if(!box) return;
   const keep=PVRWIN; PVRWIN=0; const all=pvrYieldRows('house').filter(r=>!r.bench&&!r.thin); PVRWIN=keep;
@@ -2072,8 +2118,9 @@ function renderPVRWatch(){
     R.map(x=>'<article class="pvr-wbox"><h4>'+nm(x.l)+' <em>'+(REGIONS[x.l]?REGIONS[x.l].st:'')+'</em></h4>'+tbl(x.rows.map(a=>row(...a)))+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+'</p></div>':'')+
       '<p class="pvr-wread">'+x.read+'</p><ul class="pvr-wnotes">'+x.notes.map(t=>'<li>'+t+'</li>').join('')+'</ul></article>').join('')+'</div>'+
     '<section class="pvr-scan" id="pvrScan" aria-label="Every area: yield now against 2010"></section>'+
+    '<section class="pvr-scan pvr-rank" id="pvrRank" aria-label="Every area ranked: yield and growth"></section>'+
     '<p class="pvr-mapnote">Click an area to see its price and rent below. Figures update with the data; the notes are as at 8 Dec 2026.</p>';
-  box.innerHTML=h; renderPVRScan();
+  box.innerHTML=h; renderPVRScan(); renderPVRRank();
   box.querySelectorAll('.pvr-wgo').forEach(b=>b.onclick=()=>pvrGo(b.dataset.l));
 }
 renderPVRWatch();
