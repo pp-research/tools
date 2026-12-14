@@ -2111,6 +2111,12 @@ function renderPVRRank(){
   box.querySelectorAll('.pvr-rseg button').forEach(b=>b.onclick=()=>{ st.seg=b.dataset.s; renderPVRRank(); });
   box.querySelectorAll('.pvr-rs').forEach(b=>b.onclick=()=>{ const nk=b.dataset.k; if(nk===st.key) st.dir=-st.dir; else { st.key=nk; st.dir=nk==='l'?1:-1; } renderPVRRank(); });
 }
+function pvrLongShort(l,seg){
+  const d=PVRD[l]&&PVRD[l][seg], g=GROWTH[l]&&GROWTH[l][seg]; if(!d||!g) return '';
+  const b=g.y0+d.o, n=d.p.length-1, ps=d.p, rs=d.r, k$=v=>'$'+Math.round(v/1000)+'k', i0=ps.findIndex(v=>v), ri=rs.findIndex(v=>v);
+  const ep=((EPIS[l]&&EPIS[l][seg])||[]).filter(e=>e.s>=2000).sort((a,c)=>c.d-a.d)[0];
+  return k$(ps[i0])+' ('+(b+i0)+') &rarr; '+k$(ps[n])+'.'+(ep?' Stalled '+ep.d+' yrs from the '+ep.s+' peak'+(ep.ty!=null?', &minus;'+Math.abs(ep.dd).toFixed(0)+'% by '+ep.ty:'')+'.':'')+
+    (ri>=0?' Rent $'+Math.round(rs[ri])+' &rarr; $'+Math.round(rs[n]).toLocaleString('en-AU')+'/wk since '+(b+ri)+'.':''); }
 function renderPVRWatch(){
   const box=document.getElementById('pvrWatch'); if(!box) return;
   const keep=PVRWIN; PVRWIN=0; const all=pvrYieldRows('house').filter(r=>!r.bench&&!r.thin); PVRWIN=keep;
@@ -2127,7 +2133,7 @@ function renderPVRWatch(){
   const tbl=rows=>'<table class="pvr-wt"><thead><tr><th></th><th>Yield now</th><th>Price</th><th>Rent</th><th title="Sales in the last 12 months">Sales</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
   const src=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
   const R=[
-    {l:'Broome', long:pvrLongRun('Broome','house'), longWhy:'<b>Why:</b> the 2010 peak came as the James Price Point gas hub went ahead ('+src('https://www.wa.gov.au/government/media-statements/Barnett%20Liberal%20National%20Government/James-Price-Point-decision-brings-social-and-economic-benefits-closer-20100209','WA Government')+'); the stall followed Woodside dropping it in 2013 ('+src('https://www.edo.org.au/2013/08/09/james-price-point-lng-terminal-win/','EDO')+', '+src('https://theconversation.com/without-james-price-point-what-now-for-browse-basin-gas-13496','The Conversation')+').', rows:[['Houses','Broome','house',GROWTH_CY-5],['Units','Broome','unit','peak']],
+    {l:'Broome', long:pvrLongRun('Broome','house'), short:'The stall followed the James Price Point gas hub being dropped in 2013 ('+src('https://www.edo.org.au/2013/08/09/james-price-point-lng-terminal-win/','EDO')+'). Vacancy 0.6% ('+src('https://www.prd.com.au/broome/research-hub/article/broome-market-update-2nd-half-2026/','PRD')+'); unit prices noisy.', longWhy:'<b>Why:</b> the 2010 peak came as the James Price Point gas hub went ahead ('+src('https://www.wa.gov.au/government/media-statements/Barnett%20Liberal%20National%20Government/James-Price-Point-decision-brings-social-and-economic-benefits-closer-20100209','WA Government')+'); the stall followed Woodside dropping it in 2013 ('+src('https://www.edo.org.au/2013/08/09/james-price-point-lng-terminal-win/','EDO')+', '+src('https://theconversation.com/without-james-price-point-what-now-for-browse-basin-gas-13496','The Conversation')+').', rows:[['Houses','Broome','house',GROWTH_CY-5],['Units','Broome','unit','peak']],
      read:'Rents are outrunning rising prices. Prices are at a new high, so Broome has no peak to measure from and isn&rsquo;t in the list above, but its houses are rising and high over every span from 3 to 15 years.',
      notes:['<b>Tight market:</b> vacancy 0.6% in June 2026 ('+src('https://www.prd.com.au/broome/research-hub/article/broome-market-update-2nd-half-2026/','PRD')+'); local leaders blame government staff housing leased in the private market ('+src('https://www.broomead.com.au/news/broome-advertiser/broome-leaders-call-for-action-on-housing-shortage-as-high-rent-prices-force-locals-out-c-17335362','Broome Advertiser')+'). PRD sees rents easing: &minus;2.1% over the year, to $1,175/wk.',
             '<b>Read with care:</b> unit prices are noisy (they halved in 2015).']},
@@ -2149,7 +2155,7 @@ function renderPVRWatch(){
           '<td>'+s.sales.toLocaleString('en-AU')+(s.thin?' <em>thin</em>':'')+'</td><td class="rd">'+rdOf(s,G)+'</td>';
         const one=(g,extra)=>{ const l=g[0], GH=GROWTH[l]&&GROWTH[l].house, GU=GROWTH[l]&&GROWTH[l].unit, hs=GH&&stat(l,'house'), us=GU&&stat(l,'unit'); if(!hs) return '';
           const pri=g.some(x=>PRI.includes(x)), x=R.find(q=>q.l===l);
-          const nh=(pri&&x)?(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+(x.notes.length?'<ul class="pvr-wnotes">'+x.notes.map(q=>'<li>'+q+'</li>').join('')+'</ul>':''):'';
+          const nh=(pri&&x&&x.short)?'<b>Long run:</b> '+pvrLongShort(l,'house')+' '+x.short:'';
           let t='<tr class="mk'+(extra?' ex':'')+'"'+(nh?' style="height:1px"':'')+'><th scope="row">'+g.map(q=>'<button type="button" class="pvr-wgo" data-l="'+q+'">'+pvrNm(q)+'</button>').join(' / ')+' <em>'+(REGIONS[l]?REGIONS[l].st:'')+'</em>'+
             (pri?' <span class="pri">Priority</span>':'')+((g.length>1||extra)?'<span>'+[g.length>1?'same council&rsquo;s figures':'',extra?'not in the list: no past peak to measure from':''].filter(Boolean).join(' &middot; ')+'</span>':'')+'</th><td class="ty">Houses</td>'+cells(hs,GH)+'<td class="nts" rowspan="'+((us?2:1)+(nh?1:0))+'">'+nh+'</td></tr>';
           if(us) t+='<tr class="un"'+(nh?' style="height:1px"':'')+'><th scope="row"></th><td class="ty">Units</td>'+cells(us,GU)+'</tr>';
