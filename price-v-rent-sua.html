@@ -1033,8 +1033,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pvrWatch .pvr-wsixt tr.mk th,#pvrWatch .pvr-wsixt tr.mk td{border-top:2px solid var(--border)}
 #pvrWatch .pvr-wsixt tbody tr.mk:first-child th,#pvrWatch .pvr-wsixt tbody tr.mk:first-child td{border-top:0}
 #pvrWatch .pvr-wsixt tr.mk th,#pvrWatch .pvr-wsixt tr.un th,#pvrWatch .pvr-wsixt tr.mk td,#pvrWatch .pvr-wsixt tr.un td{border-bottom:0}
-#pvrWatch .pvr-wsixt tr.un th{padding-left:22px;font-weight:600;color:var(--text-dim)}
-#pvrWatch .pvr-wsixt tr.un td{color:var(--text-dim)}
+#pvrWatch .pvr-wsixt .ty{text-align:left;font-weight:600;color:var(--text);white-space:nowrap}
 #pvrWatch .pvr-wsixt tr.nt td{text-align:left;white-space:normal;padding:2px 6px 12px 22px}
 #pvrWatch .pvr-wsixt tr.nt .pvr-wlong{margin-bottom:8px}
 #pvrWatch .pvr-wcav h4{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--text)}
@@ -2136,7 +2135,7 @@ function renderPVRWatch(){
   let h='<div class="pvr-cardhead"><h3>Regional yield watch</h3><span class="pvr-hint">Research notes, 8 Dec 2026 &middot; figures to '+META.mon+'</span></div>'+
     '<p class="pvr-ylede">Houses where the yield is <b>rising and already high</b> since each area&rsquo;s last price peak ('+pc(mid)+' or more now): <b>'+six.length+' areas</b>'+
     (twins.length?', but '+twins.map(a=>a.map(pvrNm).join(' and ')).join('; ')+' use the same council&rsquo;s figures, so this is <b>'+markets+' markets</b>':'')+'.</p>'+
-    '<div class="pvr-wsixwrap"><table class="pvr-wt pvr-wsixt"><thead><tr><th>Market</th><th>Peak</th><th>Yield now</th><th>Price since peak</th><th>Rent since peak</th><th title="Sales in the last 12 months">Sales</th><th class="rd">Reading</th></tr></thead><tbody>'+
+    '<div class="pvr-wsixwrap"><table class="pvr-wt pvr-wsixt"><thead><tr><th>Market</th><th class="ty">Type</th><th>Peak</th><th>Yield now</th><th>Price since peak</th><th>Rent since peak</th><th title="Sales in the last 12 months">Sales</th><th class="rd">Reading</th></tr></thead><tbody>'+
       (()=>{ const PRI=['Broome','Mount Isa','Alice Springs'], in6=new Set(six.map(r=>r.l));
         const stat=(l,seg)=>pvrWatchStat(l,seg,'peak')||pvrWatchStat(l,seg,GROWTH_CY-5);
         const rdOf=(s,G)=>!s.pk?(s.rc>s.pc?'Price at a new high; rents rising faster':'Price at a new high'):s.rc<0?'Weak market: price and rent both down':G.stag<=1?'Small dip from a '+s.yr+' peak':s.pc<=-10?'Prices still correcting; rents up':'Rents rising, prices easing';
@@ -2146,9 +2145,9 @@ function renderPVRWatch(){
         const one=(g,extra)=>{ const l=g[0], GH=GROWTH[l]&&GROWTH[l].house, GU=GROWTH[l]&&GROWTH[l].unit, hs=GH&&stat(l,'house'), us=GU&&stat(l,'unit'); if(!hs) return '';
           const pri=g.some(x=>PRI.includes(x)), x=R.find(q=>q.l===l);
           let t='<tr class="mk'+(extra?' ex':'')+'"><th scope="row">'+g.map(q=>'<button type="button" class="pvr-wgo" data-l="'+q+'">'+pvrNm(q)+'</button>').join(' / ')+' <em>'+(REGIONS[l]?REGIONS[l].st:'')+'</em>'+
-            (pri?' <span class="pri">Priority</span>':'')+'<span>Houses'+(g.length>1?' &middot; same council&rsquo;s figures':'')+(extra?' &middot; not in the list: no past peak to measure from':'')+'</span></th>'+cells(hs,GH)+'</tr>';
-          if(us) t+='<tr class="un"><th scope="row">Units</th>'+cells(us,GU)+'</tr>';
-          if(pri&&x&&(x.long||x.notes.length)) t+='<tr class="nt"><td colspan="7">'+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+
+            (pri?' <span class="pri">Priority</span>':'')+((g.length>1||extra)?'<span>'+[g.length>1?'same council&rsquo;s figures':'',extra?'not in the list: no past peak to measure from':''].filter(Boolean).join(' &middot; ')+'</span>':'')+'</th><td class="ty">Houses</td>'+cells(hs,GH)+'</tr>';
+          if(us) t+='<tr class="un"><th scope="row"></th><td class="ty">Units</td>'+cells(us,GU)+'</tr>';
+          if(pri&&x&&(x.long||x.notes.length)) t+='<tr class="nt"><td colspan="8">'+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+
             (x.notes.length?'<ul class="pvr-wnotes">'+x.notes.map(q=>'<li>'+q+'</li>').join('')+'</ul>':'')+'</td></tr>';
           return t; };
         return Object.values(dup).map(g=>one(g,false)).join('')+PRI.filter(l=>!in6.has(l)).map(l=>one([l],true)).join(''); })()+'</tbody></table></div>'+
