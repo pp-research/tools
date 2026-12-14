@@ -1025,6 +1025,12 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 
 /* regional yield watch (8 Dec 2026) */
 #pvrWatch .pvr-wsix{display:flex;flex-wrap:wrap;gap:8px}
+#pvrWatch .pvr-wsixwrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;padding:4px 10px}
+#pvrWatch .pvr-wsixt{font-size:13px}
+#pvrWatch .pvr-wsixt tbody tr:last-child th,#pvrWatch .pvr-wsixt tbody tr:last-child td{border-bottom:0}
+#pvrWatch .pvr-wsixt th[scope=row] .pvr-wgo{font-weight:800;text-decoration:underline;text-decoration-color:var(--teal);text-underline-offset:3px}
+#pvrWatch .pvr-wsixt .rd{text-align:left;color:var(--text);min-width:180px}
+#pvrWatch .pvr-wsixt thead th:first-child{text-align:left}
 #pvrWatch .pvr-wgo{font:inherit;color:var(--text);background:none;border:0;padding:0;cursor:pointer;text-align:left}
 #pvrWatch .pvr-wsix .pvr-wgo{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;border:1px solid var(--border);border-radius:999px;padding:6px 12px;background:var(--surface)}
 #pvrWatch .pvr-wgo:hover,#pvrWatch .pvr-wgo:focus-visible{border-color:var(--teal);outline:none}
@@ -2095,7 +2101,7 @@ function renderPVRWatch(){
   const keep=PVRWIN; PVRWIN=0; const all=pvrYieldRows('house').filter(r=>!r.bench&&!r.thin); PVRWIN=keep;
   const ys=all.map(r=>r.y1).sort((a,b)=>a-b), n=ys.length, mid=n?(n%2?ys[(n-1)/2]:(ys[n/2-1]+ys[n/2])/2):0;
   const six=all.filter(r=>r.chg>0&&r.y1>=mid).sort((a,b)=>b.chg-a.chg);
-  const ck=l=>JSON.stringify((REGIONS[l]||{}).councils||[]), dup={}; six.forEach(r=>{ (dup[ck(r.l)]=dup[ck(r.l)]||[]).push(r.l); });
+  const ck=l=>(REGIONS[l]&&!REGIONS[l].cap)?JSON.stringify(REGIONS[l].councils||[]):l, dup={}; six.forEach(r=>{ (dup[ck(r.l)]=dup[ck(r.l)]||[]).push(r.l); });
   const twins=Object.values(dup).filter(a=>a.length>1), markets=Object.keys(dup).length;
   const pc=v=>v.toFixed(1)+'%', sg=v=>(v>0?'+':v<0?'&minus;':'')+Math.abs(v).toFixed(1)+'%', pts=v=>(v>0?'+':v<0?'&minus;':'')+Math.abs(v).toFixed(2)+' pts';
   const k$=v=>'$'+Math.round(v/1000)+'k', wk=v=>'$'+Math.round(v).toLocaleString('en-AU')+'/wk';
@@ -2121,7 +2127,13 @@ function renderPVRWatch(){
   let h='<div class="pvr-cardhead"><h3>Regional yield watch</h3><span class="pvr-hint">Research notes, 8 Dec 2026 &middot; figures to '+META.mon+'</span></div>'+
     '<p class="pvr-ylede">Houses where the yield is <b>rising and already high</b> since each area&rsquo;s last price peak ('+pc(mid)+' or more now): <b>'+six.length+' areas</b>'+
     (twins.length?', but '+twins.map(a=>a.map(pvrNm).join(' and ')).join('; ')+' use the same council&rsquo;s figures, so this is <b>'+markets+' markets</b>':'')+'.</p>'+
-    '<div class="pvr-wsix">'+six.map(r=>'<button type="button" class="pvr-wgo" data-l="'+r.l+'"><b>'+pvrNm(r.l)+'</b> <em>'+(REGIONS[r.l]?REGIONS[r.l].st:'')+'</em> '+pc(r.y1)+' <span class="up">'+pts(r.chg)+'</span></button>').join('')+'</div>'+
+    '<div class="pvr-wsixwrap"><table class="pvr-wt pvr-wsixt"><thead><tr><th>Market</th><th>Peak</th><th>Yield now</th><th>Price since peak</th><th>Rent since peak</th><th title="Sales in the last 12 months">Sales</th><th class="rd">Reading</th></tr></thead><tbody>'+
+      Object.values(dup).map(g=>{ const l=g[0], s=pvrWatchStat(l,'house','peak'); if(!s) return ''; const G=GROWTH[l].house;
+        const rd=s.rc<0?'Weak market: price and rent both down':G.stag<=1?'Small dip from a '+s.yr+' peak':s.pc<=-10?'Prices still correcting; rents up':'Rents rising, prices easing';
+        return '<tr><th scope="row">'+g.map(x=>'<button type="button" class="pvr-wgo" data-l="'+x+'">'+pvrNm(x)+'</button>').join(' / ')+' <em>'+(REGIONS[l]?REGIONS[l].st:'')+'</em>'+(g.length>1?'<span>same council&rsquo;s figures</span>':'')+'</th>'+
+          '<td>'+s.yr+'</td><td><b>'+pc(s.y1)+'</b><span>from '+pc(s.y0)+'</span></td>'+
+          '<td class="'+(s.pc<0?'dn':'up')+'">'+sg(s.pc)+'<span>'+(s.p1>=1e6?'$'+(s.p1/1e6).toFixed(2)+'m':k$(s.p1))+'</span></td><td class="'+(s.rc<0?'dn':'up')+'">'+sg(s.rc)+'<span>'+wk(s.r1)+'</span></td>'+
+          '<td>'+s.sales.toLocaleString('en-AU')+'</td><td class="rd">'+rd+'</td></tr>'; }).join('')+'</tbody></table></div>'+
     '<h4 class="pvr-wsub">Priority: Broome, Mount Isa and Alice Springs</h4><div class="pvr-wgrid">'+
     R.map(x=>'<article class="pvr-wbox"><h4>'+nm(x.l)+' <em>'+(REGIONS[x.l]?REGIONS[x.l].st:'')+'</em></h4>'+tbl(x.rows.map(a=>row(...a)))+(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+
       '<p class="pvr-wread">'+x.read+'</p><ul class="pvr-wnotes">'+x.notes.map(t=>'<li>'+t+'</li>').join('')+'</ul></article>').join('')+'</div>'+
