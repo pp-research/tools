@@ -1035,6 +1035,7 @@ table.srctbl tr.sec td{background:var(--surface-2);font-weight:800;color:var(--t
 #pvrWatch .pvr-wsixt tr.mk th,#pvrWatch .pvr-wsixt tr.un th,#pvrWatch .pvr-wsixt tr.mk td,#pvrWatch .pvr-wsixt tr.un td{border-bottom:0}
 #pvrWatch .pvr-wsixt .ty{text-align:left;font-weight:600;color:var(--text);white-space:nowrap}
 #pvrWatch .pvr-wsixt .nts{text-align:left;white-space:normal;min-width:340px;max-width:440px;vertical-align:top}
+#pvrWatch .pvr-wsixt tr.fill th,#pvrWatch .pvr-wsixt tr.fill td{padding:0;border:0}
 #pvrWatch .pvr-wsixt td.nts{font-size:12px;line-height:1.5;padding-top:6px;padding-bottom:8px}
 #pvrWatch .pvr-wsixt td.nts .pvr-wlong{padding:6px 10px;margin-bottom:6px}
 #pvrWatch .pvr-wsixt td.nts .pvr-wlong p,#pvrWatch .pvr-wsixt td.nts .pvr-wnotes{font-size:12px}
@@ -2148,9 +2149,11 @@ function renderPVRWatch(){
           '<td>'+s.sales.toLocaleString('en-AU')+(s.thin?' <em>thin</em>':'')+'</td><td class="rd">'+rdOf(s,G)+'</td>';
         const one=(g,extra)=>{ const l=g[0], GH=GROWTH[l]&&GROWTH[l].house, GU=GROWTH[l]&&GROWTH[l].unit, hs=GH&&stat(l,'house'), us=GU&&stat(l,'unit'); if(!hs) return '';
           const pri=g.some(x=>PRI.includes(x)), x=R.find(q=>q.l===l);
-          let t='<tr class="mk'+(extra?' ex':'')+'"><th scope="row">'+g.map(q=>'<button type="button" class="pvr-wgo" data-l="'+q+'">'+pvrNm(q)+'</button>').join(' / ')+' <em>'+(REGIONS[l]?REGIONS[l].st:'')+'</em>'+
-            (pri?' <span class="pri">Priority</span>':'')+((g.length>1||extra)?'<span>'+[g.length>1?'same council&rsquo;s figures':'',extra?'not in the list: no past peak to measure from':''].filter(Boolean).join(' &middot; ')+'</span>':'')+'</th><td class="ty">Houses</td>'+cells(hs,GH)+'<td class="nts"'+(us?' rowspan="2"':'')+'>'+((pri&&x)?(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+(x.notes.length?'<ul class="pvr-wnotes">'+x.notes.map(q=>'<li>'+q+'</li>').join('')+'</ul>':''):'')+'</td></tr>';
-          if(us) t+='<tr class="un"><th scope="row"></th><td class="ty">Units</td>'+cells(us,GU)+'</tr>';
+          const nh=(pri&&x)?(x.long?'<div class="pvr-wlong"><h5>Long run, houses</h5><p>'+x.long+(x.longWhy?' '+x.longWhy:'')+'</p></div>':'')+(x.notes.length?'<ul class="pvr-wnotes">'+x.notes.map(q=>'<li>'+q+'</li>').join('')+'</ul>':''):'';
+          let t='<tr class="mk'+(extra?' ex':'')+'"'+(nh?' style="height:1px"':'')+'><th scope="row">'+g.map(q=>'<button type="button" class="pvr-wgo" data-l="'+q+'">'+pvrNm(q)+'</button>').join(' / ')+' <em>'+(REGIONS[l]?REGIONS[l].st:'')+'</em>'+
+            (pri?' <span class="pri">Priority</span>':'')+((g.length>1||extra)?'<span>'+[g.length>1?'same council&rsquo;s figures':'',extra?'not in the list: no past peak to measure from':''].filter(Boolean).join(' &middot; ')+'</span>':'')+'</th><td class="ty">Houses</td>'+cells(hs,GH)+'<td class="nts" rowspan="'+((us?2:1)+(nh?1:0))+'">'+nh+'</td></tr>';
+          if(us) t+='<tr class="un"'+(nh?' style="height:1px"':'')+'><th scope="row"></th><td class="ty">Units</td>'+cells(us,GU)+'</tr>';
+          if(nh) t+='<tr class="fill"><th></th><td colspan="7"></td></tr>';
           return t; };
         return Object.values(dup).map(g=>one(g,false)).join('')+PRI.filter(l=>!in6.has(l)).map(l=>one([l],true)).join(''); })()+'</tbody></table></div>'+
     '<div class="pvr-wcav"><h4>Data caveats</h4><ul class="pvr-wnotes">'+
